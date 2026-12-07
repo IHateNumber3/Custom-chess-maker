@@ -4,12 +4,42 @@ import SwiftUI
 final class BoardModel: ObservableObject {
     @Published var squares: [BoardPiece?] = Array(repeating: nil, count: 64)
     @Published var selectedSquare: Int?
+    @Published var legalTargets: Set<Int> = []
     @Published var selectedPiece: PieceDefinition = PieceDefinition.examples[0]
+    @Published var pieceLibrary: [PieceDefinition] = PieceDefinition.examples
     @Published var spawnSide: PieceSide = .white
     @Published var spawnMode = false
 
+    private let libraryKey = "customChess.pieceLibrary.v1"
+
     init() {
+        if let data = UserDefaults.standard.data(forKey: libraryKey),
+           let saved = try? JSONDecoder().decode([PieceDefinition].self, from: data),
+           !saved.isEmpty {
+            pieceLibrary = saved
+        }
         resetBoard()
+    }
+
+    func savePiece(_ definition: PieceDefinition) {
+        if let index = pieceLibrary.firstIndex(where: { $0.id == definition.id }) {
+            pieceLibrary[index] = definition
+        } else {
+            pieceLibrary.append(definition)
+        }
+        selectedPiece = definition
+        if let data = try? JSONEncoder().encode(pieceLibrary) {
+            UserDefaults.standard.set(data, forKey: libraryKey)
+        }
+    }
+
+    func removePiece(_ definition: PieceDefinition) {
+        pieceLibrary.removeAll { $0.id == definition.id }
+        if pieceLibrary.isEmpty { pieceLibrary = PieceDefinition.examples }
+        if selectedPiece.id == definition.id { selectedPiece = pieceLibrary[0] }
+        if let data = try? JSONEncoder().encode(pieceLibrary) {
+            UserDefaults.standard.set(data, forKey: libraryKey)
+        }
     }
 
     func resetBoard() {
@@ -38,7 +68,12 @@ final class BoardModel: ObservableObject {
             squares[48 + file] = BoardPiece(definition: pawn, side: .white)
             squares[56 + file] = BoardPiece(definition: back[file], side: .white)
         }
-        selectedSquare = nil
+        clearSelection()
+    }
+
+    func clearBoard() {
+        squares = Array(repeating: nil, count: 64)
+        clearSelection()
     }
 
     func tapSquare(_ index: Int) {
@@ -47,18 +82,59 @@ final class BoardModel: ObservableObject {
             squares[index] = BoardPiece(definition: selectedPiece, side: spawnSide)
             return
         }
-        if let selectedSquare {
-            if selectedSquare == index {
-                self.selectedSquare = nil
-            } else if let piece = squares[selectedSquare] {
-                squares[index] = piece
-                squares[selectedSquare] = nil
-                self.selectedSquare = nil
-            } else {
-                self.selectedSquare = index
+
+        if let origin = selectedSquare, let movingPiece = squares[origin] {
+            if legalTargets.contains(index) {
+                squares[index] = movingPiece
+                squares[origin] = nil
+                clearSelection()
+                return
             }
-        } else if squares[index] != nil {
-            selectedSquare = index
+            if let tappedPiece = squares[index], tappedPiece.side == movingPiece.side {
+                selectSquare(index)
+            } else {
+                clearSelection()
+            }
+            return
         }
+
+        if squares[index] != nil { selectSquare(index) }
+    }
+
+    private func selectSquare(_ index: Int) {
+        selectedSquare = index
+        legalTargets = Set(legalMoves(from: index))
+    }
+
+    private func clearSelection() {
+        selectedSquare = nil
+        legalTargets = []
+    }
+
+    private func legalMoves(from index: Int) -> [Int] {
+        guard let piece = squares[index] else { return [] }
+        let startFile = index % 8
+        let startRank = index / 8
+        var result: [Int] = []
+
+        for vector in piece.definition.vectors where vector.file != 0 || vector.rank != 0 {
+            let maxDistance = piece.definition.movementKind == .slide ? 7 : 1
+            for distance in 1...maxDistance {
+                let file = startFile + vector.file * distance
+                let rank = startRank + vector.rank * distance
+                guard (0..<8).contains(file), (0..<8).contains(rank) else { break }
+                let target = rank * 8 + file
+
+                if let occupant = squares[target] {
+                    if occupant.side != piece.side && piece.definition.canCapture {
+                        result.append(target)
+                    }
+                    break
+                } else if piece.definition.canMoveToEmpty {
+                    result.append(target)
+                }
+            }
+        }
+        return result
     }
 }
