@@ -3,7 +3,6 @@ import SwiftUI
 enum PieceSide: String, CaseIterable, Identifiable, Codable {
     case white = "White"
     case black = "Black"
-
     var id: String { rawValue }
     var tint: Color { self == .white ? Color(red: 0.96, green: 0.95, blue: 0.91) : Color(red: 0.20, green: 0.22, blue: 0.25) }
 }
@@ -12,8 +11,56 @@ enum MovementKind: String, CaseIterable, Identifiable, Codable {
     case step = "Step"
     case slide = "Slide"
     case jump = "Jump"
-
     var id: String { rawValue }
+}
+
+enum PieceShape: String, CaseIterable, Identifiable, Codable {
+    case glyph = "Glyph"
+    case circle = "Circle"
+    case square = "Square"
+    case diamond = "Diamond"
+    case triangle = "Triangle"
+    case star = "Star"
+    case hexagon = "Hexagon"
+    case capsule = "Capsule"
+    var id: String { rawValue }
+    var symbolName: String {
+        switch self {
+        case .glyph: return "character"
+        case .circle: return "circle.fill"
+        case .square: return "square.fill"
+        case .diamond: return "diamond.fill"
+        case .triangle: return "triangle.fill"
+        case .star: return "star.fill"
+        case .hexagon: return "hexagon.fill"
+        case .capsule: return "capsule.fill"
+        }
+    }
+}
+
+enum PieceColor: String, CaseIterable, Identifiable, Codable {
+    case blue = "Blue"
+    case red = "Red"
+    case green = "Green"
+    case orange = "Orange"
+    case purple = "Purple"
+    case gold = "Gold"
+    case graphite = "Graphite"
+    case teal = "Teal"
+    var id: String { rawValue }
+    var color: Color {
+        switch self {
+        case .blue: return Color(red: 0.20, green: 0.43, blue: 0.72)
+        case .red: return Color(red: 0.78, green: 0.28, blue: 0.27)
+        case .green: return Color(red: 0.25, green: 0.55, blue: 0.39)
+        case .orange: return Color(red: 0.88, green: 0.48, blue: 0.20)
+        case .purple: return Color(red: 0.49, green: 0.38, blue: 0.68)
+        case .gold: return Color(red: 0.78, green: 0.61, blue: 0.22)
+        case .graphite: return Color(red: 0.28, green: 0.31, blue: 0.35)
+        case .teal: return Color(red: 0.18, green: 0.55, blue: 0.56)
+        }
+    }
+    var foreground: Color { self == .gold ? Color.black.opacity(0.78) : .white }
 }
 
 struct MovementVector: Identifiable, Codable, Hashable {
@@ -30,16 +77,64 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     var vectors: [MovementVector]
     var canCapture: Bool = true
     var canMoveToEmpty: Bool = true
+    var shape: PieceShape = .glyph
+    var color: PieceColor = .blue
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, symbol, movementKind, vectors, canCapture, canMoveToEmpty, shape, color
+    }
+
+    init(id: UUID = UUID(), name: String, symbol: String, movementKind: MovementKind,
+         vectors: [MovementVector], canCapture: Bool = true, canMoveToEmpty: Bool = true,
+         shape: PieceShape = .glyph, color: PieceColor = .blue) {
+        self.id = id
+        self.name = name
+        self.symbol = symbol
+        self.movementKind = movementKind
+        self.vectors = vectors
+        self.canCapture = canCapture
+        self.canMoveToEmpty = canMoveToEmpty
+        self.shape = shape
+        self.color = color
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        name = try values.decode(String.self, forKey: .name)
+        symbol = try values.decode(String.self, forKey: .symbol)
+        movementKind = try values.decode(MovementKind.self, forKey: .movementKind)
+        vectors = try values.decode([MovementVector].self, forKey: .vectors)
+        canCapture = try values.decodeIfPresent(Bool.self, forKey: .canCapture) ?? true
+        canMoveToEmpty = try values.decodeIfPresent(Bool.self, forKey: .canMoveToEmpty) ?? true
+        shape = try values.decodeIfPresent(PieceShape.self, forKey: .shape) ?? .glyph
+        color = try values.decodeIfPresent(PieceColor.self, forKey: .color) ?? .blue
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(id, forKey: .id)
+        try values.encode(name, forKey: .name)
+        try values.encode(symbol, forKey: .symbol)
+        try values.encode(movementKind, forKey: .movementKind)
+        try values.encode(vectors, forKey: .vectors)
+        try values.encode(canCapture, forKey: .canCapture)
+        try values.encode(canMoveToEmpty, forKey: .canMoveToEmpty)
+        try values.encode(shape, forKey: .shape)
+        try values.encode(color, forKey: .color)
+    }
 
     static let examples: [PieceDefinition] = [
         PieceDefinition(name: "Leaper", symbol: "✦", movementKind: .jump,
                         vectors: [MovementVector(file: 2, rank: 1), MovementVector(file: 1, rank: 2),
                                   MovementVector(file: -1, rank: 2), MovementVector(file: -2, rank: 1),
                                   MovementVector(file: -2, rank: -1), MovementVector(file: -1, rank: -2),
-                                  MovementVector(file: 1, rank: -2), MovementVector(file: 2, rank: -1)]),
+                                  MovementVector(file: 1, rank: -2), MovementVector(file: 2, rank: -1)],
+                        shape: .star, color: .purple),
         PieceDefinition(name: "Tower", symbol: "⬟", movementKind: .slide,
                         vectors: [MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
-                                  MovementVector(file: 0, rank: 1), MovementVector(file: 0, rank: -1)])
+                                  MovementVector(file: 0, rank: 1), MovementVector(file: 0, rank: -1)],
+                        shape: .hexagon, color: .teal)
     ]
 }
 
