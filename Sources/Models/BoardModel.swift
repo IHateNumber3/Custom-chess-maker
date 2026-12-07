@@ -11,6 +11,7 @@ final class BoardModel: ObservableObject {
     @Published var capturedByWhite: [BoardPiece] = []
     @Published var capturedByBlack: [BoardPiece] = []
     @Published var canUndo = false
+    @Published var moveLog: [String] = []
     @Published var legalTargets: Set<Int> = []
     @Published var selectedPiece: PieceDefinition = PieceDefinition.examples[0]
     @Published var pieceLibrary: [PieceDefinition] = PieceDefinition.examples
@@ -26,13 +27,15 @@ final class BoardModel: ObservableObject {
         var currentTurn: PieceSide
         var capturedByWhite: [BoardPiece]
         var capturedByBlack: [BoardPiece]
+        var moveLog: [String]
     }
     private var history: [TurnSnapshot] = []
 
     private func saveSnapshot() {
         history.append(TurnSnapshot(squares: squares, currentTurn: currentTurn,
                                     capturedByWhite: capturedByWhite,
-                                    capturedByBlack: capturedByBlack))
+                                    capturedByBlack: capturedByBlack,
+                                    moveLog: moveLog))
         canUndo = true
     }
 
@@ -42,6 +45,7 @@ final class BoardModel: ObservableObject {
         currentTurn = previous.currentTurn
         capturedByWhite = previous.capturedByWhite
         capturedByBlack = previous.capturedByBlack
+        moveLog = previous.moveLog
         canUndo = !history.isEmpty
         clearSelection()
         refreshGameStatus()
@@ -52,6 +56,7 @@ final class BoardModel: ObservableObject {
         canUndo = false
         capturedByWhite = []
         capturedByBlack = []
+        moveLog = []
     }
 
     init() {
@@ -195,7 +200,8 @@ final class BoardModel: ObservableObject {
         if let origin = selectedSquare, let movingPiece = squares[origin] {
             if legalTargets.contains(index) {
                 saveSnapshot()
-                if let captured = squares[index] {
+                let capturedPiece = squares[index]
+                if let captured = capturedPiece {
                     if movingPiece.side == .white { capturedByWhite.append(captured) }
                     else { capturedByBlack.append(captured) }
                 }
@@ -209,6 +215,8 @@ final class BoardModel: ObservableObject {
                 }
                 squares[index] = movedPiece
                 squares[origin] = nil
+                let captureNote = capturedPiece.map { " × \($0.definition.name)" } ?? ""
+                moveLog.append("\(moveLog.count + 1). \(movingPiece.side.rawValue) \(movingPiece.definition.name): \(squareName(origin)) → \(squareName(index))\(captureNote)")
                 currentTurn = movingPiece.side == .white ? .black : .white
                 refreshGameStatus()
                 clearSelection()
@@ -233,6 +241,13 @@ final class BoardModel: ObservableObject {
     private func clearSelection() {
         selectedSquare = nil
         legalTargets = []
+    }
+
+    private func squareName(_ index: Int) -> String {
+        let file = index % boardWidth
+        let rank = boardHeight - (index / boardWidth)
+        let fileScalar = UnicodeScalar(97 + file) ?? UnicodeScalar(97)!
+        return "\(Character(fileScalar))\(rank)"
     }
 
     private func queenDefinition() -> PieceDefinition {
