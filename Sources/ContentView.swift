@@ -87,8 +87,6 @@ struct BoardScreen: View {
                         HStack {
                             Text("Spawning: (board.selectedPiece.symbol) (board.selectedPiece.name)")
                             Spacer()
-                            Button("Workshop") { /* tab is changed by the tab bar */ }
-                                .foregroundStyle(.secondary)
                         }
                         .font(.footnote)
                         .foregroundStyle(.secondary)
