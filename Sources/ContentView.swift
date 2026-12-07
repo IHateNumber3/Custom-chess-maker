@@ -30,7 +30,7 @@ struct BoardScreen: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Custom match").font(.title2.weight(.semibold))
-                        Text(board.spawnMode ? "Tap a square to spawn a piece" : "\(board.currentTurn.rawValue) to move · Choose a piece")
+                        Text(board.spawnMode ? "Tap a square to spawn a piece" : board.gameStatus + " · Choose a piece")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     Spacer()
