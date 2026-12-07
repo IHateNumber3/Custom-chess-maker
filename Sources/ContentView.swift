@@ -255,6 +255,19 @@ struct PieceWorkshopScreen: View {
                 }
 
                 Section("Piece library") {
+                    Button {
+                        editingID = nil
+                        customName = "My Piece"
+                        customSymbol = "✦"
+                        movementKind = .step
+                        customVectors = [MovementVector(file: 1, rank: 0)]
+                        canCapture = true
+                        canMoveToEmpty = true
+                        pieceShape = .star
+                        pieceColor = .purple
+                    } label: {
+                        Label("Create new piece", systemImage: "plus")
+                    }
                     ForEach(board.pieceLibrary) { piece in
                         Button {
                             load(piece)
@@ -270,6 +283,14 @@ struct PieceWorkshopScreen: View {
                                 if editingID == piece.id {
                                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.blue)
                                 }
+                            }
+                        }
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                board.removePiece(piece)
+                                if editingID == piece.id { editingID = nil }
+                            } label: {
+                                Label("Delete", systemImage: "trash")
                             }
                         }
                     }
