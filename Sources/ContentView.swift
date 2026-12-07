@@ -158,6 +158,16 @@ struct BoardScreen: View {
                     .foregroundStyle(.secondary)
                 }
 
+                if !board.moveLog.isEmpty {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("Move history").font(.subheadline.weight(.semibold))
+                        ForEach(Array(board.moveLog.suffix(5).enumerated()), id: \.offset) { _, move in
+                            Text(move).font(.caption.monospaced()).foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
                 HStack {
                     Button("Clear board", role: .destructive) { board.clearBoard() }
                     Spacer()
