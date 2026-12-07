@@ -7,6 +7,9 @@ final class BoardModel: ObservableObject {
     @Published var squares: [BoardPiece?] = Array(repeating: nil, count: 64)
     @Published var selectedSquare: Int?
     @Published var currentTurn: PieceSide = .white
+    @Published var capturedByWhite: [BoardPiece] = []
+    @Published var capturedByBlack: [BoardPiece] = []
+    @Published var canUndo = false
     @Published var legalTargets: Set<Int> = []
     @Published var selectedPiece: PieceDefinition = PieceDefinition.examples[0]
     @Published var pieceLibrary: [PieceDefinition] = PieceDefinition.examples
@@ -16,6 +19,38 @@ final class BoardModel: ObservableObject {
 
     private let libraryKey = "customChess.pieceLibrary.v1"
     private let boardsKey = "customChess.boardPresets.v1"
+
+    private struct TurnSnapshot {
+        var squares: [BoardPiece?]
+        var currentTurn: PieceSide
+        var capturedByWhite: [BoardPiece]
+        var capturedByBlack: [BoardPiece]
+    }
+    private var history: [TurnSnapshot] = []
+
+    private func saveSnapshot() {
+        history.append(TurnSnapshot(squares: squares, currentTurn: currentTurn,
+                                    capturedByWhite: capturedByWhite,
+                                    capturedByBlack: capturedByBlack))
+        canUndo = true
+    }
+
+    func undoMove() {
+        guard let previous = history.popLast() else { return }
+        squares = previous.squares
+        currentTurn = previous.currentTurn
+        capturedByWhite = previous.capturedByWhite
+        capturedByBlack = previous.capturedByBlack
+        canUndo = !history.isEmpty
+        clearSelection()
+    }
+
+    private func clearHistory() {
+        history.removeAll()
+        canUndo = false
+        capturedByWhite = []
+        capturedByBlack = []
+    }
 
     init() {
         if let data = UserDefaults.standard.data(forKey: libraryKey),
@@ -63,6 +98,7 @@ final class BoardModel: ObservableObject {
 
     func loadBoard(_ preset: BoardPreset) {
         currentTurn = .white
+        clearHistory()
         boardWidth = preset.width
         boardHeight = preset.height
         squares = preset.squares
@@ -89,6 +125,7 @@ final class BoardModel: ObservableObject {
         boardWidth = width
         boardHeight = height
         currentTurn = .white
+        clearHistory()
         squares = Array(repeating: nil, count: width * height)
         clearSelection()
         if width == 8 && height == 8 { resetBoard() }
@@ -96,6 +133,7 @@ final class BoardModel: ObservableObject {
 
     func resetBoard() {
         currentTurn = .white
+        clearHistory()
         squares = Array(repeating: nil, count: boardWidth * boardHeight)
         guard boardWidth == 8 && boardHeight == 8 else {
             clearSelection()
@@ -133,6 +171,7 @@ final class BoardModel: ObservableObject {
 
     func clearBoard() {
         currentTurn = .white
+        clearHistory()
         squares = Array(repeating: nil, count: boardWidth * boardHeight)
         clearSelection()
     }
@@ -146,7 +185,20 @@ final class BoardModel: ObservableObject {
 
         if let origin = selectedSquare, let movingPiece = squares[origin] {
             if legalTargets.contains(index) {
-                squares[index] = movingPiece
+                saveSnapshot()
+                if let captured = squares[index] {
+                    if movingPiece.side == .white { capturedByWhite.append(captured) }
+                    else { capturedByBlack.append(captured) }
+                }
+                var movedPiece = movingPiece
+                movedPiece.hasMoved = true
+                let destinationRank = index / boardWidth
+                if movedPiece.definition.name.lowercased() == "pawn" &&
+                    ((movedPiece.side == .white && destinationRank == 0) ||
+                     (movedPiece.side == .black && destinationRank == boardHeight - 1)) {
+                    movedPiece.definition = queenDefinition()
+                }
+                squares[index] = movedPiece
                 squares[origin] = nil
                 currentTurn = movingPiece.side == .white ? .black : .white
                 clearSelection()
@@ -173,6 +225,17 @@ final class BoardModel: ObservableObject {
         legalTargets = []
     }
 
+    private func queenDefinition() -> PieceDefinition {
+        let vectors = [
+            MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
+            MovementVector(file: 0, rank: 1), MovementVector(file: 0, rank: -1),
+            MovementVector(file: 1, rank: 1), MovementVector(file: -1, rank: 1),
+            MovementVector(file: 1, rank: -1), MovementVector(file: -1, rank: -1)
+        ]
+        return PieceDefinition(name: "Queen", symbol: "♛", movementKind: .slide,
+                               vectors: vectors, color: .gold)
+    }
+
     private func legalMoves(from index: Int) -> [Int] {
         guard let piece = squares[index] else { return [] }
         let startFile = index % boardWidth
@@ -180,6 +243,31 @@ final class BoardModel: ObservableObject {
         var result: [Int] = []
 
         let definition = piece.definition
+        if definition.name.lowercased() == "pawn" {
+            let direction = piece.side == .white ? -1 : 1
+            let oneRank = startRank + direction
+            if (0..<boardHeight).contains(oneRank) {
+                let oneStep = oneRank * boardWidth + startFile
+                if squares[oneStep] == nil {
+                    result.append(oneStep)
+                    let startingRank = piece.side == .white ? boardHeight - 2 : 1
+                    let twoRank = startRank + direction * 2
+                    if !piece.hasMoved && startRank == startingRank && (0..<boardHeight).contains(twoRank) {
+                        let twoStep = twoRank * boardWidth + startFile
+                        if squares[twoStep] == nil { result.append(twoStep) }
+                    }
+                }
+            }
+            if definition.canCapture {
+                for fileOffset in [-1, 1] {
+                    let targetFile = startFile + fileOffset
+                    guard (0..<boardWidth).contains(targetFile), (0..<boardHeight).contains(oneRank) else { continue }
+                    let target = oneRank * boardWidth + targetFile
+                    if let occupant = squares[target], occupant.side != piece.side { result.append(target) }
+                }
+            }
+            return result
+        }
         let maxDistance = definition.movementKind == .slide ? max(boardWidth, boardHeight) : 1
 
         func directedRank(_ vector: MovementVector) -> Int {
