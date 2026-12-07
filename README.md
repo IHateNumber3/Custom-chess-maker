@@ -8,7 +8,9 @@ A native SwiftUI iOS app for creating and playing highly customizable chess vari
 - Custom piece movement: Step, Jump, and Slide, with optional rank-direction mirroring for Black.
 - Separate editable movement and capture vectors, with independent capture and empty-square movement toggles.
 - Legacy custom pieces without separate capture vectors retain their previous movement behavior.
-- Standard pawns move forward and capture diagonally (the initial two-square move is not implemented yet).
+- Standard pawns move one or two squares on their first move, then one square; captures are diagonal.
+- Pawns automatically promote to a Queen on the final rank.
+- Undo the previous move and track pieces captured by each side.
 - Piece appearance editor with eight shapes and eight colors.
 - Save, load, create, and delete custom pieces in a local library.
 - Spawn selected pieces onto the board during a match.
@@ -51,6 +53,6 @@ xcodebuild -project CustomChess.xcodeproj \
 
 ## Current limitations
 
-This is still an early sandbox, not a finished chess game. It does not yet implement check/checkmate, castling, en passant, promotion, the pawn double-step rule, or a visual editor for arbitrary drawn shapes. Non-8×8 boards start empty; the standard chess setup is available on 8×8. Board layouts and custom pieces are stored locally on the device.
+This is still an early sandbox, not a finished chess game. It does not yet implement check/checkmate, castling, en passant, selectable promotion pieces, or a visual editor for arbitrary drawn shapes. Non-8×8 boards start empty; the standard chess setup is available on 8×8. Board layouts and custom pieces are stored locally on the device.
 
 The GitHub Actions workflow has been added, but a successful Xcode build has not yet been confirmed.
