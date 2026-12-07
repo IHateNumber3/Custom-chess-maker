@@ -132,6 +132,7 @@ final class BoardModel: ObservableObject {
         squares = Array(repeating: nil, count: width * height)
         clearSelection()
         if width == 8 && height == 8 { resetBoard() }
+        else { refreshGameStatus() }
     }
 
     func resetBoard() {
@@ -140,6 +141,7 @@ final class BoardModel: ObservableObject {
         squares = Array(repeating: nil, count: boardWidth * boardHeight)
         guard boardWidth == 8 && boardHeight == 8 else {
             clearSelection()
+            refreshGameStatus()
             return
         }
         let pawn = PieceDefinition(name: "Pawn", symbol: "♟", movementKind: .step,
@@ -170,6 +172,7 @@ final class BoardModel: ObservableObject {
             squares[56 + file] = BoardPiece(definition: back[file], side: .white)
         }
         clearSelection()
+        refreshGameStatus()
     }
 
     func clearBoard() {
