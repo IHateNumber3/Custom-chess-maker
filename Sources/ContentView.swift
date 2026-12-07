@@ -30,7 +30,7 @@ struct BoardScreen: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Custom match").font(.title2.weight(.semibold))
-                        Text(board.spawnMode ? "Tap a square to spawn a piece" : "Choose a piece to see its legal moves")
+                        Text(board.spawnMode ? "Tap a square to spawn a piece" : "\(board.currentTurn.rawValue) to move · Choose a piece")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -137,7 +137,7 @@ struct BoardScreen: View {
                         .foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("Moves follow the vectors configured in Workshop. Sliding pieces stop at blockers.")
+                    Text("Only the side whose turn it is can move. Movement and capture vectors are configured in Workshop.")
                         .font(.footnote).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
