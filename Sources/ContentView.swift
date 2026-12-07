@@ -137,9 +137,25 @@ struct BoardScreen: View {
                         .foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("Only the side whose turn it is can move. Movement and capture vectors are configured in Workshop.")
+                    Text("Pawns can move two squares initially and promote to a Queen. Undo reverts the previous move.")
                         .font(.footnote).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                HStack(spacing: 12) {
+                    Button {
+                        board.undoMove()
+                    } label: {
+                        Label("Undo", systemImage: "arrow.uturn.backward")
+                    }
+                    .disabled(!board.canUndo)
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text("Captured by White: \(board.capturedByWhite.count)")
+                        Text("Captured by Black: \(board.capturedByBlack.count)")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
 
                 HStack {
