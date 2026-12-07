@@ -98,7 +98,8 @@ final class BoardModel: ObservableObject {
             return
         }
         let pawn = PieceDefinition(name: "Pawn", symbol: "♟", movementKind: .step,
-                                   vectors: [MovementVector(file: 0, rank: 1)])
+                                   vectors: [MovementVector(file: 0, rank: -1)],
+                                   mirrorsForBlack: true)
         let rook = PieceDefinition(name: "Rook", symbol: "♜", movementKind: .slide,
                                    vectors: [MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
                                              MovementVector(file: 0, rank: 1), MovementVector(file: 0, rank: -1)])
@@ -173,8 +174,9 @@ final class BoardModel: ObservableObject {
         for vector in piece.definition.vectors where vector.file != 0 || vector.rank != 0 {
             let maxDistance = piece.definition.movementKind == .slide ? 7 : 1
             for distance in 1...maxDistance {
+                let directedRank = piece.definition.mirrorsForBlack && piece.side == .black ? -vector.rank : vector.rank
                 let file = startFile + vector.file * distance
-                let rank = startRank + vector.rank * distance
+                let rank = startRank + directedRank * distance
                 guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                 let target = rank * boardWidth + file
 
