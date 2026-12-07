@@ -12,7 +12,7 @@ A native SwiftUI iOS app for creating and playing highly customizable chess vari
 - Legacy custom pieces without separate capture vectors retain their previous movement behavior.
 - Standard pawns move one or two squares on their first move, then one square; captures are diagonal.
 - Pawns automatically promote to a Queen on the final rank.
-- Undo the previous move and track pieces captured by each side.
+- Undo the previous move, track pieces captured by each side, and view the recent move log.
 - Piece appearance editor with eight shapes and eight colors.
 - Save, load, create, and delete custom pieces in a local library.
 - Spawn selected pieces onto the board during a match.
