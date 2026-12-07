@@ -5,6 +5,8 @@ A native SwiftUI iOS app for creating and playing highly customizable chess vari
 ## Current features
 
 - Interactive chessboard with legal destination highlights and alternating White/Black turns.
+- King safety: moves that leave your own King in check are rejected.
+- Check, checkmate, and stalemate detection for standard boards that contain Kings.
 - Custom piece movement: Step, Jump, and Slide, with optional rank-direction mirroring for Black.
 - Separate editable movement and capture vectors, with independent capture and empty-square movement toggles.
 - Legacy custom pieces without separate capture vectors retain their previous movement behavior.
