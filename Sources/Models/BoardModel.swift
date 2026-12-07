@@ -7,6 +7,7 @@ final class BoardModel: ObservableObject {
     @Published var squares: [BoardPiece?] = Array(repeating: nil, count: 64)
     @Published var selectedSquare: Int?
     @Published var currentTurn: PieceSide = .white
+    @Published var gameStatus = "White to move"
     @Published var capturedByWhite: [BoardPiece] = []
     @Published var capturedByBlack: [BoardPiece] = []
     @Published var canUndo = false
@@ -43,6 +44,7 @@ final class BoardModel: ObservableObject {
         capturedByBlack = previous.capturedByBlack
         canUndo = !history.isEmpty
         clearSelection()
+        refreshGameStatus()
     }
 
     private func clearHistory() {
@@ -201,6 +203,7 @@ final class BoardModel: ObservableObject {
                 squares[index] = movedPiece
                 squares[origin] = nil
                 currentTurn = movingPiece.side == .white ? .black : .white
+                refreshGameStatus()
                 clearSelection()
                 return
             }
@@ -237,6 +240,60 @@ final class BoardModel: ObservableObject {
     }
 
     private func legalMoves(from index: Int) -> [Int] {
+        guard let piece = squares[index] else { return [] }
+        let candidates = pseudoLegalMoves(from: index)
+        guard squares.contains(where: {
+            $0?.side == piece.side && $0?.definition.name.lowercased() == "king"
+        }) else { return candidates }
+
+        return candidates.filter { target in
+            let captured = squares[target]
+            squares[target] = piece
+            squares[index] = nil
+            let safe = !isKingInCheck(side: piece.side)
+            squares[index] = piece
+            squares[target] = captured
+            return safe
+        }
+    }
+
+    private func isKingInCheck(side: PieceSide) -> Bool {
+        guard let kingIndex = squares.firstIndex(where: {
+            $0?.side == side && $0?.definition.name.lowercased() == "king"
+        }) else { return false }
+        let opponent: PieceSide = side == .white ? .black : .white
+        for index in squares.indices {
+            guard let attacker = squares[index], attacker.side == opponent else { continue }
+            if pseudoLegalMoves(from: index).contains(kingIndex) { return true }
+        }
+        return false
+    }
+
+    private func refreshGameStatus() {
+        let side = currentTurn
+        let hasKing = squares.contains(where: {
+            $0?.side == side && $0?.definition.name.lowercased() == "king"
+        })
+        guard hasKing else {
+            gameStatus = "\(side.rawValue) to move"
+            return
+        }
+        let inCheck = isKingInCheck(side: side)
+        var hasMove = false
+        for index in squares.indices {
+            if let piece = squares[index], piece.side == side, !legalMoves(from: index).isEmpty {
+                hasMove = true
+                break
+            }
+        }
+        if !hasMove {
+            gameStatus = inCheck ? "Checkmate — \(side == .white ? "Black" : "White") wins" : "Stalemate"
+        } else {
+            gameStatus = inCheck ? "Check — \(side.rawValue) to move" : "\(side.rawValue) to move"
+        }
+    }
+
+    private func pseudoLegalMoves(from index: Int) -> [Int] {
         guard let piece = squares[index] else { return [] }
         let startFile = index % boardWidth
         let startRank = index / boardWidth
