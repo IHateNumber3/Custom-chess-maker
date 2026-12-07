@@ -55,6 +55,6 @@ xcodebuild -project CustomChess.xcodeproj \
 
 ## Current limitations
 
-This is still an early sandbox, not a finished chess game. It does not yet implement check/checkmate, castling, en passant, selectable promotion pieces, or a visual editor for arbitrary drawn shapes. Non-8×8 boards start empty; the standard chess setup is available on 8×8. Board layouts and custom pieces are stored locally on the device.
+This is still an early sandbox, not a finished chess game. It does not yet implement castling, en passant, selectable promotion pieces, or a visual editor for arbitrary drawn shapes. Non-8×8 boards start empty; the standard chess setup is available on 8×8. Board layouts and custom pieces are stored locally on the device.
 
 The GitHub Actions workflow has been added, but a successful Xcode build has not yet been confirmed.
