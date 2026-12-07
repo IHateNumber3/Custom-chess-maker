@@ -6,6 +6,7 @@ final class BoardModel: ObservableObject {
     @Published var boardHeight = 8
     @Published var squares: [BoardPiece?] = Array(repeating: nil, count: 64)
     @Published var selectedSquare: Int?
+    @Published var currentTurn: PieceSide = .white
     @Published var legalTargets: Set<Int> = []
     @Published var selectedPiece: PieceDefinition = PieceDefinition.examples[0]
     @Published var pieceLibrary: [PieceDefinition] = PieceDefinition.examples
@@ -61,6 +62,7 @@ final class BoardModel: ObservableObject {
     }
 
     func loadBoard(_ preset: BoardPreset) {
+        currentTurn = .white
         boardWidth = preset.width
         boardHeight = preset.height
         squares = preset.squares
@@ -86,12 +88,14 @@ final class BoardModel: ObservableObject {
         guard (6...12).contains(width), (6...12).contains(height) else { return }
         boardWidth = width
         boardHeight = height
+        currentTurn = .white
         squares = Array(repeating: nil, count: width * height)
         clearSelection()
         if width == 8 && height == 8 { resetBoard() }
     }
 
     func resetBoard() {
+        currentTurn = .white
         squares = Array(repeating: nil, count: boardWidth * boardHeight)
         guard boardWidth == 8 && boardHeight == 8 else {
             clearSelection()
@@ -128,6 +132,7 @@ final class BoardModel: ObservableObject {
     }
 
     func clearBoard() {
+        currentTurn = .white
         squares = Array(repeating: nil, count: boardWidth * boardHeight)
         clearSelection()
     }
@@ -143,6 +148,7 @@ final class BoardModel: ObservableObject {
             if legalTargets.contains(index) {
                 squares[index] = movingPiece
                 squares[origin] = nil
+                currentTurn = movingPiece.side == .white ? .black : .white
                 clearSelection()
                 return
             }
@@ -154,7 +160,7 @@ final class BoardModel: ObservableObject {
             return
         }
 
-        if squares[index] != nil { selectSquare(index) }
+        if let piece = squares[index], piece.side == currentTurn { selectSquare(index) }
     }
 
     private func selectSquare(_ index: Int) {
