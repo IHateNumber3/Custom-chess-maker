@@ -168,6 +168,7 @@ struct PieceWorkshopScreen: View {
     @State private var canMoveToEmpty = true
     @State private var pieceShape: PieceShape = .star
     @State private var pieceColor: PieceColor = .purple
+    @State private var mirrorsForBlack = false
     @State private var editingID: UUID?
 
     private var previewDefinition: PieceDefinition {
@@ -179,7 +180,8 @@ struct PieceWorkshopScreen: View {
                         canCapture: canCapture,
                         canMoveToEmpty: canMoveToEmpty,
                         shape: pieceShape,
-                        color: pieceColor)
+                        color: pieceColor,
+                        mirrorsForBlack: mirrorsForBlack)
     }
 
     var body: some View {
@@ -222,6 +224,7 @@ struct PieceWorkshopScreen: View {
                         .font(.footnote).foregroundStyle(.secondary)
                     Toggle("Can capture enemy pieces", isOn: $canCapture)
                     Toggle("Can move to empty squares", isOn: $canMoveToEmpty)
+                    Toggle("Mirror rank direction for Black", isOn: $mirrorsForBlack)
                 } header: {
                     Text("Movement rules")
                 }
@@ -298,6 +301,7 @@ struct PieceWorkshopScreen: View {
                         canMoveToEmpty = true
                         pieceShape = .star
                         pieceColor = .purple
+                        mirrorsForBlack = false
                     } label: {
                         Label("Create new piece", systemImage: "plus")
                     }
@@ -366,6 +370,7 @@ struct PieceWorkshopScreen: View {
         canMoveToEmpty = piece.canMoveToEmpty
         pieceShape = piece.shape
         pieceColor = piece.color
+        mirrorsForBlack = piece.mirrorsForBlack
         board.selectedPiece = piece
     }
 }
