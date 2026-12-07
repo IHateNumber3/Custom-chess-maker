@@ -48,9 +48,10 @@ brew install xcodegen
 xcodegen generate
 xcodebuild -project CustomChess.xcodeproj \
   -scheme CustomChess \
-  -sdk iphonesimulator \
-  -destination 'generic/platform=iOS Simulator' \
-  CODE_SIGNING_ALLOWED=NO build
+  -configuration Release \
+  -sdk iphoneos \
+  -destination 'generic/platform=iOS' \
+  ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
 ```
 
 ## Current limitations
