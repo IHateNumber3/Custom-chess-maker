@@ -33,9 +33,9 @@ A native SwiftUI iOS app for creating and playing highly customizable chess vari
 The repository includes a manually triggered **physical-device** workflow:
 
 1. Open the Actions tab.
-2. Select **iOS Build**.
+2. Select **iOS Device Build**.
 3. Press **Run workflow**.
-4. Open the completed run and download the `custom-chess-ios-build` artifact.
+4. Open the completed run and download the `custom-chess-iphone-arm64-unsigned-ipa` artifact.
 
 The workflow generates the Xcode project with XcodeGen and builds a Release binary for a physical iPhone (`iphoneos`, `arm64`), not the Simulator. It packages the app as `CustomChess-unsigned.ipa` and uploads it with the build log. The IPA is unsigned: install it only after signing it with a compatible sideloading service such as SideStore. The workflow does not contain an Apple signing certificate or provisioning profile.
 
