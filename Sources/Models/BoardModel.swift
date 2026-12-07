@@ -109,6 +109,7 @@ final class BoardModel: ObservableObject {
         }
         clearSelection()
         spawnMode = false
+        refreshGameStatus()
     }
 
     func deleteBoard(_ preset: BoardPreset) {
@@ -176,14 +177,17 @@ final class BoardModel: ObservableObject {
         clearHistory()
         squares = Array(repeating: nil, count: boardWidth * boardHeight)
         clearSelection()
+        refreshGameStatus()
     }
 
     func tapSquare(_ index: Int) {
         guard squares.indices.contains(index) else { return }
         if spawnMode {
             squares[index] = BoardPiece(definition: selectedPiece, side: spawnSide)
+            refreshGameStatus()
             return
         }
+        if gameStatus == "Stalemate" || gameStatus.hasPrefix("Checkmate") { return }
 
         if let origin = selectedSquare, let movingPiece = squares[origin] {
             if legalTargets.contains(index) {
@@ -247,6 +251,7 @@ final class BoardModel: ObservableObject {
         }) else { return candidates }
 
         return candidates.filter { target in
+            if squares[target]?.definition.name.lowercased() == "king" { return false }
             let captured = squares[target]
             squares[target] = piece
             squares[index] = nil
