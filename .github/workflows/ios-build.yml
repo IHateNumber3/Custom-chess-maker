@@ -1,4 +1,4 @@
-name: iOS Build
+name: iOS Device Build
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Custom Chess for iOS Simulator
+    name: Build unsigned iPhone IPA (arm64)
     runs-on: macos-15
     steps:
       - name: Check out repository
@@ -20,30 +20,47 @@ jobs:
           xcodebuild -version
 
       - name: Install XcodeGen
-        run: |
-          brew install xcodegen
+        run: brew install xcodegen
 
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build
+      - name: Build for physical iOS devices
         run: |
+          set -euo pipefail
           set -o pipefail
           xcodebuild \
             -project CustomChess.xcodeproj \
             -scheme CustomChess \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath DerivedData \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO \
             build | tee build.log
 
-      - name: Upload simulator app and build log
+      - name: Verify device binary and package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP="DerivedData/Build/Products/Release-iphoneos/CustomChess.app"
+          test -d "$APP"
+          test -f "$APP/Info.plist"
+          EXECUTABLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
+          test -f "$APP/$EXECUTABLE"
+          lipo -info "$APP/$EXECUTABLE"
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          cd ipa
+          zip -qry ../CustomChess-unsigned.ipa Payload
+
+      - name: Upload unsigned device IPA and build log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: custom-chess-ios-build
+          name: custom-chess-iphone-arm64-unsigned-ipa
           path: |
-            DerivedData/Build/Products/Debug-iphonesimulator/CustomChess.app
+            CustomChess-unsigned.ipa
             build.log
           if-no-files-found: warn
