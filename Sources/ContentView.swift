@@ -19,6 +19,7 @@ struct ContentView: View {
 
 struct BoardScreen: View {
     @ObservedObject var board: BoardModel
+    @State private var presetName = "My Board"
 
     private let light = Color(red: 0.91, green: 0.90, blue: 0.86)
     private let dark = Color(red: 0.55, green: 0.59, blue: 0.56)
@@ -58,6 +59,38 @@ struct BoardScreen: View {
                     }
                 }
                 .pickerStyle(.segmented)
+
+                HStack(spacing: 8) {
+                    TextField("Board name", text: $presetName)
+                        .textFieldStyle(.roundedBorder)
+                    Button {
+                        board.saveCurrentBoard(named: presetName)
+                    } label: {
+                        Image(systemName: "square.and.arrow.down")
+                    }
+                    .disabled(presetName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    Menu {
+                        if board.savedBoards.isEmpty {
+                            Text("No saved boards")
+                        } else {
+                            ForEach(board.savedBoards) { preset in
+                                Button(preset.name) { board.loadBoard(preset) }
+                            }
+                            Menu("Delete saved board") {
+                                ForEach(board.savedBoards) { preset in
+                                    Button(preset.name, role: .destructive) {
+                                        board.deleteBoard(preset)
+                                    }
+                                }
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "folder")
+                            .padding(8)
+                            .background(Color(.secondarySystemBackground))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+                }
 
                 VStack(spacing: 0) {
                     ForEach(0..<board.boardHeight, id: \.self) { rank in
