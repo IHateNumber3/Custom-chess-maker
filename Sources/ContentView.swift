@@ -109,7 +109,7 @@ struct BoardScreen: View {
                                             Color.blue.opacity(0.28)
                                         }
                                         if let piece = board.squares[index] {
-                                            PieceToken(definition: piece.definition, size: 34)
+                                            PieceToken(definition: piece.definition, size: 34, side: piece.side)
                                         }
                                     }
                                     .aspectRatio(1, contentMode: .fit)
@@ -374,6 +374,7 @@ struct PieceWorkshopScreen: View {
 private struct PieceToken: View {
     let definition: PieceDefinition
     var size: CGFloat
+    var side: PieceSide? = nil
 
     var body: some View {
         ZStack {
@@ -390,6 +391,14 @@ private struct PieceToken: View {
                 .lineLimit(1)
         }
         .frame(width: size, height: size)
-        .accessibilityLabel("\(definition.name), \(definition.shape.rawValue)")
+        .overlay {
+            if let side {
+                Circle()
+                    .stroke(side == .white ? Color.white : Color.black.opacity(0.78),
+                            lineWidth: max(1, size * 0.045))
+                    .padding(size * 0.035)
+            }
+        }
+        .accessibilityLabel("\(definition.name), \(definition.shape.rawValue), \(side?.rawValue ?? "custom")")
     }
 }
