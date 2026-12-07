@@ -164,6 +164,8 @@ struct PieceWorkshopScreen: View {
     @State private var customSymbol = "✦"
     @State private var movementKind: MovementKind = .step
     @State private var customVectors = [MovementVector(file: 1, rank: 0)]
+    @State private var usesSeparateCaptureVectors = false
+    @State private var customCaptureVectors = [MovementVector(file: -1, rank: -1), MovementVector(file: 1, rank: -1)]
     @State private var canCapture = true
     @State private var canMoveToEmpty = true
     @State private var pieceShape: PieceShape = .star
@@ -177,6 +179,7 @@ struct PieceWorkshopScreen: View {
                         symbol: customSymbol.isEmpty ? "✦" : customSymbol,
                         movementKind: movementKind,
                         vectors: customVectors,
+                        captureVectors: usesSeparateCaptureVectors ? customCaptureVectors : nil,
                         canCapture: canCapture,
                         canMoveToEmpty: canMoveToEmpty,
                         shape: pieceShape,
@@ -224,6 +227,7 @@ struct PieceWorkshopScreen: View {
                         .font(.footnote).foregroundStyle(.secondary)
                     Toggle("Can capture enemy pieces", isOn: $canCapture)
                     Toggle("Can move to empty squares", isOn: $canMoveToEmpty)
+                    Toggle("Use separate capture vectors", isOn: $usesSeparateCaptureVectors)
                     Toggle("Mirror rank direction for Black", isOn: $mirrorsForBlack)
                 } header: {
                     Text("Movement rules")
@@ -263,6 +267,43 @@ struct PieceWorkshopScreen: View {
                     Text("File changes move horizontally; rank changes move vertically. Positive rank points down the board. Slide repeats each vector until a piece or board edge blocks it.")
                 }
 
+
+                if usesSeparateCaptureVectors {
+                    Section {
+                        if customCaptureVectors.isEmpty {
+                            Text("Add at least one capture vector.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                        ForEach(customCaptureVectors.indices, id: \.self) { index in
+                            VStack(alignment: .leading, spacing: 8) {
+                                HStack {
+                                    Text("Capture vector \(index + 1)").font(.subheadline.weight(.medium))
+                                    Spacer()
+                                    Button(role: .destructive) {
+                                        customCaptureVectors.remove(at: index)
+                                    } label: {
+                                        Image(systemName: "trash")
+                                    }
+                                    .labelStyle(.iconOnly)
+                                }
+                                Stepper("Files: \(customCaptureVectors[index].file)",
+                                        value: $customCaptureVectors[index].file, in: -7...7)
+                                Stepper("Ranks: \(customCaptureVectors[index].rank)",
+                                        value: $customCaptureVectors[index].rank, in: -7...7)
+                            }
+                        }
+                        Button {
+                            customCaptureVectors.append(MovementVector(file: 1, rank: 1))
+                        } label: {
+                            Label("Add capture vector", systemImage: "plus.circle")
+                        }
+                    } header: {
+                        Text("Capture vectors")
+                    } footer: {
+                        Text("These vectors only attack occupied enemy squares. Sliding capture vectors pass over empty squares and stop at the first piece.")
+                    }
+                }
+
                 Section("Quick presets") {
                     Button("Orthogonal") {
                         customVectors = [MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
@@ -297,6 +338,8 @@ struct PieceWorkshopScreen: View {
                         customSymbol = "✦"
                         movementKind = .step
                         customVectors = [MovementVector(file: 1, rank: 0)]
+                        usesSeparateCaptureVectors = false
+                        customCaptureVectors = [MovementVector(file: -1, rank: -1), MovementVector(file: 1, rank: -1)]
                         canCapture = true
                         canMoveToEmpty = true
                         pieceShape = .star
@@ -366,6 +409,8 @@ struct PieceWorkshopScreen: View {
         customSymbol = piece.symbol
         movementKind = piece.movementKind
         customVectors = piece.vectors
+        usesSeparateCaptureVectors = piece.captureVectors != nil
+        customCaptureVectors = piece.captureVectors ?? [MovementVector(file: -1, rank: -1), MovementVector(file: 1, rank: -1)]
         canCapture = piece.canCapture
         canMoveToEmpty = piece.canMoveToEmpty
         pieceShape = piece.shape
