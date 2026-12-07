@@ -138,8 +138,17 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     ]
 }
 
-struct BoardPiece: Identifiable, Hashable {
+struct BoardPiece: Identifiable, Codable, Hashable {
     var id = UUID()
     var definition: PieceDefinition
     var side: PieceSide
+}
+
+
+struct BoardPreset: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var name: String
+    var width: Int
+    var height: Int
+    var squares: [BoardPiece?]
 }
