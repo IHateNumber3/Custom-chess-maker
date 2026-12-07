@@ -9,16 +9,22 @@ final class BoardModel: ObservableObject {
     @Published var legalTargets: Set<Int> = []
     @Published var selectedPiece: PieceDefinition = PieceDefinition.examples[0]
     @Published var pieceLibrary: [PieceDefinition] = PieceDefinition.examples
+    @Published var savedBoards: [BoardPreset] = []
     @Published var spawnSide: PieceSide = .white
     @Published var spawnMode = false
 
     private let libraryKey = "customChess.pieceLibrary.v1"
+    private let boardsKey = "customChess.boardPresets.v1"
 
     init() {
         if let data = UserDefaults.standard.data(forKey: libraryKey),
            let saved = try? JSONDecoder().decode([PieceDefinition].self, from: data),
            !saved.isEmpty {
             pieceLibrary = saved
+        }
+        if let data = UserDefaults.standard.data(forKey: boardsKey),
+           let saved = try? JSONDecoder().decode([BoardPreset].self, from: data) {
+            savedBoards = saved
         }
         resetBoard()
     }
@@ -41,6 +47,38 @@ final class BoardModel: ObservableObject {
         if selectedPiece.id == definition.id { selectedPiece = pieceLibrary[0] }
         if let data = try? JSONEncoder().encode(pieceLibrary) {
             UserDefaults.standard.set(data, forKey: libraryKey)
+        }
+    }
+
+
+    func saveCurrentBoard(named name: String) {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty else { return }
+        let preset = BoardPreset(name: cleanName, width: boardWidth,
+                                 height: boardHeight, squares: squares)
+        savedBoards.append(preset)
+        persistBoards()
+    }
+
+    func loadBoard(_ preset: BoardPreset) {
+        boardWidth = preset.width
+        boardHeight = preset.height
+        squares = preset.squares
+        if squares.count != boardWidth * boardHeight {
+            squares = Array(repeating: nil, count: boardWidth * boardHeight)
+        }
+        clearSelection()
+        spawnMode = false
+    }
+
+    func deleteBoard(_ preset: BoardPreset) {
+        savedBoards.removeAll { $0.id == preset.id }
+        persistBoards()
+    }
+
+    private func persistBoards() {
+        if let data = try? JSONEncoder().encode(savedBoards) {
+            UserDefaults.standard.set(data, forKey: boardsKey)
         }
     }
 
