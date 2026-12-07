@@ -85,7 +85,7 @@ struct BoardScreen: View {
                         }
                         .pickerStyle(.segmented)
                         HStack {
-                            Text("Spawning: (board.selectedPiece.symbol) (board.selectedPiece.name)")
+                            Text("Spawning: \\(board.selectedPiece.symbol) \\(board.selectedPiece.name)")
                             Spacer()
                         }
                         .font(.footnote)
