@@ -255,7 +255,9 @@ struct PieceWorkshopScreen: View {
                     }
                     .disabled(customVectors.allSatisfy { $0.file == 0 && $0.rank == 0 })
                     Button {
-                        board.savePiece(previewDefinition)
+                        let definition = previewDefinition
+                        board.savePiece(definition)
+                        editingID = definition.id
                     } label: {
                         Label("Save piece to library", systemImage: "square.and.arrow.down")
                     }
