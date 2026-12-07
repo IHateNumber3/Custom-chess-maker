@@ -29,14 +29,14 @@ struct BoardScreen: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Custom match").font(.title2.weight(.semibold))
-                        Text(board.spawnMode ? "Tap a square to spawn a piece" : "Tap a piece, then a destination")
+                        Text(board.spawnMode ? "Tap a square to spawn a piece" : "Choose a piece to see its legal moves")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Button {
                         board.spawnMode.toggle()
                     } label: {
-                        Label(board.spawnMode ? "Finish spawning" : "Spawn", systemImage: "plus")
+                        Label(board.spawnMode ? "Done" : "Spawn", systemImage: "plus")
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 13).padding(.vertical, 9)
                             .background(board.spawnMode ? Color.blue.opacity(0.14) : Color(.secondarySystemBackground))
@@ -54,8 +54,11 @@ struct BoardScreen: View {
                                 } label: {
                                     ZStack {
                                         (rank + file).isMultiple(of: 2) ? light : dark
+                                        if board.legalTargets.contains(index) {
+                                            Circle().fill(Color.blue.opacity(0.42)).padding(13)
+                                        }
                                         if board.selectedSquare == index {
-                                            Color.blue.opacity(0.30)
+                                            Color.blue.opacity(0.28)
                                         }
                                         if let piece = board.squares[index] {
                                             Text(piece.definition.symbol)
@@ -76,23 +79,28 @@ struct BoardScreen: View {
                 .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.primary.opacity(0.12), lineWidth: 1))
 
                 if board.spawnMode {
-                    HStack {
+                    VStack(spacing: 10) {
                         Picker("Side", selection: $board.spawnSide) {
                             ForEach(PieceSide.allCases) { side in Text(side.rawValue).tag(side) }
                         }
                         .pickerStyle(.segmented)
-                        Text("Piece: \(board.selectedPiece.name)")
-                            .font(.subheadline).foregroundStyle(.secondary)
+                        HStack {
+                            Text("Spawning: (board.selectedPiece.symbol) (board.selectedPiece.name)")
+                            Spacer()
+                            Button("Workshop") { /* tab is changed by the tab bar */ }
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("Select a piece in Workshop to change the spawn tool.")
+                    Text("Moves follow the vectors configured in Workshop. Sliding pieces stop at blockers.")
                         .font(.footnote).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 HStack {
-                    Button("Clear board", role: .destructive) {
-                        board.squares = Array(repeating: nil, count: 64)
-                    }
+                    Button("Clear board", role: .destructive) { board.clearBoard() }
                     Spacer()
                     Button("Reset") { board.resetBoard() }
                 }
@@ -111,64 +119,172 @@ struct PieceWorkshopScreen: View {
     @ObservedObject var board: BoardModel
     @State private var customName = "My Piece"
     @State private var customSymbol = "✦"
+    @State private var movementKind: MovementKind = .step
+    @State private var customVectors = [MovementVector(file: 1, rank: 0)]
+    @State private var canCapture = true
+    @State private var canMoveToEmpty = true
+    @State private var editingID: UUID?
+
+    private var previewDefinition: PieceDefinition {
+        PieceDefinition(id: editingID ?? UUID(),
+                        name: customName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "My Piece" : customName,
+                        symbol: customSymbol.isEmpty ? "✦" : customSymbol,
+                        movementKind: movementKind,
+                        vectors: customVectors,
+                        canCapture: canCapture,
+                        canMoveToEmpty: canMoveToEmpty)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Piece preview") {
                     HStack(spacing: 16) {
-                        Text(customSymbol).font(.system(size: 46))
+                        Text(customSymbol.isEmpty ? "✦" : customSymbol)
+                            .font(.system(size: 46))
                             .frame(width: 76, height: 76)
                             .background(Color(.secondarySystemBackground))
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                         VStack(alignment: .leading) {
-                            Text(customName).font(.headline)
-                            Text("Custom piece").font(.caption).foregroundStyle(.secondary)
+                            Text(customName.isEmpty ? "My Piece" : customName).font(.headline)
+                            Text("\(movementKind.rawValue) · \(customVectors.count) movement vectors")
+                                .font(.caption).foregroundStyle(.secondary)
                         }
                     }
                 }
+
                 Section("Appearance") {
                     TextField("Piece name", text: $customName)
                     TextField("Symbol (emoji or character)", text: $customSymbol)
                 }
-                Section("Movement") {
-                    Text("Movement editor is the next milestone. Pieces are stored as data-driven definitions.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                    Picker("Movement type", selection: $board.selectedPiece.movementKind) {
+
+                Section {
+                    Picker("Movement type", selection: $movementKind) {
                         ForEach(MovementKind.allCases) { kind in Text(kind.rawValue).tag(kind) }
                     }
+                    Text(movementDescription)
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Toggle("Can capture enemy pieces", isOn: $canCapture)
+                    Toggle("Can move to empty squares", isOn: $canMoveToEmpty)
+                } header: {
+                    Text("Movement rules")
                 }
-                Section("Spawn library") {
-                    ForEach(PieceDefinition.examples) { piece in
+
+                Section {
+                    if customVectors.isEmpty {
+                        Text("Add at least one vector. (0, 0) is not a valid move.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                    ForEach(customVectors.indices, id: \.self) { index in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text("Vector \(index + 1)").font(.subheadline.weight(.medium))
+                                Spacer()
+                                Button(role: .destructive) {
+                                    customVectors.remove(at: index)
+                                } label: {
+                                    Image(systemName: "trash")
+                                }
+                                .labelStyle(.iconOnly)
+                            }
+                            Stepper("Files: \(customVectors[index].file)",
+                                    value: $customVectors[index].file, in: -7...7)
+                            Stepper("Ranks: \(customVectors[index].rank)",
+                                    value: $customVectors[index].rank, in: -7...7)
+                        }
+                    }
+                    Button {
+                        customVectors.append(MovementVector(file: 1, rank: 0))
+                    } label: {
+                        Label("Add movement vector", systemImage: "plus.circle")
+                    }
+                } header: {
+                    Text("Movement vectors")
+                } footer: {
+                    Text("File changes move horizontally; rank changes move vertically. Positive rank points down the board. Slide repeats each vector until a piece or board edge blocks it.")
+                }
+
+                Section("Quick presets") {
+                    Button("Orthogonal") {
+                        customVectors = [MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
+                                         MovementVector(file: 0, rank: 1), MovementVector(file: 0, rank: -1)]
+                    }
+                    Button("Diagonal") {
+                        customVectors = [MovementVector(file: 1, rank: 1), MovementVector(file: -1, rank: 1),
+                                         MovementVector(file: 1, rank: -1), MovementVector(file: -1, rank: -1)]
+                    }
+                    Button("All directions") {
+                        customVectors = [
+                            MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
+                            MovementVector(file: 0, rank: 1), MovementVector(file: 0, rank: -1),
+                            MovementVector(file: 1, rank: 1), MovementVector(file: -1, rank: 1),
+                            MovementVector(file: 1, rank: -1), MovementVector(file: -1, rank: -1)
+                        ]
+                    }
+                    Button("Knight jumps") {
+                        customVectors = [
+                            MovementVector(file: 2, rank: 1), MovementVector(file: 1, rank: 2),
+                            MovementVector(file: -1, rank: 2), MovementVector(file: -2, rank: 1),
+                            MovementVector(file: -2, rank: -1), MovementVector(file: -1, rank: -2),
+                            MovementVector(file: 1, rank: -2), MovementVector(file: 2, rank: -1)
+                        ]
+                    }
+                }
+
+                Section("Piece library") {
+                    ForEach(board.pieceLibrary) { piece in
                         Button {
-                            board.selectedPiece = piece
+                            load(piece)
                         } label: {
                             HStack {
                                 Text(piece.symbol).font(.title2).frame(width: 34)
                                 VStack(alignment: .leading) {
                                     Text(piece.name).foregroundStyle(.primary)
-                                    Text(piece.movementKind.rawValue).font(.caption).foregroundStyle(.secondary)
+                                    Text("\(piece.movementKind.rawValue) · \(piece.vectors.count) vectors")
+                                        .font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
-                                if board.selectedPiece.id == piece.id {
+                                if editingID == piece.id {
                                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.blue)
                                 }
                             }
                         }
                     }
                     Button {
-                        let definition = PieceDefinition(name: customName.isEmpty ? "My Piece" : customName,
-                                                         symbol: customSymbol.isEmpty ? "✦" : customSymbol,
-                                                         movementKind: board.selectedPiece.movementKind,
-                                                         vectors: board.selectedPiece.vectors)
-                        board.selectedPiece = definition
+                        board.selectedPiece = previewDefinition
                     } label: {
-                        Label("Use this piece for spawning", systemImage: "plus.circle")
+                        Label("Use for spawning", systemImage: "plus.circle")
                     }
+                    .disabled(customVectors.allSatisfy { $0.file == 0 && $0.rank == 0 })
+                    Button {
+                        board.savePiece(previewDefinition)
+                    } label: {
+                        Label("Save piece to library", systemImage: "square.and.arrow.down")
+                    }
+                    .disabled(customVectors.allSatisfy { $0.file == 0 && $0.rank == 0 })
                 }
             }
             .navigationTitle("Piece workshop")
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+
+    private var movementDescription: String {
+        switch movementKind {
+        case .step: return "Moves once along each vector."
+        case .jump: return "Jumps directly to the end of each vector, ignoring pieces in between."
+        case .slide: return "Repeats each vector until the board edge or another piece."
+        }
+    }
+
+    private func load(_ piece: PieceDefinition) {
+        editingID = piece.id
+        customName = piece.name
+        customSymbol = piece.symbol
+        movementKind = piece.movementKind
+        customVectors = piece.vectors
+        canCapture = piece.canCapture
+        canMoveToEmpty = piece.canMoveToEmpty
+        board.selectedPiece = piece
     }
 }
