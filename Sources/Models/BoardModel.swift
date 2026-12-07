@@ -2,6 +2,8 @@ import SwiftUI
 
 @MainActor
 final class BoardModel: ObservableObject {
+    @Published var boardWidth = 8
+    @Published var boardHeight = 8
     @Published var squares: [BoardPiece?] = Array(repeating: nil, count: 64)
     @Published var selectedSquare: Int?
     @Published var legalTargets: Set<Int> = []
@@ -42,8 +44,21 @@ final class BoardModel: ObservableObject {
         }
     }
 
+    func setBoardSize(width: Int, height: Int) {
+        guard (6...12).contains(width), (6...12).contains(height) else { return }
+        boardWidth = width
+        boardHeight = height
+        squares = Array(repeating: nil, count: width * height)
+        clearSelection()
+        if width == 8 && height == 8 { resetBoard() }
+    }
+
     func resetBoard() {
-        squares = Array(repeating: nil, count: 64)
+        squares = Array(repeating: nil, count: boardWidth * boardHeight)
+        guard boardWidth == 8 && boardHeight == 8 else {
+            clearSelection()
+            return
+        }
         let pawn = PieceDefinition(name: "Pawn", symbol: "♟", movementKind: .step,
                                    vectors: [MovementVector(file: 0, rank: 1)])
         let rook = PieceDefinition(name: "Rook", symbol: "♜", movementKind: .slide,
@@ -72,7 +87,7 @@ final class BoardModel: ObservableObject {
     }
 
     func clearBoard() {
-        squares = Array(repeating: nil, count: 64)
+        squares = Array(repeating: nil, count: boardWidth * boardHeight)
         clearSelection()
     }
 
@@ -113,8 +128,8 @@ final class BoardModel: ObservableObject {
 
     private func legalMoves(from index: Int) -> [Int] {
         guard let piece = squares[index] else { return [] }
-        let startFile = index % 8
-        let startRank = index / 8
+        let startFile = index % boardWidth
+        let startRank = index / boardWidth
         var result: [Int] = []
 
         for vector in piece.definition.vectors where vector.file != 0 || vector.rank != 0 {
@@ -122,8 +137,8 @@ final class BoardModel: ObservableObject {
             for distance in 1...maxDistance {
                 let file = startFile + vector.file * distance
                 let rank = startRank + vector.rank * distance
-                guard (0..<8).contains(file), (0..<8).contains(rank) else { break }
-                let target = rank * 8 + file
+                guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
+                let target = rank * boardWidth + file
 
                 if let occupant = squares[target] {
                     if occupant.side != piece.side && piece.definition.canCapture {
