@@ -11,6 +11,7 @@ A native SwiftUI iOS app for creating and playing highly customizable chess vari
 - Save, load, create, and delete custom pieces in a local library.
 - Spawn selected pieces onto the board during a match.
 - Select 6×6, 8×8, 10×10, or 12×12 board sizes.
+- Save, load, and delete named board layouts locally.
 - Calm, restrained interface inspired by classic Modern UI.
 
 ## Technology
@@ -48,6 +49,6 @@ xcodebuild -project CustomChess.xcodeproj \
 
 ## Current limitations
 
-This is still an early sandbox, not a finished chess game. It does not yet implement turns, check/checkmate, castling, en passant, promotion, standard pawn rules, or a visual editor for arbitrary drawn shapes. Non-8×8 boards start empty; the standard chess setup is available on 8×8.
+This is still an early sandbox, not a finished chess game. It does not yet implement turns, check/checkmate, castling, en passant, promotion, standard pawn rules, or a visual editor for arbitrary drawn shapes. Non-8×8 boards start empty; the standard chess setup is available on 8×8. Board layouts and custom pieces are stored locally on the device.
 
 The GitHub Actions workflow has been added, but a successful Xcode build has not yet been confirmed.
