@@ -99,6 +99,8 @@ final class BoardModel: ObservableObject {
         }
         let pawn = PieceDefinition(name: "Pawn", symbol: "♟", movementKind: .step,
                                    vectors: [MovementVector(file: 0, rank: -1)],
+                                   captureVectors: [MovementVector(file: -1, rank: -1),
+                                                    MovementVector(file: 1, rank: -1)],
                                    mirrorsForBlack: true)
         let rook = PieceDefinition(name: "Rook", symbol: "♜", movementKind: .slide,
                                    vectors: [MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
@@ -171,22 +173,55 @@ final class BoardModel: ObservableObject {
         let startRank = index / boardWidth
         var result: [Int] = []
 
-        for vector in piece.definition.vectors where vector.file != 0 || vector.rank != 0 {
-            let maxDistance = piece.definition.movementKind == .slide ? 7 : 1
-            for distance in 1...maxDistance {
-                let directedRank = piece.definition.mirrorsForBlack && piece.side == .black ? -vector.rank : vector.rank
-                let file = startFile + vector.file * distance
-                let rank = startRank + directedRank * distance
-                guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
-                let target = rank * boardWidth + file
+        let definition = piece.definition
+        let maxDistance = definition.movementKind == .slide ? max(boardWidth, boardHeight) : 1
 
-                if let occupant = squares[target] {
-                    if occupant.side != piece.side && piece.definition.canCapture {
+        func directedRank(_ vector: MovementVector) -> Int {
+            definition.mirrorsForBlack && piece.side == .black ? -vector.rank : vector.rank
+        }
+
+        if let captureVectors = definition.captureVectors {
+            if definition.canMoveToEmpty {
+                for vector in definition.vectors where vector.file != 0 || vector.rank != 0 {
+                    for distance in 1...maxDistance {
+                        let file = startFile + vector.file * distance
+                        let rank = startRank + directedRank(vector) * distance
+                        guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
+                        let target = rank * boardWidth + file
+                        if squares[target] != nil { break }
                         result.append(target)
                     }
-                    break
-                } else if piece.definition.canMoveToEmpty {
-                    result.append(target)
+                }
+            }
+
+            if definition.canCapture {
+                for vector in captureVectors where vector.file != 0 || vector.rank != 0 {
+                    for distance in 1...maxDistance {
+                        let file = startFile + vector.file * distance
+                        let rank = startRank + directedRank(vector) * distance
+                        guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
+                        let target = rank * boardWidth + file
+                        if let occupant = squares[target] {
+                            if occupant.side != piece.side { result.append(target) }
+                            break
+                        }
+                        if definition.movementKind != .slide { break }
+                    }
+                }
+            }
+        } else {
+            for vector in definition.vectors where vector.file != 0 || vector.rank != 0 {
+                for distance in 1...maxDistance {
+                    let file = startFile + vector.file * distance
+                    let rank = startRank + directedRank(vector) * distance
+                    guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
+                    let target = rank * boardWidth + file
+                    if let occupant = squares[target] {
+                        if occupant.side != piece.side && definition.canCapture { result.append(target) }
+                        break
+                    } else if definition.canMoveToEmpty {
+                        result.append(target)
+                    }
                 }
             }
         }
