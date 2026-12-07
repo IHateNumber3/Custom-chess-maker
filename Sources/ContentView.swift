@@ -44,11 +44,26 @@ struct BoardScreen: View {
                     }
                 }
 
+                Picker("Board size", selection: Binding(
+                    get: { "\(board.boardWidth)×\(board.boardHeight)" },
+                    set: { value in
+                        let dimensions = value.split(separator: "×").compactMap { Int($0) }
+                        if dimensions.count == 2 {
+                            board.setBoardSize(width: dimensions[0], height: dimensions[1])
+                        }
+                    }
+                )) {
+                    ForEach(["6×6", "8×8", "10×10", "12×12"], id: \.self) { size in
+                        Text(size).tag(size)
+                    }
+                }
+                .pickerStyle(.segmented)
+
                 VStack(spacing: 0) {
-                    ForEach(0..<8, id: \.self) { rank in
+                    ForEach(0..<board.boardHeight, id: \.self) { rank in
                         HStack(spacing: 0) {
-                            ForEach(0..<8, id: \.self) { file in
-                                let index = rank * 8 + file
+                            ForEach(0..<board.boardWidth, id: \.self) { file in
+                                let index = rank * board.boardWidth + file
                                 Button {
                                     board.tapSquare(index)
                                 } label: {
