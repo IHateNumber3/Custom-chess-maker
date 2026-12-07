@@ -152,6 +152,32 @@ struct BoardPiece: Identifiable, Codable, Hashable {
     var id = UUID()
     var definition: PieceDefinition
     var side: PieceSide
+    var hasMoved: Bool = false
+
+    private enum CodingKeys: String, CodingKey { case id, definition, side, hasMoved }
+
+    init(id: UUID = UUID(), definition: PieceDefinition, side: PieceSide, hasMoved: Bool = false) {
+        self.id = id
+        self.definition = definition
+        self.side = side
+        self.hasMoved = hasMoved
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        definition = try values.decode(PieceDefinition.self, forKey: .definition)
+        side = try values.decode(PieceSide.self, forKey: .side)
+        hasMoved = try values.decodeIfPresent(Bool.self, forKey: .hasMoved) ?? false
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(id, forKey: .id)
+        try values.encode(definition, forKey: .definition)
+        try values.encode(side, forKey: .side)
+        try values.encode(hasMoved, forKey: .hasMoved)
+    }
 }
 
 
