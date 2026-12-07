@@ -79,14 +79,16 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     var canMoveToEmpty: Bool = true
     var shape: PieceShape = .glyph
     var color: PieceColor = .blue
+    var mirrorsForBlack: Bool = false
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, symbol, movementKind, vectors, canCapture, canMoveToEmpty, shape, color
+        case id, name, symbol, movementKind, vectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack
     }
 
     init(id: UUID = UUID(), name: String, symbol: String, movementKind: MovementKind,
          vectors: [MovementVector], canCapture: Bool = true, canMoveToEmpty: Bool = true,
-         shape: PieceShape = .glyph, color: PieceColor = .blue) {
+         shape: PieceShape = .glyph, color: PieceColor = .blue,
+         mirrorsForBlack: Bool = false) {
         self.id = id
         self.name = name
         self.symbol = symbol
@@ -96,6 +98,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         self.canMoveToEmpty = canMoveToEmpty
         self.shape = shape
         self.color = color
+        self.mirrorsForBlack = mirrorsForBlack
     }
 
     init(from decoder: Decoder) throws {
@@ -109,6 +112,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         canMoveToEmpty = try values.decodeIfPresent(Bool.self, forKey: .canMoveToEmpty) ?? true
         shape = try values.decodeIfPresent(PieceShape.self, forKey: .shape) ?? .glyph
         color = try values.decodeIfPresent(PieceColor.self, forKey: .color) ?? .blue
+        mirrorsForBlack = try values.decodeIfPresent(Bool.self, forKey: .mirrorsForBlack) ?? false
     }
 
     func encode(to encoder: Encoder) throws {
@@ -122,6 +126,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         try values.encode(canMoveToEmpty, forKey: .canMoveToEmpty)
         try values.encode(shape, forKey: .shape)
         try values.encode(color, forKey: .color)
+        try values.encode(mirrorsForBlack, forKey: .mirrorsForBlack)
     }
 
     static let examples: [PieceDefinition] = [
