@@ -137,7 +137,7 @@ struct BoardScreen: View {
                         .foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("Pawns can move two squares initially and promote to a Queen. Undo reverts the previous move.")
+                    Text("King safety is enforced; checkmate and stalemate end the match. Pawns can double-step and promote to a Queen.")
                         .font(.footnote).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
