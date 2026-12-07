@@ -38,10 +38,10 @@ The workflow generates the Xcode project with XcodeGen and compiles the app for 
 
 brew install xcodegen
 xcodegen generate
-xcodebuild -project CustomChess.xcodeproj \\
-  -scheme CustomChess \\
-  -sdk iphonesimulator \\
-  -destination 'generic/platform=iOS Simulator' \\
+xcodebuild -project CustomChess.xcodeproj \
+  -scheme CustomChess \
+  -sdk iphonesimulator \
+  -destination 'generic/platform=iOS Simulator' \
   CODE_SIGNING_ALLOWED=NO build
 
 ```
