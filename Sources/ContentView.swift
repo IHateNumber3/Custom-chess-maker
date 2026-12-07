@@ -61,10 +61,7 @@ struct BoardScreen: View {
                                             Color.blue.opacity(0.28)
                                         }
                                         if let piece = board.squares[index] {
-                                            Text(piece.definition.symbol)
-                                                .font(.system(size: 34, weight: .regular))
-                                                .foregroundStyle(piece.side == .white ? Color.white : Color.black)
-                                                .shadow(color: .black.opacity(0.22), radius: 1, y: 1)
+                                            PieceToken(definition: piece.definition, size: 34)
                                         }
                                     }
                                     .aspectRatio(1, contentMode: .fit)
@@ -121,6 +118,8 @@ struct PieceWorkshopScreen: View {
     @State private var customVectors = [MovementVector(file: 1, rank: 0)]
     @State private var canCapture = true
     @State private var canMoveToEmpty = true
+    @State private var pieceShape: PieceShape = .star
+    @State private var pieceColor: PieceColor = .purple
     @State private var editingID: UUID?
 
     private var previewDefinition: PieceDefinition {
@@ -130,7 +129,9 @@ struct PieceWorkshopScreen: View {
                         movementKind: movementKind,
                         vectors: customVectors,
                         canCapture: canCapture,
-                        canMoveToEmpty: canMoveToEmpty)
+                        canMoveToEmpty: canMoveToEmpty,
+                        shape: pieceShape,
+                        color: pieceColor)
     }
 
     var body: some View {
@@ -138,8 +139,7 @@ struct PieceWorkshopScreen: View {
             Form {
                 Section("Piece preview") {
                     HStack(spacing: 16) {
-                        Text(customSymbol.isEmpty ? "✦" : customSymbol)
-                            .font(.system(size: 46))
+                        PieceToken(definition: previewDefinition, size: 58)
                             .frame(width: 76, height: 76)
                             .background(Color(.secondarySystemBackground))
                             .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -154,6 +154,16 @@ struct PieceWorkshopScreen: View {
                 Section("Appearance") {
                     TextField("Piece name", text: $customName)
                     TextField("Symbol (emoji or character)", text: $customSymbol)
+                    Picker("Shape", selection: $pieceShape) {
+                        ForEach(PieceShape.allCases) { shape in
+                            Text(shape.rawValue).tag(shape)
+                        }
+                    }
+                    Picker("Color", selection: $pieceColor) {
+                        ForEach(PieceColor.allCases) { color in
+                            Text(color.rawValue).tag(color)
+                        }
+                    }
                 }
 
                 Section {
@@ -235,7 +245,7 @@ struct PieceWorkshopScreen: View {
                             load(piece)
                         } label: {
                             HStack {
-                                Text(piece.symbol).font(.title2).frame(width: 34)
+                                PieceToken(definition: piece, size: 30).frame(width: 38, height: 38)
                                 VStack(alignment: .leading) {
                                     Text(piece.name).foregroundStyle(.primary)
                                     Text("\(piece.movementKind.rawValue) · \(piece.vectors.count) vectors")
@@ -285,6 +295,32 @@ struct PieceWorkshopScreen: View {
         customVectors = piece.vectors
         canCapture = piece.canCapture
         canMoveToEmpty = piece.canMoveToEmpty
+        pieceShape = piece.shape
+        pieceColor = piece.color
         board.selectedPiece = piece
+    }
+}
+
+
+private struct PieceToken: View {
+    let definition: PieceDefinition
+    var size: CGFloat
+
+    var body: some View {
+        ZStack {
+            if definition.shape != .glyph {
+                Image(systemName: definition.shape.symbolName)
+                    .font(.system(size: size * 0.88, weight: .semibold))
+                    .foregroundStyle(definition.color.color)
+            }
+            Text(definition.symbol)
+                .font(.system(size: definition.shape == .glyph ? size : size * 0.42,
+                              weight: .semibold))
+                .foregroundStyle(definition.shape == .glyph ? definition.color.color : definition.color.foreground)
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+        }
+        .frame(width: size, height: size)
+        .accessibilityLabel("\(definition.name), \(definition.shape.rawValue)")
     }
 }
