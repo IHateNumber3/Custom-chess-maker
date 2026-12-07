@@ -75,6 +75,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     var symbol: String
     var movementKind: MovementKind
     var vectors: [MovementVector]
+    var captureVectors: [MovementVector]? = nil
     var canCapture: Bool = true
     var canMoveToEmpty: Bool = true
     var shape: PieceShape = .glyph
@@ -82,11 +83,12 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     var mirrorsForBlack: Bool = false
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, symbol, movementKind, vectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack
+        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack
     }
 
     init(id: UUID = UUID(), name: String, symbol: String, movementKind: MovementKind,
-         vectors: [MovementVector], canCapture: Bool = true, canMoveToEmpty: Bool = true,
+         vectors: [MovementVector], captureVectors: [MovementVector]? = nil,
+         canCapture: Bool = true, canMoveToEmpty: Bool = true,
          shape: PieceShape = .glyph, color: PieceColor = .blue,
          mirrorsForBlack: Bool = false) {
         self.id = id
@@ -94,6 +96,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         self.symbol = symbol
         self.movementKind = movementKind
         self.vectors = vectors
+        self.captureVectors = captureVectors
         self.canCapture = canCapture
         self.canMoveToEmpty = canMoveToEmpty
         self.shape = shape
@@ -108,6 +111,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         symbol = try values.decode(String.self, forKey: .symbol)
         movementKind = try values.decode(MovementKind.self, forKey: .movementKind)
         vectors = try values.decode([MovementVector].self, forKey: .vectors)
+        captureVectors = try values.decodeIfPresent([MovementVector].self, forKey: .captureVectors)
         canCapture = try values.decodeIfPresent(Bool.self, forKey: .canCapture) ?? true
         canMoveToEmpty = try values.decodeIfPresent(Bool.self, forKey: .canMoveToEmpty) ?? true
         shape = try values.decodeIfPresent(PieceShape.self, forKey: .shape) ?? .glyph
@@ -122,6 +126,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         try values.encode(symbol, forKey: .symbol)
         try values.encode(movementKind, forKey: .movementKind)
         try values.encode(vectors, forKey: .vectors)
+        try values.encodeIfPresent(captureVectors, forKey: .captureVectors)
         try values.encode(canCapture, forKey: .canCapture)
         try values.encode(canMoveToEmpty, forKey: .canMoveToEmpty)
         try values.encode(shape, forKey: .shape)
