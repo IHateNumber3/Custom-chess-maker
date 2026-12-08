@@ -189,7 +189,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         usesCustomTeamColor = try values.decodeIfPresent(Bool.self, forKey: .usesCustomTeamColor) ?? false
         customTeamColorHex = try values.decodeIfPresent(String.self, forKey: .customTeamColorHex)
         promotionTargets = try values.decodeIfPresent([String].self, forKey: .promotionTargets) ?? []
-        isStandardPawn = try values.decodeIfPresent(Bool.self, forKey: .isStandardPawn) ?? false
+        isStandardPawn = try values.decodeIfPresent(Bool.self, forKey: .isStandardPawn) ?? (name.lowercased() == "pawn" && shape == .glyph)
     }
 
     func encode(to encoder: Encoder) throws {
