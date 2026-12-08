@@ -171,3 +171,17 @@
 "Black team color" = "Колір чорної сторони";
 "Choose a separate color for each side." = "Обери окремий колір для кожної сторони.";
 "White uses ivory; Black uses graphite." = "Білі використовують колір слонової кістки, чорні — графітовий.";
+"Choose a piece" = "Виберіть фігуру";
+"Boards" = "Дошки";
+"Piece placement" = "Розміщення фігур";
+"My Piece" = "Моя фігура";
+"My Board" = "Моя дошка";
+"unlimited" = "без обмежень";
+"Hue" = "Тон";
+"Saturation" = "Насиченість";
+"Lightness" = "Світлість";
+"Alpha" = "Прозорість";
+"Pawn" = "Пішак";
+"King" = "Король";
+"Leaper" = "Стрибун";
+"Tower" = "Вежа";
