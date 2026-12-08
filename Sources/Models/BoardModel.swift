@@ -30,6 +30,26 @@ final class BoardModel: ObservableObject {
     @Published var spawnMode = false
     @Published var pendingPromotion: PromotionRequest?
 
+    static let standardSpawnPieces: [PieceDefinition] = {
+        let orthogonal = [MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
+                          MovementVector(file: 0, rank: 1), MovementVector(file: 0, rank: -1)]
+        let diagonal = [MovementVector(file: 1, rank: 1), MovementVector(file: -1, rank: 1),
+                        MovementVector(file: 1, rank: -1), MovementVector(file: -1, rank: -1)]
+        let pawn = PieceDefinition(name: "Pawn", symbol: "♟", movementKind: .step,
+            vectors: [MovementVector(file: 0, rank: -1)],
+            captureVectors: [MovementVector(file: -1, rank: -1), MovementVector(file: 1, rank: -1)],
+            mirrorsForBlack: true, isStandardPawn: true)
+        let rook = PieceDefinition(name: "Rook", symbol: "♜", movementKind: .slide, vectors: orthogonal)
+        let knight = PieceDefinition(name: "Knight", symbol: "♞", movementKind: .jump,
+            vectors: [MovementVector(file: 2, rank: 1), MovementVector(file: 1, rank: 2),
+                      MovementVector(file: -1, rank: 2), MovementVector(file: -2, rank: 1),
+                      MovementVector(file: -2, rank: -1), MovementVector(file: -1, rank: -2),
+                      MovementVector(file: 1, rank: -2), MovementVector(file: 2, rank: -1)])
+        let bishop = PieceDefinition(name: "Bishop", symbol: "♝", movementKind: .slide, vectors: diagonal)
+        let queen = PieceDefinition(name: "Queen", symbol: "♛", movementKind: .slide, vectors: orthogonal + diagonal)
+        let king = PieceDefinition(name: "King", symbol: "♚", movementKind: .step, vectors: orthogonal + diagonal)
+        return [pawn, rook, knight, bishop, queen, king]
+    }()
     private let libraryKey = "customChess.pieceLibrary.v1"
     private let boardsKey = "customChess.boardPresets.v1"
 
@@ -204,7 +224,13 @@ final class BoardModel: ObservableObject {
     func tapSquare(_ index: Int) {
         guard squares.indices.contains(index), pendingPromotion == nil else { return }
         if spawnMode {
-            squares[index] = BoardPiece(definition: selectedPiece, side: spawnSide)
+            saveSnapshot()
+            if squares[index] != nil {
+                squares[index] = nil
+            } else {
+                squares[index] = BoardPiece(definition: selectedPiece, side: spawnSide)
+            }
+            clearSelection()
             refreshGameStatus()
             return
         }
