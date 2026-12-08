@@ -6,6 +6,7 @@ import SwiftSVG
 struct ContentView: View {
     @StateObject private var board = BoardModel()
     @State private var selectedTab = 0
+    @AppStorage("customChess.language") private var languageCode = "en"
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -15,14 +16,21 @@ struct ContentView: View {
             PieceWorkshopScreen(board: board)
                 .tabItem { Label("Workshop", systemImage: "slider.horizontal.3") }
                 .tag(1)
+            AppSettingsScreen()
+                .tabItem { Label("Settings", systemImage: "gearshape.fill") }
+                .tag(2)
         }
-        .tint(Color(red: 0.20, green: 0.43, blue: 0.66))
+        .environment(\.locale, Locale(identifier: languageCode))
+        .tint(Color(red: 0.25, green: 0.48, blue: 0.82))
     }
 }
 
 struct BoardScreen: View {
     @ObservedObject var board: BoardModel
     @State private var presetName = "My Board"
+    @State private var showingBoardSize = false
+    @State private var customWidth = 8
+    @State private var customHeight = 8
 
     private let light = Color(red: 0.91, green: 0.90, blue: 0.86)
     private let dark = Color(red: 0.55, green: 0.59, blue: 0.56)
@@ -49,20 +57,31 @@ struct BoardScreen: View {
                     }
                 }
 
-                Picker("Board size", selection: Binding(
-                    get: { "\(board.boardWidth)×\(board.boardHeight)" },
-                    set: { value in
-                        let dimensions = value.split(separator: "×").compactMap { Int($0) }
-                        if dimensions.count == 2 {
-                            board.setBoardSize(width: dimensions[0], height: dimensions[1])
+                Button {
+                    customWidth = board.boardWidth
+                    customHeight = board.boardHeight
+                    showingBoardSize = true
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "square.grid.3x3.square")
+                            .font(.title3)
+                            .foregroundStyle(.white)
+                            .frame(width: 42, height: 42)
+                            .background(LinearGradient(colors: [Color.blue, Color.indigo], startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Board size").font(.caption).foregroundStyle(.secondary)
+                            Text("\(board.boardWidth) × \(board.boardHeight)")
+                                .font(.headline.monospacedDigit())
+                                .foregroundStyle(.primary)
                         }
+                        Spacer()
+                        Image(systemName: "slider.horizontal.3").foregroundStyle(.secondary)
                     }
-                )) {
-                    ForEach(["6×6", "8×8", "10×10", "12×12"], id: \.self) { size in
-                        Text(size).tag(size)
-                    }
+                    .padding(12)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
                 }
-                .pickerStyle(.segmented)
+                .buttonStyle(.plain)
 
                 HStack(spacing: 8) {
                     TextField("Board name", text: $presetName)
@@ -190,6 +209,60 @@ struct BoardScreen: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Custom Chess")
+            .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $showingBoardSize) {
+                NavigationStack {
+                    Form {
+                        Section("Dimensions") {
+                            Stepper("Width: \(customWidth)", value: $customWidth, in: 4...20)
+                            Stepper("Height: \(customHeight)", value: $customHeight, in: 4...20)
+                        }
+                        Section {
+                            Text("Choose any width and height from 4 to 20 squares.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                    .navigationTitle("Custom board size")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel") { showingBoardSize = false }
+                        }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Apply") {
+                                board.setBoardSize(width: customWidth, height: customHeight)
+                                showingBoardSize = false
+                            }
+                        }
+                    }
+                }
+                .presentationDetents([.medium])
+            }
+        }
+    }
+}
+
+struct AppSettingsScreen: View {
+    @AppStorage("customChess.language") private var languageCode = "en"
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Language") {
+                    Picker("App language", selection: $languageCode) {
+                        Text("English").tag("en")
+                        Text("Українська").tag("uk")
+                        Text("Русский").tag("ru")
+                    }
+                    .pickerStyle(.inline)
+                }
+                Section("About") {
+                    Label("Custom Chess Maker", systemImage: "chess")
+                    Text("Your language choice is saved on this device.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
         }
     }
