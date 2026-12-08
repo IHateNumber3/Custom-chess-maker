@@ -353,6 +353,8 @@ struct PieceWorkshopScreen: View {
     @State private var customPromotionTargets: [String] = []
     @State private var canCapture = true
     @State private var canMoveToEmpty = true
+    @State private var usesCheckersCapture = false
+    @State private var allowsChainCapture = false
     @State private var pieceShape: PieceShape = .star
     @State private var pieceColor: PieceColor = .purple
     @State private var colorMode = "HSL"
@@ -385,6 +387,8 @@ struct PieceWorkshopScreen: View {
                         captureVectors: usesSeparateCaptureVectors ? customCaptureVectors : nil,
                         canCapture: canCapture,
                         canMoveToEmpty: canMoveToEmpty,
+                        usesCheckersCapture: usesCheckersCapture,
+                        allowsChainCapture: allowsChainCapture,
                         shape: pieceShape,
                         color: pieceColor,
                         mirrorsForBlack: mirrorsForBlack,
@@ -479,6 +483,10 @@ struct PieceWorkshopScreen: View {
                         .font(.footnote).foregroundStyle(.secondary)
                     Toggle("Can capture enemy pieces", isOn: $canCapture)
                     Toggle("Can move to empty squares", isOn: $canMoveToEmpty)
+                    Toggle("Capture by jumping over an enemy", isOn: $usesCheckersCapture)
+                    Toggle("Allow chained captures", isOn: $allowsChainCapture)
+                    Text("Jump capture and chain capture are separate rules. Chain capture continues only after a successful jump capture.")
+                        .font(.caption).foregroundStyle(.secondary)
                     Toggle("Use separate capture vectors", isOn: $usesSeparateCaptureVectors)
                     Toggle("Mirror Y direction for Black", isOn: $mirrorsForBlack)
                     Toggle("Mirror X direction for Black", isOn: $mirrorsXForBlack)
@@ -708,6 +716,8 @@ struct PieceWorkshopScreen: View {
                         customCaptureVectors = [MovementVector(file: -1, rank: -1), MovementVector(file: 1, rank: -1)]
                         canCapture = true
                         canMoveToEmpty = true
+                        usesCheckersCapture = false
+                        allowsChainCapture = false
                         pieceShape = .star
                         pieceColor = .purple
                         colorMode = "HSL"
@@ -854,6 +864,8 @@ struct PieceWorkshopScreen: View {
         customCaptureVectors = piece.captureVectors ?? [MovementVector(file: -1, rank: -1), MovementVector(file: 1, rank: -1)]
         canCapture = piece.canCapture
         canMoveToEmpty = piece.canMoveToEmpty
+        usesCheckersCapture = piece.usesCheckersCapture
+        allowsChainCapture = piece.allowsChainCapture
         pieceShape = piece.shape
         pieceColor = piece.color
         mirrorsForBlack = piece.mirrorsForBlack
