@@ -21,7 +21,11 @@ struct ContentView: View {
                 .tag(2)
         }
         .environment(\.locale, Locale(identifier: languageCode))
-        .tint(Color(red: 0.25, green: 0.48, blue: 0.82))
+        .tint(Color(red: 0.506, green: 0.714, blue: 0.294))
+        .toolbarBackground(Color(red: 0.09, green: 0.10, blue: 0.09), for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
+        .toolbarColorScheme(.dark, for: .tabBar)
+        .preferredColorScheme(.dark)
     }
 }
 
@@ -32,241 +36,37 @@ struct BoardScreen: View {
     @State private var customWidth = 8
     @State private var customHeight = 8
 
-    private let light = Color(red: 0.91, green: 0.90, blue: 0.86)
-    private let dark = Color(red: 0.55, green: 0.59, blue: 0.56)
+    private let boardLight = Color(red: 0.933, green: 0.933, blue: 0.824)
+    private let boardDark = Color(red: 0.463, green: 0.588, blue: 0.337)
+    private let page = Color(red: 0.075, green: 0.082, blue: 0.075)
+    private let panel = Color(red: 0.145, green: 0.157, blue: 0.145)
+    private let accent = Color(red: 0.506, green: 0.714, blue: 0.294)
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
-                HStack(spacing: 14) {
-                    VStack(alignment: .leading, spacing: 7) {
-                        Text("CUSTOM CHESS")
-                            .font(.caption.weight(.bold))
-                            .tracking(1.8)
-                            .foregroundStyle(.white.opacity(0.72))
-                        Text("Custom match")
-                            .font(.system(size: 25, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                        Text(board.spawnMode ? LocalizedStringKey("Tap a square to spawn a piece") : LocalizedStringKey(board.gameStatus + " · Choose a piece"))
-                            .font(.subheadline)
-                            .foregroundStyle(.white.opacity(0.82))
+                VStack(spacing: 14) {
+                    header
+                    statusPanel
+                    boardControls
+                    chessboard
+                    if board.spawnMode {
+                        spawnPanel
+                    } else {
+                        gameHint
                     }
-                    Spacer(minLength: 4)
-                    Button {
-                        board.spawnMode.toggle()
-                    } label: {
-                        Image(systemName: board.spawnMode ? "checkmark" : "plus")
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(Color(red: 0.12, green: 0.20, blue: 0.34))
-                            .frame(width: 48, height: 48)
-                            .background(.white, in: RoundedRectangle(cornerRadius: 16))
-                    }
-                    .accessibilityLabel(board.spawnMode ? "Done" : "Spawn")
-                    .disabled(board.chainCaptureSquare != nil)
+                    gameControls
+                    if !board.moveLog.isEmpty { moveHistory }
+                    boardActions
                 }
-                .padding(18)
-                .background(
-                    LinearGradient(colors: [
-                        Color(red: 0.10, green: 0.16, blue: 0.29),
-                        Color(red: 0.20, green: 0.37, blue: 0.62)
-                    ], startPoint: .topLeading, endPoint: .bottomTrailing),
-                    in: RoundedRectangle(cornerRadius: 22)
-                )
-                .shadow(color: Color.blue.opacity(0.16), radius: 16, x: 0, y: 8)
-
-                Button {
-                    customWidth = board.boardWidth
-                    customHeight = board.boardHeight
-                    showingBoardSize = true
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "square.grid.3x3.fill")
-                            .font(.title3)
-                            .foregroundStyle(.white)
-                            .frame(width: 42, height: 42)
-                            .background(LinearGradient(colors: [Color.blue, Color.indigo], startPoint: .topLeading, endPoint: .bottomTrailing))
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("Board size").font(.caption).foregroundStyle(.secondary)
-                            Text("\(board.boardWidth) × \(board.boardHeight)")
-                                .font(.headline.monospacedDigit())
-                                .foregroundStyle(.primary)
-                        }
-                        Spacer()
-                        Image(systemName: "slider.horizontal.3").foregroundStyle(.secondary)
-                    }
-                    .padding(12)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-                }
-                .buttonStyle(.plain)
-
-                HStack(spacing: 8) {
-                    TextField("Board name", text: $presetName)
-                        .textFieldStyle(.roundedBorder)
-                    Button {
-                        board.saveCurrentBoard(named: presetName)
-                    } label: {
-                        Image(systemName: "square.and.arrow.down")
-                    }
-                    .disabled(presetName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    Menu {
-                        if board.savedBoards.isEmpty {
-                            Text("No saved boards")
-                        } else {
-                            ForEach(board.savedBoards) { preset in
-                                Button(preset.name) { board.loadBoard(preset) }
-                            }
-                            Menu("Delete saved board") {
-                                ForEach(board.savedBoards) { preset in
-                                    Button(preset.name, role: .destructive) {
-                                        board.deleteBoard(preset)
-                                    }
-                                }
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "folder")
-                            .padding(8)
-                            .background(Color(.secondarySystemBackground))
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
-                }
-
-                GeometryReader { geometry in
-                    let cellSize = geometry.size.width / CGFloat(board.boardWidth)
-                    VStack(spacing: 0) {
-                        ForEach(0..<board.boardHeight, id: \.self) { rank in
-                            HStack(spacing: 0) {
-                                ForEach(0..<board.boardWidth, id: \.self) { file in
-                                    let index = rank * board.boardWidth + file
-                                    Button {
-                                        board.tapSquare(index)
-                                    } label: {
-                                        ZStack {
-                                            (rank + file).isMultiple(of: 2) ? light : dark
-                                            if board.legalTargets.contains(index) {
-                                                Circle().fill(Color.blue.opacity(0.42)).padding(cellSize * 0.22)
-                                            }
-                                            if board.selectedSquare == index {
-                                                Color.blue.opacity(0.28)
-                                            }
-                                            if let piece = board.squares[index] {
-                                                PieceToken(definition: piece.definition, size: cellSize * 0.76, side: piece.side)
-                                            }
-                                        }
-                                        .frame(width: cellSize, height: cellSize)
-                                        .contentShape(Rectangle())
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                    }
-                    .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
-                    .clipShape(RoundedRectangle(cornerRadius: 5))
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.primary.opacity(0.12), lineWidth: 1))
-                }
-                .aspectRatio(CGFloat(board.boardWidth) / CGFloat(board.boardHeight), contentMode: .fit)
+                .padding(.horizontal, 12)
+                .padding(.top, 10)
+                .padding(.bottom, 18)
+                .frame(maxWidth: 620)
                 .frame(maxWidth: .infinity)
-                .padding(10)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
-                .shadow(color: .black.opacity(0.08), radius: 14, x: 0, y: 7)
-
-                if board.spawnMode {
-                    VStack(spacing: 10) {
-                        Picker("Side", selection: $board.spawnSide) {
-                            ForEach(PieceSide.allCases) { side in Text(LocalizedStringKey(side.rawValue)).tag(side) }
-                        }
-                        .pickerStyle(.segmented)
-                        Menu {
-                            Section("Standard pieces") {
-                                ForEach(BoardModel.standardSpawnPieces) { piece in
-                                    Button { board.selectedPiece = piece } label: {
-                                        HStack {
-                                            Text(piece.symbol)
-                                            Text(LocalizedStringKey(piece.name))
-                                        }
-                                    }
-                                }
-                            }
-                            Section("Custom pieces") {
-                                ForEach(board.pieceLibrary) { piece in
-                                    Button { board.selectedPiece = piece } label: {
-                                        Text("\(piece.symbol)  \(piece.name)")
-                                    }
-                                }
-                            }
-                        } label: {
-                            HStack {
-                                PieceToken(definition: board.selectedPiece, size: 30, side: board.spawnSide)
-                                    .frame(width: 36, height: 36)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Spawn piece").font(.caption).foregroundStyle(.secondary)
-                                    if BoardModel.standardSpawnPieces.contains(where: { $0.id == board.selectedPiece.id }) {
-                                        Text(LocalizedStringKey(board.selectedPiece.name)).font(.headline)
-                                    } else {
-                                        Text(board.selectedPiece.name).font(.headline)
-                                    }
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.down").foregroundStyle(.secondary)
-                            }
-                            .padding(10)
-                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
-                        }
-                        Text("Tap an empty square to place the selected piece. Tap an occupied square to remove it.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                } else {
-                    Text("King safety is enforced; checkmate and stalemate end the match. Pawns can double-step and promote to a Queen.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
-                HStack(spacing: 12) {
-                    Button {
-                        board.undoMove()
-                    } label: {
-                        Label("Undo", systemImage: "arrow.uturn.backward")
-                    }
-                    .disabled(!board.canUndo)
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text("Captured by White: \(board.capturedByWhite.count)")
-                        Text("Captured by Black: \(board.capturedByBlack.count)")
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
-
-                if !board.moveLog.isEmpty {
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text("Move history").font(.subheadline.weight(.semibold))
-                        ForEach(Array(board.moveLog.suffix(5).enumerated()), id: \.offset) { _, move in
-                            Text(move).font(.caption.monospaced()).foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
-                HStack {
-                    Button("Clear board", role: .destructive) { board.clearBoard() }
-                    Spacer()
-                    Button("Reset") { board.resetBoard() }
-                }
-                .font(.subheadline.weight(.medium))
-                Spacer(minLength: 0)
-                }
-                .padding()
             }
-            .background(
-                LinearGradient(colors: [Color(.systemGroupedBackground), Color(.secondarySystemGroupedBackground)],
-                               startPoint: .top, endPoint: .bottom)
-            )
-            .navigationTitle("Custom Chess")
-            .navigationBarTitleDisplayMode(.inline)
+            .background(page.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $board.pendingPromotion) { request in
                 NavigationStack {
                     List(request.options) { option in
@@ -318,6 +118,292 @@ struct BoardScreen: View {
                 }
                 .presentationDetents([.medium])
             }
+        }
+    }
+
+    private var header: some View {
+        HStack(spacing: 11) {
+            Image(systemName: "crown.fill")
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(Color(red: 0.88, green: 0.91, blue: 0.78))
+                .frame(width: 42, height: 42)
+                .background(accent, in: RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("CUSTOM CHESS")
+                    .font(.system(size: 12, weight: .black, design: .rounded))
+                    .tracking(1.6)
+                    .foregroundStyle(.white)
+                Text("Custom match")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.58))
+            }
+            Spacer()
+            Button {
+                board.spawnMode.toggle()
+            } label: {
+                Label(board.spawnMode ? "Done" : "Spawn", systemImage: board.spawnMode ? "checkmark" : "plus")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 13)
+                    .frame(height: 40)
+                    .background(accent, in: Capsule())
+            }
+            .disabled(board.chainCaptureSquare != nil)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(panel, in: RoundedRectangle(cornerRadius: 17))
+    }
+
+    private var statusPanel: some View {
+        HStack(spacing: 10) {
+            Circle()
+                .fill(board.gameStatus.contains("Checkmate") || board.gameStatus == "Stalemate" ? Color.orange : accent)
+                .frame(width: 9, height: 9)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(LocalizedStringKey(board.gameStatus))
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(.white)
+                Text("Choose a piece")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.55))
+            }
+            Spacer()
+            Text("\(board.boardWidth) × \(board.boardHeight)")
+                .font(.system(size: 12, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(Color(red: 0.80, green: 0.88, blue: 0.71))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(Color.white.opacity(0.07), in: Capsule())
+        }
+        .padding(13)
+        .background(panel, in: RoundedRectangle(cornerRadius: 15))
+    }
+
+    private var boardControls: some View {
+        HStack(spacing: 8) {
+            Button {
+                customWidth = board.boardWidth
+                customHeight = board.boardHeight
+                showingBoardSize = true
+            } label: {
+                Label("Board size", systemImage: "square.grid.3x3")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 39)
+                    .background(panel, in: RoundedRectangle(cornerRadius: 11))
+            }
+            Menu {
+                if board.savedBoards.isEmpty {
+                    Text("No saved boards")
+                } else {
+                    ForEach(board.savedBoards) { preset in
+                        Button(preset.name) { board.loadBoard(preset) }
+                    }
+                    Menu("Delete saved board") {
+                        ForEach(board.savedBoards) { preset in
+                            Button(preset.name, role: .destructive) { board.deleteBoard(preset) }
+                        }
+                    }
+                }
+            } label: {
+                Label("Boards", systemImage: "folder")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 39)
+                    .background(panel, in: RoundedRectangle(cornerRadius: 11))
+            }
+        }
+    }
+
+    private var chessboard: some View {
+        GeometryReader { geometry in
+            let cellSize = geometry.size.width / CGFloat(board.boardWidth)
+            VStack(spacing: 0) {
+                ForEach(0..<board.boardHeight, id: \.self) { rank in
+                    HStack(spacing: 0) {
+                        ForEach(0..<board.boardWidth, id: \.self) { file in
+                            let index = rank * board.boardWidth + file
+                            Button {
+                                board.tapSquare(index)
+                            } label: {
+                                ZStack {
+                                    (rank + file).isMultiple(of: 2) ? boardLight : boardDark
+                                    if board.legalTargets.contains(index) {
+                                        Circle()
+                                            .fill(Color.black.opacity(0.23))
+                                            .frame(width: cellSize * 0.23, height: cellSize * 0.23)
+                                    }
+                                    if board.selectedSquare == index {
+                                        Color(red: 0.94, green: 0.82, blue: 0.30).opacity(0.55)
+                                    }
+                                    if let piece = board.squares[index] {
+                                        PieceToken(definition: piece.definition, size: cellSize * 0.82, side: piece.side)
+                                    }
+                                }
+                                .frame(width: cellSize, height: cellSize)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.white.opacity(0.08), lineWidth: 1))
+        }
+        .aspectRatio(CGFloat(board.boardWidth) / CGFloat(board.boardHeight), contentMode: .fit)
+        .padding(8)
+        .background(Color(red: 0.055, green: 0.06, blue: 0.055), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.07), lineWidth: 1))
+        .shadow(color: .black.opacity(0.35), radius: 14, x: 0, y: 8)
+    }
+
+    private var spawnPanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Piece placement")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(.white)
+            Picker("Side", selection: $board.spawnSide) {
+                ForEach(PieceSide.allCases) { side in
+                    Text(LocalizedStringKey(side.rawValue)).tag(side)
+                }
+            }
+            .pickerStyle(.segmented)
+            Menu {
+                Section("Standard pieces") {
+                    ForEach(BoardModel.standardSpawnPieces) { piece in
+                        Button {
+                            board.selectedPiece = piece
+                        } label: {
+                            HStack {
+                                Text(piece.symbol)
+                                Text(LocalizedStringKey(piece.name))
+                            }
+                        }
+                    }
+                }
+                Section("Custom pieces") {
+                    ForEach(board.pieceLibrary) { piece in
+                        Button { board.selectedPiece = piece } label: {
+                            Text("\(piece.symbol)  \(piece.name)")
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 10) {
+                    PieceToken(definition: board.selectedPiece, size: 32, side: board.spawnSide)
+                        .frame(width: 38, height: 38)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Spawn piece").font(.caption).foregroundStyle(.white.opacity(0.55))
+                        if BoardModel.standardSpawnPieces.contains(where: { $0.id == board.selectedPiece.id }) {
+                            Text(LocalizedStringKey(board.selectedPiece.name)).font(.headline)
+                        } else {
+                            Text(board.selectedPiece.name).font(.headline)
+                        }
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.down").foregroundStyle(.white.opacity(0.55))
+                }
+                .padding(10)
+                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+            }
+            Text("Tap an empty square to place the selected piece. Tap an occupied square to remove it.")
+                .font(.footnote)
+                .foregroundStyle(.white.opacity(0.55))
+        }
+        .padding(14)
+        .background(panel, in: RoundedRectangle(cornerRadius: 15))
+    }
+
+    private var gameHint: some View {
+        Text("King safety is enforced; checkmate and stalemate end the match. Pawns can double-step and promote to a Queen.")
+            .font(.footnote)
+            .foregroundStyle(.white.opacity(0.48))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 3)
+    }
+
+    private var gameControls: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Button {
+                    board.undoMove()
+                } label: {
+                    Label("Undo", systemImage: "arrow.uturn.backward")
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 42)
+                        .background(panel, in: RoundedRectangle(cornerRadius: 11))
+                }
+                .disabled(!board.canUndo)
+                Button {
+                    board.resetBoard()
+                } label: {
+                    Label("Reset", systemImage: "arrow.counterclockwise")
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 42)
+                        .background(panel, in: RoundedRectangle(cornerRadius: 11))
+                }
+            }
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(.white)
+            HStack {
+                Label("Captured by White: \(board.capturedByWhite.count)", systemImage: "circle.fill")
+                    .foregroundStyle(Color(red: 0.91, green: 0.90, blue: 0.82))
+                Spacer()
+                Label("Captured by Black: \(board.capturedByBlack.count)", systemImage: "circle.fill")
+                    .foregroundStyle(Color(red: 0.68, green: 0.70, blue: 0.72))
+            }
+            .font(.system(size: 10, weight: .medium))
+        }
+    }
+
+    private var moveHistory: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack {
+                Text("Move history")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.white)
+                Spacer()
+                Text("\(board.moveLog.count)")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.45))
+            }
+            ForEach(Array(board.moveLog.suffix(5).enumerated()), id: \.offset) { _, move in
+                Text(move)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.65))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(13)
+        .background(panel, in: RoundedRectangle(cornerRadius: 13))
+    }
+
+    private var boardActions: some View {
+        HStack {
+            TextField("Board name", text: $presetName)
+                .font(.system(size: 12))
+                .padding(.horizontal, 10)
+                .frame(height: 38)
+                .background(panel, in: RoundedRectangle(cornerRadius: 9))
+            Button {
+                board.saveCurrentBoard(named: presetName)
+            } label: {
+                Image(systemName: "square.and.arrow.down")
+                    .frame(width: 40, height: 38)
+                    .background(accent, in: RoundedRectangle(cornerRadius: 9))
+                    .foregroundStyle(.white)
+            }
+            .disabled(presetName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            Button("Clear board", role: .destructive) {
+                board.clearBoard()
+            }
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(Color(red: 1.0, green: 0.48, blue: 0.42))
         }
     }
 }
