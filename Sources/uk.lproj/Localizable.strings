@@ -216,17 +216,13 @@
 "Saved boards" = "Збережені дошки";
 "%lld layouts stored" = "Збережено дошок: %lld";
 "YOUR CREATION" = "ТВІЙ ПРОЄКТ";
-"Board size" = "Розмір дошки";
-"Custom pieces" = "Власні фігури";
 "Moves played" = "Зроблено ходів";
 "A live sandbox for testing your rules." = "Ігровий майданчик для перевірки твоїх правил.";
 "Open board" = "Відкрити дошку";
 "Move pieces, test captures and promotions" = "Рухай фігури, перевіряй взяття та перетворення";
 "Current dimensions" = "Поточний розмір";
-"Move history" = "Історія ходів";
 "The board workspace keeps your custom movement, capture rules, team colors and promotion settings." = "На дошці працюють твої правила руху, взяття, кольори команд і перетворення.";
 "Build pieces and configure how they behave." = "Створюй фігури та налаштовуй їхню поведінку.";
-"Piece workshop" = "Майстерня фігур";
 "Create a piece from a shape, glyph or imported PNG/SVG. Configure vectors, slide ranges, jump movement, captures and promotion targets." = "Створи фігуру з форми, символу або PNG/SVG. Налаштуй вектори, дальність, стрибки, взяття та варіанти перетворення.";
 "%lld PIECES IN LIBRARY" = "ФІГУР У БІБЛІОТЕЦІ: %lld";
 "Open editor" = "Відкрити редактор";
