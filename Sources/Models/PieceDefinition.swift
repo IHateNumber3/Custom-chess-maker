@@ -151,7 +151,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         self.color = color
         self.mirrorsForBlack = mirrorsForBlack
         self.mirrorsXForBlack = mirrorsXForBlack
-        self.maxDistance = max(0, min(12, maxDistance))
+        self.maxDistance = max(0, min(20, maxDistance))
         self.customColorHex = customColorHex
         self.artworkBase64 = artworkBase64
         self.artworkMimeType = artworkMimeType
@@ -175,7 +175,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         color = try values.decodeIfPresent(PieceColor.self, forKey: .color) ?? .blue
         mirrorsForBlack = try values.decodeIfPresent(Bool.self, forKey: .mirrorsForBlack) ?? false
         mirrorsXForBlack = try values.decodeIfPresent(Bool.self, forKey: .mirrorsXForBlack) ?? false
-        maxDistance = max(0, min(12, try values.decodeIfPresent(Int.self, forKey: .maxDistance) ?? 0))
+        maxDistance = max(0, min(20, try values.decodeIfPresent(Int.self, forKey: .maxDistance) ?? 0))
         customColorHex = try values.decodeIfPresent(String.self, forKey: .customColorHex)
         artworkBase64 = try values.decodeIfPresent(String.self, forKey: .artworkBase64)
         artworkMimeType = try values.decodeIfPresent(String.self, forKey: .artworkMimeType)
