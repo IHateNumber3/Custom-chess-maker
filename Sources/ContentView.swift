@@ -182,7 +182,10 @@ struct BoardScreen: View {
                             Section("Standard pieces") {
                                 ForEach(BoardModel.standardSpawnPieces) { piece in
                                     Button { board.selectedPiece = piece } label: {
-                                        Text("\(piece.symbol)  \(piece.name)")
+                                        HStack {
+                                            Text(piece.symbol)
+                                            Text(LocalizedStringKey(piece.name))
+                                        }
                                     }
                                 }
                             }
@@ -199,7 +202,11 @@ struct BoardScreen: View {
                                     .frame(width: 36, height: 36)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Spawn piece").font(.caption).foregroundStyle(.secondary)
-                                    Text("\(board.selectedPiece.name)").font(.headline)
+                                    if BoardModel.standardSpawnPieces.contains(where: { $0.id == board.selectedPiece.id }) {
+                                        Text(LocalizedStringKey(board.selectedPiece.name)).font(.headline)
+                                    } else {
+                                        Text(board.selectedPiece.name).font(.headline)
+                                    }
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.down").foregroundStyle(.secondary)
