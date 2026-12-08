@@ -258,7 +258,7 @@ struct PieceWorkshopScreen: View {
                 }
 
                 Section {
-                    Picker("Movement type", selection: $movementKind) {
+                    Picker("Default move type", selection: $movementKind) {
                         ForEach(MovementKind.allCases) { kind in Text(kind.rawValue).tag(kind) }
                     }
                     Text(movementDescription)
@@ -300,6 +300,15 @@ struct PieceWorkshopScreen: View {
                                         get: { -customVectors[index].rank },
                                         set: { customVectors[index].rank = -$0 }
                                     ), in: -11...11)
+                            Picker("Move type", selection: Binding<MovementKind?>(
+                                get: { customVectors[index].movementKind },
+                                set: { customVectors[index].movementKind = $0 }
+                            )) {
+                                Text("Piece default").tag(nil as MovementKind?)
+                                ForEach(MovementKind.allCases) { kind in
+                                    Text(kind.rawValue).tag(Optional(kind))
+                                }
+                            }
                         }
                     }
                     Button {
@@ -310,7 +319,7 @@ struct PieceWorkshopScreen: View {
                 } header: {
                     Text("Movement vectors")
                 } footer: {
-                    Text("X задаёт движение по горизонтали: +X — вправо, −X — влево. Y задаёт движение по вертикали: +Y — вверх, −Y — вниз. Например, X=1 и Y=2 — на одну клетку вправо и две вверх. Slide повторяет это смещение, пока путь не перекроет фигура или край доски.")
+                    Text("У каждого вектора свой тип хода: Piece default использует тип по умолчанию выше; Step делает одно смещение; Jump достигает клетки напрямую, не обращая внимания на фигуры между ними; Slide повторяет смещение до препятствия или лимита. X: + вправо, − влево. Y: + вверх, − вниз.")
                 }
 
 
@@ -339,6 +348,15 @@ struct PieceWorkshopScreen: View {
                                             get: { -customCaptureVectors[index].rank },
                                             set: { customCaptureVectors[index].rank = -$0 }
                                         ), in: -11...11)
+                                Picker("Move type", selection: Binding<MovementKind?>(
+                                    get: { customCaptureVectors[index].movementKind },
+                                    set: { customCaptureVectors[index].movementKind = $0 }
+                                )) {
+                                    Text("Piece default").tag(nil as MovementKind?)
+                                    ForEach(MovementKind.allCases) { kind in
+                                        Text(kind.rawValue).tag(Optional(kind))
+                                    }
+                                }
                             }
                         }
                         Button {
@@ -349,7 +367,7 @@ struct PieceWorkshopScreen: View {
                     } header: {
                         Text("Capture vectors")
                     } footer: {
-                        Text("Здесь X и Y задают направление атаки. +Y — вверх, −Y — вниз. Эти векторы используются только для взятия фигур соперника.")
+                        Text("Для каждого вектора взятия тоже можно выбрать Step, Jump или Slide отдельно. Slide атакует первую фигуру на пути; Jump проверяет только конечную клетку.")
                     }
                 }
 
