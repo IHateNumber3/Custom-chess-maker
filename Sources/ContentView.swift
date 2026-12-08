@@ -284,10 +284,13 @@ struct PieceWorkshopScreen: View {
                                 }
                                 .labelStyle(.iconOnly)
                             }
-                            Stepper("Files: \(customVectors[index].file)",
+                            Stepper("X: \(customVectors[index].file)",
                                     value: $customVectors[index].file, in: -7...7)
-                            Stepper("Ranks: \(customVectors[index].rank)",
-                                    value: $customVectors[index].rank, in: -7...7)
+                            Stepper("Y: \(-customVectors[index].rank)",
+                                    value: Binding(
+                                        get: { -customVectors[index].rank },
+                                        set: { customVectors[index].rank = -$0 }
+                                    ), in: -7...7)
                         }
                     }
                     Button {
@@ -298,7 +301,7 @@ struct PieceWorkshopScreen: View {
                 } header: {
                     Text("Movement vectors")
                 } footer: {
-                    Text("File changes move horizontally; rank changes move vertically. Positive rank points down the board. Slide repeats each vector until a piece or board edge blocks it.")
+                    Text("X задаёт движение по горизонтали: +X — вправо, −X — влево. Y задаёт движение по вертикали: +Y — вверх, −Y — вниз. Например, X=1 и Y=2 — на одну клетку вправо и две вверх. Slide повторяет это смещение, пока путь не перекроет фигура или край доски.")
                 }
 
 
@@ -320,10 +323,13 @@ struct PieceWorkshopScreen: View {
                                     }
                                     .labelStyle(.iconOnly)
                                 }
-                                Stepper("Files: \(customCaptureVectors[index].file)",
+                                Stepper("X: \(customCaptureVectors[index].file)",
                                         value: $customCaptureVectors[index].file, in: -7...7)
-                                Stepper("Ranks: \(customCaptureVectors[index].rank)",
-                                        value: $customCaptureVectors[index].rank, in: -7...7)
+                                Stepper("Y: \(-customCaptureVectors[index].rank)",
+                                        value: Binding(
+                                            get: { -customCaptureVectors[index].rank },
+                                            set: { customCaptureVectors[index].rank = -$0 }
+                                        ), in: -7...7)
                             }
                         }
                         Button {
@@ -334,7 +340,7 @@ struct PieceWorkshopScreen: View {
                     } header: {
                         Text("Capture vectors")
                     } footer: {
-                        Text("These vectors only attack occupied enemy squares. Sliding capture vectors pass over empty squares and stop at the first piece.")
+                        Text("Здесь X и Y задают направление атаки. +Y — вверх, −Y — вниз. Эти векторы используются только для взятия фигур соперника.")
                     }
                 }
 
