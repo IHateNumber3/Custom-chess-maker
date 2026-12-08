@@ -766,7 +766,7 @@ private final class SVGCanvasView: UIView {
         parsedView?.removeFromSuperview()
         svgLayer = nil
 
-        let rendered = UIView(svgData: data) { [weak self] layer in
+        let rendered = UIView(SVGData: data) { [weak self] layer in
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.svgLayer = layer
