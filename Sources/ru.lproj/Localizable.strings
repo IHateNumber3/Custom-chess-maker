@@ -248,3 +248,5 @@
 "White captured" = "Взято белыми";
 "Black captured" = "Взято чёрными";
 "Selected piece" = "Выбранная фигура";
+"Castling" = "Рокировка";
+"King and rook can castle when the path is clear and safe." = "Король и ладья могут рокироваться, если путь свободен и король не проходит через битые поля.";
