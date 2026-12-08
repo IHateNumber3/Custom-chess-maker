@@ -233,6 +233,29 @@ struct BoardScreen: View {
             )
             .navigationTitle("Custom Chess")
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(item: $board.pendingPromotion) { request in
+                NavigationStack {
+                    List(request.options) { option in
+                        Button {
+                            board.choosePromotion(option)
+                        } label: {
+                            HStack(spacing: 14) {
+                                PieceToken(definition: option, size: 42, side: request.side)
+                                    .frame(width: 48, height: 48)
+                                Text(LocalizedStringKey(option.name))
+                                    .font(.headline)
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                            }
+                        }
+                    }
+                    .navigationTitle("Choose promotion")
+                    .navigationBarTitleDisplayMode(.inline)
+                }
+                .interactiveDismissDisabled()
+                .presentationDetents([.medium])
+            }
             .sheet(isPresented: $showingBoardSize) {
                 NavigationStack {
                     Form {
@@ -301,6 +324,7 @@ struct PieceWorkshopScreen: View {
     @State private var customVectors = [MovementVector(file: 1, rank: 0)]
     @State private var usesSeparateCaptureVectors = false
     @State private var customCaptureVectors = [MovementVector(file: -1, rank: -1), MovementVector(file: 1, rank: -1)]
+    @State private var customPromotionTargets: [String] = []
     @State private var canCapture = true
     @State private var canMoveToEmpty = true
     @State private var pieceShape: PieceShape = .star
@@ -605,6 +629,20 @@ struct PieceWorkshopScreen: View {
                     }
                 }
 
+                Section {
+                    Toggle("Promote to Knight", isOn: promotionBinding("standard:knight"))
+                    Toggle("Promote to Rook", isOn: promotionBinding("standard:rook"))
+                    Toggle("Promote to Queen", isOn: promotionBinding("standard:queen"))
+                    Toggle("Promote to Bishop", isOn: promotionBinding("standard:bishop"))
+                    ForEach(board.pieceLibrary.filter { $0.id != editingID }) { piece in
+                        Toggle("Promote to \(piece.name)", isOn: promotionBinding("custom:\(piece.id.uuidString)"))
+                    }
+                } header: {
+                    Text("Promotion options")
+                } footer: {
+                    Text("When this custom piece reaches the last rank, the player can choose one of the enabled forms.")
+                }
+
                 Section("Quick presets") {
                     Button("Orthogonal") {
                         customVectors = [MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
@@ -763,6 +801,19 @@ struct PieceWorkshopScreen: View {
         case .jump: return "Jumps directly to the end of each vector, ignoring pieces in between."
         case .slide: return "Repeats each vector until the board edge or another piece."
         }
+    }
+
+    private func promotionBinding(_ target: String) -> Binding<Bool> {
+        Binding(
+            get: { customPromotionTargets.contains(target) },
+            set: { enabled in
+                if enabled {
+                    if !customPromotionTargets.contains(target) { customPromotionTargets.append(target) }
+                } else {
+                    customPromotionTargets.removeAll { $0 == target }
+                }
+            }
+        )
     }
 
     private func load(_ piece: PieceDefinition) {
