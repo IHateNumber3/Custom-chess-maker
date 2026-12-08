@@ -349,9 +349,6 @@ final class BoardModel: ObservableObject {
             return result
         }
         let boardLimit = max(boardWidth, boardHeight)
-        let maxDistance = definition.movementKind == .slide
-            ? (definition.maxDistance == 0 ? boardLimit : min(definition.maxDistance, boardLimit))
-            : 1
 
         func directedFile(_ vector: MovementVector) -> Int {
             definition.mirrorsXForBlack && piece.side == .black ? -vector.file : vector.file
@@ -359,24 +356,35 @@ final class BoardModel: ObservableObject {
         func directedRank(_ vector: MovementVector) -> Int {
             definition.mirrorsForBlack && piece.side == .black ? -vector.rank : vector.rank
         }
+        func distanceLimit(for vector: MovementVector) -> Int {
+            let kind = vector.movementKind ?? definition.movementKind
+            guard kind == .slide else { return 1 }
+            return definition.maxDistance == 0 ? boardLimit : min(definition.maxDistance, boardLimit)
+        }
 
         if let captureVectors = definition.captureVectors {
+            // Movement vectors only move to empty squares; capture vectors only attack enemies.
             if definition.canMoveToEmpty {
                 for vector in definition.vectors where vector.file != 0 || vector.rank != 0 {
-                    for distance in 1...maxDistance {
+                    let kind = vector.movementKind ?? definition.movementKind
+                    let limit = distanceLimit(for: vector)
+                    for distance in 1...limit {
                         let file = startFile + directedFile(vector) * distance
                         let rank = startRank + directedRank(vector) * distance
                         guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                         let target = rank * boardWidth + file
                         if squares[target] != nil { break }
                         result.append(target)
+                        if kind != .slide { break }
                     }
                 }
             }
 
             if definition.canCapture {
                 for vector in captureVectors where vector.file != 0 || vector.rank != 0 {
-                    for distance in 1...maxDistance {
+                    let kind = vector.movementKind ?? definition.movementKind
+                    let limit = distanceLimit(for: vector)
+                    for distance in 1...limit {
                         let file = startFile + directedFile(vector) * distance
                         let rank = startRank + directedRank(vector) * distance
                         guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
@@ -385,14 +393,16 @@ final class BoardModel: ObservableObject {
                             if occupant.side != piece.side { result.append(target) }
                             break
                         }
-                        if definition.movementKind != .slide { break }
+                        if kind != .slide { break }
                     }
                 }
             }
         } else {
             for vector in definition.vectors where vector.file != 0 || vector.rank != 0 {
-                for distance in 1...maxDistance {
-                    let file = startFile + vector.file * distance
+                let kind = vector.movementKind ?? definition.movementKind
+                let limit = distanceLimit(for: vector)
+                for distance in 1...limit {
+                    let file = startFile + directedFile(vector) * distance
                     let rank = startRank + directedRank(vector) * distance
                     guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                     let target = rank * boardWidth + file
@@ -402,6 +412,7 @@ final class BoardModel: ObservableObject {
                     } else if definition.canMoveToEmpty {
                         result.append(target)
                     }
+                    if kind != .slide { break }
                 }
             }
         }
