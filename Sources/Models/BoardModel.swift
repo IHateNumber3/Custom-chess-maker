@@ -363,6 +363,26 @@ final class BoardModel: ObservableObject {
             return configuredRange == 0 ? boardLimit : min(configuredRange, boardLimit)
         }
 
+        // Slide vectors define a ray, not a repeated long jump:
+        // (0, 6) becomes (0, 1), while (2, 1) keeps its slope.
+        func slideDelta(_ x: Int, _ y: Int) -> (Int, Int) {
+            var a = abs(x)
+            var b = abs(y)
+            while b != 0 {
+                let remainder = a % b
+                a = b
+                b = remainder
+            }
+            let divisor = max(1, a)
+            return (x / divisor, y / divisor)
+        }
+
+        func delta(for vector: MovementVector, kind: MovementKind) -> (Int, Int) {
+            let x = directedFile(vector)
+            let y = directedRank(vector)
+            return kind == .slide ? slideDelta(x, y) : (x, y)
+        }
+
         func stepPathIsClear(toFile: Int, toRank: Int) -> Bool {
             var x = startFile
             var y = startRank
@@ -389,8 +409,8 @@ final class BoardModel: ObservableObject {
                     let kind = vector.movementKind ?? definition.movementKind
                     let limit = distanceLimit(for: vector)
                     for distance in 1...limit {
-                        let file = startFile + directedFile(vector) * distance
-                        let rank = startRank + directedRank(vector) * distance
+                        let file = startFile + delta(for: vector, kind: kind).0 * distance
+                        let rank = startRank + delta(for: vector, kind: kind).1 * distance
                         guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                         let target = rank * boardWidth + file
                         if kind != .jump && !stepPathIsClear(toFile: file, toRank: rank) { break }
@@ -406,8 +426,8 @@ final class BoardModel: ObservableObject {
                     let kind = vector.movementKind ?? definition.movementKind
                     let limit = distanceLimit(for: vector)
                     for distance in 1...limit {
-                        let file = startFile + directedFile(vector) * distance
-                        let rank = startRank + directedRank(vector) * distance
+                        let file = startFile + delta(for: vector, kind: kind).0 * distance
+                        let rank = startRank + delta(for: vector, kind: kind).1 * distance
                         guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                         let target = rank * boardWidth + file
                         if kind != .jump && !stepPathIsClear(toFile: file, toRank: rank) { break }
@@ -424,8 +444,8 @@ final class BoardModel: ObservableObject {
                 let kind = vector.movementKind ?? definition.movementKind
                 let limit = distanceLimit(for: vector)
                 for distance in 1...limit {
-                    let file = startFile + directedFile(vector) * distance
-                    let rank = startRank + directedRank(vector) * distance
+                    let file = startFile + delta(for: vector, kind: kind).0 * distance
+                    let rank = startRank + delta(for: vector, kind: kind).1 * distance
                     guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                     let target = rank * boardWidth + file
                     if kind != .jump && !stepPathIsClear(toFile: file, toRank: rank) { break }
