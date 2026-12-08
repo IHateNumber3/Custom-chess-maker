@@ -63,6 +63,7 @@ struct BoardScreen: View {
                             .background(.white, in: RoundedRectangle(cornerRadius: 16))
                     }
                     .accessibilityLabel(board.spawnMode ? "Done" : "Spawn")
+                    .disabled(board.chainCaptureSquare != nil)
                 }
                 .padding(18)
                 .background(
