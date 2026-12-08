@@ -446,6 +446,7 @@ struct PieceWorkshopScreen: View {
                             }
                         }
                     }
+                }
 
                 Section("Quick presets") {
                     Button("Orthogonal") {
