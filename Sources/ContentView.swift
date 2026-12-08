@@ -790,10 +790,10 @@ private struct PieceToken: View {
     private var pieceFill: Color { teamTint }
 
     private var pieceOutline: Color {
-        if isStandardChessPiece {
-            return side == .white ? Color(red: 0.20, green: 0.22, blue: 0.25) : Color.white
-        }
-        return definition.showsOutline ? outlineTint : .clear
+        guard let side else { return customTint.opacity(0.95) }
+        return side == .white
+            ? Color(red: 0.20, green: 0.22, blue: 0.25)
+            : Color.white
     }
 }
 
