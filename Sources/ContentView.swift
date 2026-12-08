@@ -577,7 +577,7 @@ struct PieceWorkshopScreen: View {
                     .disabled(customVectors.allSatisfy { $0.file == 0 && $0.rank == 0 })
                 }
             }
-            .fileImporter(isPresented: $isImportingArtwork, allowedContentTypes: [.png, .svg], allowsMultipleSelection: false) { result in
+            .fileImporter(isPresented: $isImportingArtwork, allowedContentTypes: [.png, UTType(filenameExtension: "svg") ?? .data], allowsMultipleSelection: false) { result in
                 guard case .success(let urls) = result, let url = urls.first else { return }
                 let accessed = url.startAccessingSecurityScopedResource()
                 defer { if accessed { url.stopAccessingSecurityScopedResource() } }
@@ -743,17 +743,44 @@ private struct PieceToken: View {
 
 private struct SVGArtworkView: UIViewRepresentable {
     let data: Data
-    func makeUIView(context: Context) -> WKWebView {
-        let view = WKWebView()
-        view.isOpaque = false
-        view.backgroundColor = .clear
-        view.scrollView.isScrollEnabled = false
+
+    func makeUIView(context: Context) -> SVGCanvasView {
+        let view = SVGCanvasView()
+        view.load(data: data)
         return view
     }
-    func updateUIView(_ view: WKWebView, context: Context) {
-        guard let svg = String(data: data, encoding: .utf8) else { return }
-        let html = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head><body style='margin:0;background:transparent'>\(svg)</body></html>"
-        view.loadHTMLString(html, baseURL: nil)
+
+    func updateUIView(_ view: SVGCanvasView, context: Context) {
+        view.load(data: data)
+    }
+}
+
+private final class SVGCanvasView: UIView {
+    private var parsedView: UIView?
+    private var loadedData: Data?
+
+    func load(data: Data) {
+        guard loadedData != data else { return }
+        loadedData = data
+        parsedView?.removeFromSuperview()
+        let rendered = UIView(SVGData: data) { [weak self] svgLayer in
+            guard let self else { return }
+            self.setNeedsLayout()
+            svgLayer.resizeToFit(self.bounds)
+        }
+        rendered.backgroundColor = .clear
+        rendered.isOpaque = false
+        parsedView = rendered
+        addSubview(rendered)
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        parsedView?.frame = bounds
+        parsedView?.layer.sublayers?.forEach { layer in
+            (layer as? SVGLayer)?.resizeToFit(bounds)
+        }
     }
 }
 
