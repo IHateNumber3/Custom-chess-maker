@@ -246,3 +246,9 @@
 "Open a board, arrange your pieces and save the layout to find it here." = "Відкрий дошку, розстав фігури та збережи розкладку — вона з’явиться тут.";
 "%lld × %lld · %lld pieces" = "%lld × %lld · фігур: %lld";
 "Load board" = "Завантажити дошку";
+"MATCH WORKSPACE" = "ІГРОВА ДОШКА";
+"Your board" = "Твоя дошка";
+"Select a piece, then tap a highlighted square to move." = "Обери фігуру, потім торкнися підсвіченої клітинки для ходу.";
+"White captured" = "Взято білими";
+"Black captured" = "Взято чорними";
+"Selected piece" = "Вибрана фігура";
