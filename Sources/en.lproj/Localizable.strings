@@ -135,3 +135,11 @@
 "По умолчанию фигуры" = "Default pieces";
 
 "0 = continue until blocked. 1–20 = stop after that many squares." = "0 = continue until blocked. 1–20 = stop after that many squares.";
+
+"White to move · Choose a piece" = "White to move · Choose a piece";
+"Black to move · Choose a piece" = "Black to move · Choose a piece";
+"Check — White to move · Choose a piece" = "Check — White to move · Choose a piece";
+"Check — Black to move · Choose a piece" = "Check — Black to move · Choose a piece";
+"Checkmate — White wins · Choose a piece" = "Checkmate — White wins · Choose a piece";
+"Checkmate — Black wins · Choose a piece" = "Checkmate — Black wins · Choose a piece";
+"Stalemate · Choose a piece" = "Stalemate · Choose a piece";
