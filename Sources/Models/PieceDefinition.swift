@@ -67,8 +67,10 @@ struct MovementVector: Identifiable, Codable, Hashable {
     var id = UUID()
     var file: Int
     var rank: Int
-    /// nil inherits the piece-wide movement type for older presets and quick presets.
+    /// nil inherits the piece-wide movement type.
     var movementKind: MovementKind? = nil
+    /// nil inherits the piece-wide slide range; 0 means unlimited.
+    var maxDistance: Int? = nil
 }
 
 struct PieceDefinition: Identifiable, Codable, Hashable {
