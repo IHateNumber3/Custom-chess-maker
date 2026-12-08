@@ -55,3 +55,33 @@
 "Save piece to library" = "Save piece to library";
 "Use for spawning" = "Use for spawning";
 "Delete" = "Delete";
+
+
+"Create new piece" = "Create new piece";
+"Piece library" = "Piece library";
+"Quick presets" = "Quick presets";
+"All directions" = "All directions";
+"Orthogonal" = "Orthogonal";
+"Diagonal" = "Diagonal";
+"Knight jumps" = "Knight jumps";
+"Moves once along each vector." = "Moves once along each vector.";
+"Jumps directly to the end of each vector, ignoring pieces in between." = "Jumps directly to the end of each vector, ignoring pieces in between.";
+"Repeats each vector until the board edge or another piece." = "Repeats each vector until the board edge or another piece.";
+"0 = continue until blocked. 1–12 = stop after that many squares." = "0 = continue until blocked. 1–12 = stop after that many squares.";
+"Add at least one capture vector." = "Add at least one capture vector.";
+"Добавить ход взятия" = "Add capture move";
+"Список ходов взятия" = "Capture move list";
+"Настройки хода %lld" = "Move %lld settings";
+"Настройки взятия %lld" = "Capture %lld settings";
+"Ход %lld" = "Move %lld";
+"Взятие %lld" = "Capture %lld";
+"Тип хода" = "Move type";
+"Своя дальность для этого хода" = "Custom range for this move";
+"Дальность: без ограничений" = "Range: unlimited";
+"Используется общая дальность фигуры." = "Uses the piece's global range.";
+"Нажми на ход, чтобы открыть его индивидуальные настройки." = "Tap a move to open its individual settings.";
+"Выбери ход взятия, чтобы изменить только его параметры." = "Select a capture move to edit only its settings.";
+"Белая сторона — светлый цвет, чёрная — графитовый." = "White side uses a light tint; Black uses graphite.";
+"Русский" = "Russian";
+"Українська" = "Ukrainian";
+"0 — пока путь свободен; 1–12 — максимальное число повторений этого вектора." = "0 = continue while clear; 1–12 = maximum repetitions of this vector.";
