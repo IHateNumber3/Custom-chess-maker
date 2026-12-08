@@ -185,3 +185,9 @@
 "King" = "Король";
 "Leaper" = "Прыгун";
 "Tower" = "Башня";
+" · Vectors: %lld · Range: %@" = " · Векторов: %lld · Дальность: %@";
+" · %lld vectors" = " · %lld векторов";
+"Uses the piece’s shared range: unlimited" = "Используется общая дальность фигуры: без ограничений";
+"White piece: %@" = "Белая фигура: %@";
+"Black piece: %@" = "Чёрная фигура: %@";
+"Custom piece: %@" = "Своя фигура: %@";
