@@ -755,15 +755,18 @@ private struct PieceToken: View {
                 Image(systemName: definition.shape.symbolName)
                     .font(.system(size: size * 0.88, weight: .semibold))
                     .foregroundStyle(teamTint)
+                    .modifier(OutlineEffect(color: outlineTint, enabled: definition.showsOutline, width: max(1, size * 0.035)))
                 Text(definition.symbol)
                     .font(.system(size: size * 0.42, weight: .semibold))
                     .foregroundStyle(teamTint)
+                    .modifier(OutlineEffect(color: outlineTint, enabled: definition.showsOutline, width: max(1, size * 0.035)))
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
             } else {
                 Image(systemName: "circle.grid.cross")
                     .font(.system(size: size * 0.82, weight: .medium))
                     .foregroundStyle(teamTint)
+                    .modifier(OutlineEffect(color: outlineTint, enabled: definition.showsOutline, width: max(1, size * 0.035)))
             }
 
             if let side {
@@ -791,6 +794,29 @@ private struct PieceToken: View {
             return side == .white ? Color(red: 0.20, green: 0.22, blue: 0.25) : Color.white
         }
         return definition.showsOutline ? outlineTint : .clear
+    }
+}
+
+
+private struct OutlineEffect: ViewModifier {
+    let color: Color
+    let enabled: Bool
+    let width: CGFloat
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content
+                .shadow(color: color, radius: 0, x: -width, y: 0)
+                .shadow(color: color, radius: 0, x: width, y: 0)
+                .shadow(color: color, radius: 0, x: 0, y: -width)
+                .shadow(color: color, radius: 0, x: 0, y: width)
+                .shadow(color: color, radius: 0, x: -width * 0.7, y: -width * 0.7)
+                .shadow(color: color, radius: 0, x: width * 0.7, y: -width * 0.7)
+                .shadow(color: color, radius: 0, x: -width * 0.7, y: width * 0.7)
+                .shadow(color: color, radius: 0, x: width * 0.7, y: width * 0.7)
+        } else {
+            content
+        }
     }
 }
 
