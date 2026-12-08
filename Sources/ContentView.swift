@@ -217,6 +217,9 @@ struct PieceWorkshopScreen: View {
     @State private var alpha = 1.0
     @State private var artworkBase64: String?
     @State private var artworkMimeType: String?
+    @State private var showsOutline = false
+    @State private var usesTeamColor = false
+    @State private var usesCustomTeamColor = false
     @State private var isImportingArtwork = false
     @State private var mirrorsForBlack = false
     @State private var mirrorsXForBlack = false
@@ -241,7 +244,11 @@ struct PieceWorkshopScreen: View {
                         maxDistance: maxDistance,
                         customColorHex: currentColorHex,
                         artworkBase64: artworkBase64,
-                        artworkMimeType: artworkMimeType)
+                        artworkMimeType: artworkMimeType,
+                        showsOutline: showsOutline,
+                        usesTeamColor: usesTeamColor,
+                        usesCustomTeamColor: usesCustomTeamColor,
+                        customTeamColorHex: usesCustomTeamColor ? currentColorHex : nil)
     }
 
     var body: some View {
@@ -288,6 +295,22 @@ struct PieceWorkshopScreen: View {
                     colorSlider("Alpha", value: $alpha, range: 0...1)
                     RoundedRectangle(cornerRadius: 8).fill(currentColor).frame(height: 28)
                     Text(currentColorHex).font(.caption.monospaced()).foregroundStyle(.secondary)
+                    Toggle("Обводка", isOn: $showsOutline)
+                    Toggle("Цвет команды", isOn: $usesTeamColor)
+                    if usesTeamColor {
+                        Picker("Цвет команды", selection: $usesCustomTeamColor) {
+                            Text("По умолчанию").tag(false)
+                            Text("Кастомный").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        if usesCustomTeamColor {
+                            Text("Используется выбранный выше цвет: \(currentColorHex)")
+                                .font(.caption).foregroundStyle(.secondary)
+                        } else {
+                            Text("Белая сторона — светлый цвет, чёрная — графитовый.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
                     Button { isImportingArtwork = true } label: {
                         Label(artworkBase64 == nil ? "Import PNG / SVG" : "Replace custom image", systemImage: "photo")
                     }
@@ -529,6 +552,9 @@ struct PieceWorkshopScreen: View {
                         red = 0.49; green = 0.38; blue = 0.68
                         artworkBase64 = nil
                         artworkMimeType = nil
+                        showsOutline = false
+                        usesTeamColor = false
+                        usesCustomTeamColor = false
                         mirrorsForBlack = false
                         mirrorsXForBlack = false
                         maxDistance = 0
@@ -653,6 +679,9 @@ struct PieceWorkshopScreen: View {
         maxDistance = piece.maxDistance
         artworkBase64 = piece.artworkBase64
         artworkMimeType = piece.artworkMimeType
+        showsOutline = piece.showsOutline
+        usesTeamColor = piece.usesTeamColor
+        usesCustomTeamColor = piece.usesCustomTeamColor
         if let hex = piece.customColorHex, let color = UIColor(hexString: hex) {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 1
             color.getRed(&r, green: &g, blue: &b, alpha: &a)
@@ -681,20 +710,35 @@ private struct PieceToken: View {
         return definition.color.color
     }
 
-    private var pieceFill: Color {
-        guard let side else { return customTint }
+    private var teamTint: Color {
+        if definition.usesTeamColor {
+            if definition.usesCustomTeamColor,
+               let hex = definition.customTeamColorHex,
+               let color = UIColor(hexString: hex) {
+                return Color(uiColor: color)
+            }
+            if let side { return side.tint }
+        }
         return customTint
     }
 
-    private var pieceOutline: Color {
-        guard let side else { return customTint.opacity(0.95) }
-        return side == .white ? Color(red: 0.20, green: 0.22, blue: 0.25) : Color.white
+    private var outlineTint: Color {
+        guard let side else { return Color.primary }
+        return side == .white
+            ? Color(red: 0.20, green: 0.22, blue: 0.25)
+            : Color.white
     }
 
     var body: some View {
         ZStack {
             if let encoded = definition.artworkBase64, let data = Data(base64Encoded: encoded) {
-                if definition.artworkMimeType == "image/svg+xml" {
+                if definition.usesTeamColor || definition.showsOutline {
+                    ArtworkPieceView(data: data,
+                                     isSVG: definition.artworkMimeType == "image/svg+xml",
+                                     fill: teamTint,
+                                     outline: definition.showsOutline ? outlineTint : nil,
+                                     size: size)
+                } else if definition.artworkMimeType == "image/svg+xml" {
                     SVGArtworkView(data: data)
                 } else if let image = UIImage(data: data) {
                     Image(uiImage: image).resizable().scaledToFit()
@@ -710,16 +754,16 @@ private struct PieceToken: View {
             } else if definition.shape != .glyph {
                 Image(systemName: definition.shape.symbolName)
                     .font(.system(size: size * 0.88, weight: .semibold))
-                    .foregroundStyle(customTint)
+                    .foregroundStyle(teamTint)
                 Text(definition.symbol)
                     .font(.system(size: size * 0.42, weight: .semibold))
-                    .foregroundStyle(definition.color.foreground)
+                    .foregroundStyle(teamTint)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
             } else {
                 Image(systemName: "circle.grid.cross")
                     .font(.system(size: size * 0.82, weight: .medium))
-                    .foregroundStyle(definition.color.color)
+                    .foregroundStyle(teamTint)
             }
 
             if let side {
@@ -738,6 +782,53 @@ private struct PieceToken: View {
         }
         .frame(width: size, height: size)
         .accessibilityLabel("\(definition.name), \(side?.rawValue ?? "custom")")
+    }
+
+    private var pieceFill: Color { teamTint }
+
+    private var pieceOutline: Color {
+        if isStandardChessPiece {
+            return side == .white ? Color(red: 0.20, green: 0.22, blue: 0.25) : Color.white
+        }
+        return definition.showsOutline ? outlineTint : .clear
+    }
+}
+
+private struct ArtworkPieceView: View {
+    let data: Data
+    let isSVG: Bool
+    let fill: Color
+    let outline: Color?
+    let size: CGFloat
+
+    var body: some View {
+        ZStack {
+            if let outline {
+                outline.mask(mask).offset(x: -size * 0.035, y: 0)
+                outline.mask(mask).offset(x: size * 0.035, y: 0)
+                outline.mask(mask).offset(x: 0, y: -size * 0.035)
+                outline.mask(mask).offset(x: 0, y: size * 0.035)
+                outline.mask(mask).offset(x: -size * 0.025, y: -size * 0.025)
+                outline.mask(mask).offset(x: size * 0.025, y: -size * 0.025)
+                outline.mask(mask).offset(x: -size * 0.025, y: size * 0.025)
+                outline.mask(mask).offset(x: size * 0.025, y: size * 0.025)
+            }
+            fill.mask(mask)
+        }
+        .frame(width: size, height: size)
+    }
+
+    @ViewBuilder
+    private var mask: some View {
+        if isSVG {
+            SVGArtworkView(data: data)
+        } else if let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .renderingMode(.template)
+                .foregroundStyle(Color.white)
+        }
     }
 }
 
