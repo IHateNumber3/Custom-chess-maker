@@ -154,3 +154,15 @@
 "Capture by jumping over an enemy" = "Capture by jumping over an enemy";
 "Allow chained captures" = "Allow chained captures";
 "Jump capture and chain capture are separate rules. Chain capture continues only after a successful jump capture." = "Jump capture and chain capture are separate rules. Chain capture continues only after a successful jump capture.";
+"Piece preview details: %@ · %lld vectors · range %@" = "Piece preview details: %@ · %lld vectors · range %@";
+"Uses the selected color above: %@" = "Uses the selected color above: %@";
+"Type: %@" = "Type: %@";
+"X: %lld   Y: %lld" = "X: %lld   Y: %lld";
+"Uses the piece’s shared range." = "Uses the piece’s shared range.";
+"Uses the piece’s shared range: %@" = "Uses the piece’s shared range: %@";
+"Дальность: %lld" = "Range: %lld";
+"Slide range: unlimited" = "Slide range: unlimited";
+"Slide range: %lld squares" = "Slide range: %lld squares";
+"Piece movement details: %@ · %lld vectors" = "Piece movement details: %@ · %lld vectors";
+"Promote to: %@" = "Promote to: %@";
+"Piece accessibility label: %@, %@" = "Piece accessibility label: %@, %@";
