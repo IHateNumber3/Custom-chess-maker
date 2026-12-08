@@ -154,3 +154,15 @@
 "Capture by jumping over an enemy" = "Взятие перепрыгиванием через фигуру противника";
 "Allow chained captures" = "Разрешить цепочку взятий";
 "Jump capture and chain capture are separate rules. Chain capture continues only after a successful jump capture." = "Перепрыгивание и цепочка взятий — отдельные правила. Цепочка продолжается только после успешного перепрыгивания.";
+"Piece preview details: %@ · %lld vectors · range %@" = "Предпросмотр: %@ · векторов: %lld · дальность: %@";
+"Uses the selected color above: %@" = "Используется выбранный выше цвет: %@";
+"Type: %@" = "Тип: %@";
+"X: %lld   Y: %lld" = "X: %lld   Y: %lld";
+"Uses the piece’s shared range." = "Используется общая дальность фигуры.";
+"Uses the piece’s shared range: %@" = "Используется общая дальность фигуры: %@";
+"Дальность: %lld" = "Дальность: %lld";
+"Slide range: unlimited" = "Дальность хода: без ограничений";
+"Slide range: %lld squares" = "Дальность хода: %lld клеток";
+"Piece movement details: %@ · %lld vectors" = "Движение фигуры: %@ · векторов: %lld";
+"Promote to: %@" = "Превратить в: %@";
+"Piece accessibility label: %@, %@" = "Фигура: %@, сторона: %@";
