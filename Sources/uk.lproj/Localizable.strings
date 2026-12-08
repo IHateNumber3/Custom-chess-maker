@@ -135,3 +135,14 @@
 "По умолчанию фигуры" = "Стандартні фігури";
 
 "0 = continue until blocked. 1–20 = stop after that many squares." = "0 — до перешкоди; 1–20 — обмеження кількості клітинок.";
+
+"White to move · Choose a piece" = "Хід білих · Обери фігуру";
+"Black to move · Choose a piece" = "Хід чорних · Обери фігуру";
+"Check — White to move · Choose a piece" = "Шах білим · Обери фігуру";
+"Check — Black to move · Choose a piece" = "Шах чорним · Обери фігуру";
+"Checkmate — White wins · Choose a piece" = "Мат — білі перемогли";
+"Checkmate — Black wins · Choose a piece" = "Мат — чорні перемогли";
+"Stalemate · Choose a piece" = "Пат";
+"Moves once along each vector." = "Рухається один раз уздовж кожного вектора.";
+"Jumps directly to the end of each vector, ignoring pieces in between." = "Стрибає одразу в кінцеву точку, не зважаючи на проміжні фігури.";
+"Repeats each vector until the board edge or another piece." = "Повторює кожен вектор до краю дошки або іншої фігури.";
