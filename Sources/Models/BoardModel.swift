@@ -362,6 +362,25 @@ final class BoardModel: ObservableObject {
             return definition.maxDistance == 0 ? boardLimit : min(definition.maxDistance, boardLimit)
         }
 
+        func stepPathIsClear(toFile: Int, toRank: Int) -> Bool {
+            var x = startFile
+            var y = startRank
+            let dx = abs(toFile - startFile)
+            let dy = abs(toRank - startRank)
+            let sx = startFile < toFile ? 1 : -1
+            let sy = startRank < toRank ? 1 : -1
+            var error = dx - dy
+            while x != toFile || y != toRank {
+                let twiceError = 2 * error
+                if twiceError > -dy { error -= dy; x += sx }
+                if twiceError < dx { error += dx; y += sy }
+                if x == toFile && y == toRank { break }
+                if (0..<boardWidth).contains(x), (0..<boardHeight).contains(y),
+                   squares[y * boardWidth + x] != nil { return false }
+            }
+            return true
+        }
+
         if let captureVectors = definition.captureVectors {
             // Movement vectors only move to empty squares; capture vectors only attack enemies.
             if definition.canMoveToEmpty {
@@ -373,6 +392,7 @@ final class BoardModel: ObservableObject {
                         let rank = startRank + directedRank(vector) * distance
                         guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                         let target = rank * boardWidth + file
+                        if kind == .step && !stepPathIsClear(toFile: file, toRank: rank) { break }
                         if squares[target] != nil { break }
                         result.append(target)
                         if kind != .slide { break }
@@ -389,6 +409,7 @@ final class BoardModel: ObservableObject {
                         let rank = startRank + directedRank(vector) * distance
                         guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                         let target = rank * boardWidth + file
+                        if kind == .step && !stepPathIsClear(toFile: file, toRank: rank) { break }
                         if let occupant = squares[target] {
                             if occupant.side != piece.side { result.append(target) }
                             break
@@ -406,6 +427,7 @@ final class BoardModel: ObservableObject {
                     let rank = startRank + directedRank(vector) * distance
                     guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                     let target = rank * boardWidth + file
+                    if kind == .step && !stepPathIsClear(toFile: file, toRank: rank) { break }
                     if let occupant = squares[target] {
                         if occupant.side != piece.side && definition.canCapture { result.append(target) }
                         break
