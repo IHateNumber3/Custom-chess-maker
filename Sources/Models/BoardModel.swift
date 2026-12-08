@@ -29,6 +29,10 @@ final class BoardModel: ObservableObject {
     @Published var spawnSide: PieceSide = .white
     @Published var spawnMode = false
     @Published var pendingPromotion: PromotionRequest?
+    @Published var chainCaptureSquare: Int?
+    private var chainOrigin: Int?
+    private var chainMovingName: String?
+    private var chainCaptureNote = ""
 
     static let standardSpawnPieces: [PieceDefinition] = {
         let orthogonal = [MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
@@ -79,12 +83,20 @@ final class BoardModel: ObservableObject {
         moveLog = previous.moveLog
         canUndo = !history.isEmpty
         pendingPromotion = nil
+        chainCaptureSquare = nil
+        chainOrigin = nil
+        chainMovingName = nil
+        chainCaptureNote = ""
         clearSelection()
         refreshGameStatus()
     }
 
     private func clearHistory() {
         pendingPromotion = nil
+        chainCaptureSquare = nil
+        chainOrigin = nil
+        chainMovingName = nil
+        chainCaptureNote = ""
         history.removeAll()
         canUndo = false
         capturedByWhite = []
@@ -237,9 +249,13 @@ final class BoardModel: ObservableObject {
         if gameStatus == "Stalemate" || gameStatus.hasPrefix("Checkmate") { return }
 
         if let origin = selectedSquare, let movingPiece = squares[origin] {
+            if chainCaptureSquare != nil && !legalTargets.contains(index) { return }
             if legalTargets.contains(index) {
-                saveSnapshot()
-                let capturedPiece = squares[index]
+                let jumpedIndex = checkerCaptureVictimIndex(from: origin, to: index, piece: movingPiece)
+                let capturedIndex = jumpedIndex ?? (squares[index] == nil ? nil : index)
+                let capturedPiece = capturedIndex.flatMap { squares[$0] }
+                if chainCaptureSquare == nil { saveSnapshot() }
+                if let capturedIndex { squares[capturedIndex] = nil }
                 if let captured = capturedPiece {
                     if movingPiece.side == .white { capturedByWhite.append(captured) }
                     else { capturedByBlack.append(captured) }
@@ -248,22 +264,48 @@ final class BoardModel: ObservableObject {
                 movedPiece.hasMoved = true
                 squares[index] = movedPiece
                 squares[origin] = nil
-                let captureNote = capturedPiece.map { " × \($0.definition.name)" } ?? ""
+
+                if jumpedIndex != nil, let capturedPiece, movingPiece.definition.allowsChainCapture {
+                    if chainOrigin == nil {
+                        chainOrigin = origin
+                        chainMovingName = movingPiece.definition.name
+                    }
+                    chainCaptureNote += " × \(capturedPiece.definition.name)"
+                    chainCaptureSquare = index
+                    let nextCaptures = legalMoves(from: index)
+                    if !nextCaptures.isEmpty {
+                        selectedSquare = index
+                        legalTargets = Set(nextCaptures)
+                        return
+                    }
+                }
+
+                let finalOrigin = chainOrigin ?? origin
+                let finalMovingName = chainMovingName ?? movingPiece.definition.name
+                let finalCaptureNote = chainCaptureNote + (chainOrigin == nil
+                    ? (capturedPiece.map { " × \($0.definition.name)" } ?? "")
+                    : "")
+                chainCaptureSquare = nil
+                chainOrigin = nil
+                chainMovingName = nil
+                chainCaptureNote = ""
+
                 let destinationRank = index / boardWidth
                 let reachedPromotionRank =
                     (movingPiece.side == .white && destinationRank == 0) ||
                     (movingPiece.side == .black && destinationRank == boardHeight - 1)
                 let options = reachedPromotionRank ? promotionOptions(for: movingPiece.definition) : []
                 if !options.isEmpty {
-                    pendingPromotion = PromotionRequest(square: index, origin: origin, side: movingPiece.side,
-                                                        movingName: movingPiece.definition.name, captureNote: captureNote, options: options)
+                    pendingPromotion = PromotionRequest(square: index, origin: finalOrigin, side: movingPiece.side,
+                                                        movingName: finalMovingName, captureNote: finalCaptureNote, options: options)
                     clearSelection()
                     return
                 }
-                finishMove(origin: origin, destination: index, side: movingPiece.side,
-                           movingName: movingPiece.definition.name, captureNote: captureNote)
+                finishMove(origin: finalOrigin, destination: index, side: movingPiece.side,
+                           movingName: finalMovingName, captureNote: finalCaptureNote)
                 return
             }
+            if chainCaptureSquare != nil { return }
             if let tappedPiece = squares[index], tappedPiece.side == movingPiece.side {
                 selectSquare(index)
             } else {
@@ -287,6 +329,10 @@ final class BoardModel: ObservableObject {
 
     private func finishMove(origin: Int, destination: Int, side: PieceSide, movingName: String, captureNote: String) {
         moveLog.append("\(moveLog.count + 1). \(side.rawValue) \(movingName): \(squareName(origin)) → \(squareName(destination))\(captureNote)")
+        chainCaptureSquare = nil
+        chainOrigin = nil
+        chainMovingName = nil
+        chainCaptureNote = ""
         currentTurn = side == .white ? .black : .white
         refreshGameStatus()
         clearSelection()
@@ -347,21 +393,58 @@ final class BoardModel: ObservableObject {
                                vectors: vectors, color: .gold)
     }
 
+    private func checkerCaptureVictimIndex(from origin: Int, to destination: Int, piece: BoardPiece) -> Int? {
+        guard piece.definition.usesCheckersCapture else { return nil }
+        let definition = piece.definition
+        let startFile = origin % boardWidth
+        let startRank = origin / boardWidth
+        let endFile = destination % boardWidth
+        let endRank = destination / boardWidth
+        for vector in (definition.captureVectors ?? definition.vectors) where vector.file != 0 || vector.rank != 0 {
+            let x = definition.mirrorsXForBlack && piece.side == .black ? -vector.file : vector.file
+            let y = definition.mirrorsForBlack && piece.side == .black ? -vector.rank : vector.rank
+            var dx = x, dy = y
+            if (vector.movementKind ?? definition.movementKind) == .slide {
+                var a = abs(dx), b = abs(dy)
+                while b != 0 { let remainder = a % b; a = b; b = remainder }
+                let divisor = max(1, a)
+                dx /= divisor; dy /= divisor
+            }
+            if endFile == startFile + dx * 2 && endRank == startRank + dy * 2 {
+                let middleFile = startFile + dx
+                let middleRank = startRank + dy
+                guard (0..<boardWidth).contains(middleFile), (0..<boardHeight).contains(middleRank) else { continue }
+                let middle = middleRank * boardWidth + middleFile
+                if let occupant = squares[middle], occupant.side != piece.side, squares[destination] == nil {
+                    return middle
+                }
+            }
+        }
+        return nil
+    }
+
     private func legalMoves(from index: Int) -> [Int] {
         guard let piece = squares[index] else { return [] }
-        let candidates = pseudoLegalMoves(from: index)
+        var candidates = pseudoLegalMoves(from: index)
+        if chainCaptureSquare == index {
+            candidates = candidates.filter { checkerCaptureVictimIndex(from: index, to: $0, piece: piece) != nil }
+        }
         guard squares.contains(where: {
             $0?.side == piece.side && $0?.definition.name.lowercased() == "king"
         }) else { return candidates }
 
         return candidates.filter { target in
             if squares[target]?.definition.name.lowercased() == "king" { return false }
+            let victim = checkerCaptureVictimIndex(from: index, to: target, piece: piece)
             let captured = squares[target]
+            let jumped = victim.flatMap { squares[$0] }
+            if let victim { squares[victim] = nil }
             squares[target] = piece
             squares[index] = nil
             let safe = !isKingInCheck(side: piece.side)
             squares[index] = piece
             squares[target] = captured
+            if let victim { squares[victim] = jumped }
             return safe
         }
     }
@@ -486,6 +569,45 @@ final class BoardModel: ObservableObject {
                    squares[y * boardWidth + x] != nil { return false }
             }
             return true
+        }
+
+        if definition.usesCheckersCapture {
+            // Draughts-style capture: jump over one adjacent enemy and land on the empty square beyond.
+            if definition.canCapture {
+                for vector in (definition.captureVectors ?? definition.vectors) where vector.file != 0 || vector.rank != 0 {
+                    let kind = vector.movementKind ?? definition.movementKind
+                    let step = delta(for: vector, kind: kind)
+                    let middleFile = startFile + step.0
+                    let middleRank = startRank + step.1
+                    let landingFile = startFile + step.0 * 2
+                    let landingRank = startRank + step.1 * 2
+                    guard (0..<boardWidth).contains(middleFile), (0..<boardHeight).contains(middleRank),
+                          (0..<boardWidth).contains(landingFile), (0..<boardHeight).contains(landingRank) else { continue }
+                    let middle = middleRank * boardWidth + middleFile
+                    let landing = landingRank * boardWidth + landingFile
+                    if let jumped = squares[middle], jumped.side != piece.side, squares[landing] == nil {
+                        result.append(landing)
+                    }
+                }
+            }
+            // Ordinary movement remains available independently of the checkers capture rule.
+            if definition.canMoveToEmpty {
+                for vector in definition.vectors where vector.file != 0 || vector.rank != 0 {
+                    let kind = vector.movementKind ?? definition.movementKind
+                    let limit = distanceLimit(for: vector)
+                    for distance in 1...limit {
+                        let file = startFile + delta(for: vector, kind: kind).0 * distance
+                        let rank = startRank + delta(for: vector, kind: kind).1 * distance
+                        guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
+                        let target = rank * boardWidth + file
+                        if kind != .jump && !stepPathIsClear(toFile: file, toRank: rank) { break }
+                        if squares[target] != nil { break }
+                        result.append(target)
+                        if kind != .slide { break }
+                    }
+                }
+            }
+            return result
         }
 
         if let captureVectors = definition.captureVectors {
