@@ -133,3 +133,5 @@
 "HSL" = "HSL";
 "RGBA" = "RGBA";
 "По умолчанию фигуры" = "Default pieces";
+
+"0 = continue until blocked. 1–20 = stop after that many squares." = "0 = continue until blocked. 1–20 = stop after that many squares.";
