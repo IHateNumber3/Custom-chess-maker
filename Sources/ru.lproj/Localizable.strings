@@ -246,3 +246,9 @@
 "Open a board, arrange your pieces and save the layout to find it here." = "Открой доску, расставь фигуры и сохрани раскладку — она появится здесь.";
 "%lld × %lld · %lld pieces" = "%lld × %lld · фигур: %lld";
 "Load board" = "Загрузить доску";
+"MATCH WORKSPACE" = "РАБОЧАЯ ДОСКА";
+"Your board" = "Твоя доска";
+"Select a piece, then tap a highlighted square to move." = "Выбери фигуру, затем нажми на подсвеченную клетку для хода.";
+"White captured" = "Взято белыми";
+"Black captured" = "Взято чёрными";
+"Selected piece" = "Выбранная фигура";
