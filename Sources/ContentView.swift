@@ -48,7 +48,7 @@ struct BoardScreen: View {
                         Text("Custom match")
                             .font(.system(size: 25, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
-                        Text(board.spawnMode ? "Tap a square to spawn a piece" : board.gameStatus + " · Choose a piece")
+                        Text(board.spawnMode ? LocalizedStringKey("Tap a square to spawn a piece") : LocalizedStringKey(board.gameStatus + " · Choose a piece"))
                             .font(.subheadline)
                             .foregroundStyle(.white.opacity(0.82))
                     }
@@ -424,7 +424,7 @@ struct PieceWorkshopScreen: View {
                     Picker("Default move type", selection: $movementKind) {
                         ForEach(MovementKind.allCases) { kind in Text(LocalizedStringKey(kind.rawValue)).tag(kind) }
                     }
-                    Text(movementDescription)
+                    Text(LocalizedStringKey(movementDescription))
                         .font(.footnote).foregroundStyle(.secondary)
                     Toggle("Can capture enemy pieces", isOn: $canCapture)
                     Toggle("Can move to empty squares", isOn: $canMoveToEmpty)
