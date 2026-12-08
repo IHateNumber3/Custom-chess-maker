@@ -125,3 +125,11 @@
 "Teal" = "Бирюзовый";
 "Captured by White: %lld" = "Взято белыми: %lld";
 "Captured by Black: %lld" = "Взято чёрными: %lld";
+
+
+"CUSTOM CHESS" = "CUSTOM CHESS";
+"Custom Chess" = "Свои шахматы";
+"English" = "Английский";
+"HSL" = "HSL";
+"RGBA" = "RGBA";
+"По умолчанию фигуры" = "Фигуры по умолчанию";
