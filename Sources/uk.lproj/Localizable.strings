@@ -136,3 +136,10 @@
 "Checkmate — Black wins · Choose a piece" = "Мат — чорні перемогли";
 "Stalemate · Choose a piece" = "Пат";
 "0 — пока путь свободен; 1–20 — максимальное число повторений этого вектора." = "0 — до перешкоди; 1–20 — максимальна кількість повторень вектора.";
+"Promotion options" = "Варіанти перетворення";
+"Choose promotion" = "Обери фігуру для перетворення";
+"Promote to Knight" = "Перетворити на коня";
+"Promote to Rook" = "Перетворити на туру";
+"Promote to Queen" = "Перетворити на ферзя";
+"Promote to Bishop" = "Перетворити на слона";
+"When this custom piece reaches the last rank, the player can choose one of the enabled forms." = "Коли власна фігура досягає останньої горизонталі, гравець може обрати один із дозволених варіантів.";
