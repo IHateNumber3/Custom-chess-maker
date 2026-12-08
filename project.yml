@@ -18,6 +18,12 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+        excludes:
+          - "**/*.lproj/**"
+    resources:
+      - path: Sources/en.lproj
+      - path: Sources/uk.lproj
+      - path: Sources/ru.lproj
     dependencies:
       - package: SwiftSVG
     settings:
