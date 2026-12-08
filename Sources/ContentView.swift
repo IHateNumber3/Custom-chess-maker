@@ -422,7 +422,7 @@ struct PieceWorkshopScreen: View {
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                         VStack(alignment: .leading) {
                             Text(customName.isEmpty ? "My Piece" : customName).font(.headline)
-                            Text("\(movementKind.rawValue) · \(customVectors.count) vectors · range \(maxDistance == 0 ? "∞" : String(maxDistance))")
+                            Text("Piece preview details: \(movementKind.rawValue) · \(customVectors.count) vectors · range \(maxDistance == 0 ? "∞" : String(maxDistance))")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }
@@ -464,7 +464,7 @@ struct PieceWorkshopScreen: View {
                         }
                         .pickerStyle(.segmented)
                         if usesCustomTeamColor {
-                            Text("Используется выбранный выше цвет: \(currentColorHex)")
+                            Text("Uses the selected color above: \(currentColorHex)")
                                 .font(.caption).foregroundStyle(.secondary)
                         } else {
                             Text("Белая сторона — светлый цвет, чёрная — графитовый.")
@@ -519,7 +519,7 @@ struct PieceWorkshopScreen: View {
                                     Text("Ход \(index + 1)").font(.headline)
                                     Text("X: \(customVectors[index].file)   Y: \(-customVectors[index].rank)")
                                         .font(.subheadline.monospacedDigit())
-                                    Text("Тип: \((customVectors[index].movementKind ?? movementKind).rawValue)")
+                                    Text("Type: \((customVectors[index].movementKind ?? movementKind).rawValue)")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -581,7 +581,7 @@ struct PieceWorkshopScreen: View {
                                 Text("0 — пока путь свободен; 1–20 — максимальное число повторений этого вектора.")
                                     .font(.caption).foregroundStyle(.secondary)
                             } else {
-                                Text("Используется общая дальность фигуры: \(maxDistance == 0 ? "без ограничений" : String(maxDistance)).")
+                                Text("Uses the piece’s shared range: \(maxDistance == 0 ? "unlimited" : String(maxDistance))")
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
@@ -603,7 +603,7 @@ struct PieceWorkshopScreen: View {
                                         Text("Взятие \(index + 1)").font(.headline)
                                         Text("X: \(customCaptureVectors[index].file)   Y: \(-customCaptureVectors[index].rank)")
                                             .font(.subheadline.monospacedDigit())
-                                        Text("Тип: \((customCaptureVectors[index].movementKind ?? movementKind).rawValue)")
+                                        Text("Type: \((customCaptureVectors[index].movementKind ?? movementKind).rawValue)")
                                             .font(.caption).foregroundStyle(.secondary)
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -663,7 +663,7 @@ struct PieceWorkshopScreen: View {
                                                 set: { customCaptureVectors[index].maxDistance = $0 }
                                             ), in: 0...20)
                                 } else {
-                                    Text("Используется общая дальность фигуры.")
+                                    Text("Uses the piece’s shared range.")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
@@ -677,7 +677,7 @@ struct PieceWorkshopScreen: View {
                     Toggle("Promote to Queen", isOn: promotionBinding("standard:queen"))
                     Toggle("Promote to Bishop", isOn: promotionBinding("standard:bishop"))
                     ForEach(board.pieceLibrary.filter { $0.id != editingID }) { piece in
-                        Toggle("Promote to \(piece.name)", isOn: promotionBinding("custom:\(piece.id.uuidString)"))
+                        Toggle("Promote to: \(piece.name)", isOn: promotionBinding("custom:\(piece.id.uuidString)"))
                     }
                 } header: {
                     Text("Promotion options")
@@ -750,7 +750,7 @@ struct PieceWorkshopScreen: View {
                                 PieceToken(definition: piece, size: 30).frame(width: 38, height: 38)
                                 VStack(alignment: .leading) {
                                     Text(piece.name).foregroundStyle(.primary)
-                                    Text("\(piece.movementKind.rawValue) · \(piece.vectors.count) vectors")
+                                    Text("Piece movement details: \(piece.movementKind.rawValue) · \(piece.vectors.count) vectors")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
@@ -988,7 +988,7 @@ private struct PieceToken: View {
             }
         }
         .frame(width: size, height: size)
-        .accessibilityLabel("\(definition.name), \(side?.rawValue ?? "custom")")
+        .accessibilityLabel("Piece accessibility label: \(definition.name), \(side?.rawValue ?? "custom")")
     }
 
     // Standard chess pieces always use their side's traditional colors.
