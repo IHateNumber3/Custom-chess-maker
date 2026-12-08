@@ -182,8 +182,9 @@ struct BoardScreen: View {
                 }
                 .font(.subheadline.weight(.medium))
                 Spacer(minLength: 0)
+                }
+                .padding()
             }
-            .padding()
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Custom Chess")
             .navigationBarTitleDisplayMode(.inline)
