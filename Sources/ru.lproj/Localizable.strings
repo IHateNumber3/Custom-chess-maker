@@ -55,8 +55,6 @@
 "Save piece to library" = "Сохранить фигуру";
 "Use for spawning" = "Использовать для размещения";
 "Delete" = "Удалить";
-
-
 "Create new piece" = "Создать фигуру";
 "Piece library" = "Библиотека фигур";
 "Quick presets" = "Быстрые шаблоны";
@@ -85,8 +83,6 @@
 "Русский" = "Русский";
 "Українська" = "Украинский";
 "0 — пока путь свободен; 1–12 — максимальное число повторений этого вектора." = "0 — до препятствия; 1–12 — максимум повторений этого вектора.";
-
-
 "White" = "Белые";
 "Black" = "Чёрные";
 "Step" = "Шаг";
@@ -125,17 +121,13 @@
 "Teal" = "Бирюзовый";
 "Captured by White: %lld" = "Взято белыми: %lld";
 "Captured by Black: %lld" = "Взято чёрными: %lld";
-
-
 "CUSTOM CHESS" = "CUSTOM CHESS";
 "Custom Chess" = "Свои шахматы";
 "English" = "Английский";
 "HSL" = "HSL";
 "RGBA" = "RGBA";
 "По умолчанию фигуры" = "Фигуры по умолчанию";
-
 "0 — пока путь свободен; 1–20 — максимальное число повторений этого вектора." = "0 — до препятствия; 1–20 — максимум повторений этого вектора.";
-
 "White to move · Choose a piece" = "Ход белых · Выбери фигуру";
 "Black to move · Choose a piece" = "Ход чёрных · Выбери фигуру";
 "Check — White to move · Choose a piece" = "Шах белым · Выбери фигуру";
@@ -143,6 +135,4 @@
 "Checkmate — White wins · Choose a piece" = "Мат — белые победили";
 "Checkmate — Black wins · Choose a piece" = "Мат — чёрные победили";
 "Stalemate · Choose a piece" = "Пат";
-"Moves once along each vector." = "Делает один ход по каждому вектору.";
-"Jumps directly to the end of each vector, ignoring pieces in between." = "Перепрыгивает сразу в конечную точку, игнорируя промежуточные фигуры.";
-"Repeats each vector until the board edge or another piece." = "Повторяет вектор до края доски или другой фигуры.";
+"0 = continue until blocked. 1–20 = stop after that many squares." = "0 — до препятствия; 1–20 — ограничение количества клеток.";
