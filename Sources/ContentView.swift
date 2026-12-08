@@ -286,7 +286,7 @@ struct BoardScreen: View {
                 Section("Custom pieces") {
                     ForEach(board.pieceLibrary) { piece in
                         Button { board.selectedPiece = piece } label: {
-                            Text("\(piece.symbol)  \(piece.name)")
+                            (Text(piece.symbol + "  ") + Text(LocalizedStringKey(piece.name)))
                         }
                     }
                 }
@@ -299,7 +299,7 @@ struct BoardScreen: View {
                         if BoardModel.standardSpawnPieces.contains(where: { $0.id == board.selectedPiece.id }) {
                             Text(LocalizedStringKey(board.selectedPiece.name)).font(.headline)
                         } else {
-                            Text(board.selectedPiece.name).font(.headline)
+                            Text(LocalizedStringKey(board.selectedPiece.name)).font(.headline)
                         }
                     }
                     Spacer()
@@ -511,7 +511,7 @@ struct PieceWorkshopScreen: View {
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                         VStack(alignment: .leading) {
                             (customName.isEmpty ? Text("My Piece") : Text(verbatim: customName)).font(.headline)
-                            Text("Piece preview details: \(movementKind.rawValue) · \(customVectors.count) vectors · range \(maxDistance == 0 ? "∞" : String(maxDistance))")
+                            (Text("Piece preview details: ") + Text(LocalizedStringKey(movementKind.rawValue)) + Text(" · Vectors: \(customVectors.count) · Range: \(maxDistance == 0 ? "∞" : String(maxDistance))"))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }
@@ -676,7 +676,7 @@ struct PieceWorkshopScreen: View {
                                 Text("0 — пока путь свободен; 1–20 — максимальное число повторений этого вектора.")
                                     .font(.caption).foregroundStyle(.secondary)
                             } else {
-                                Text("Uses the piece’s shared range: \(maxDistance == 0 ? "unlimited" : String(maxDistance))")
+                                Text(maxDistance == 0 ? "Uses the piece’s shared range: unlimited" : "Uses the piece’s shared range: \(maxDistance)")
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
@@ -846,7 +846,7 @@ struct PieceWorkshopScreen: View {
                             HStack {
                                 PieceToken(definition: piece, size: 30).frame(width: 38, height: 38)
                                 VStack(alignment: .leading) {
-                                    Text(piece.name).foregroundStyle(.primary)
+                                    Text(LocalizedStringKey(piece.name)).foregroundStyle(.primary)
                                     (Text("Piece movement details: ") + Text(LocalizedStringKey(piece.movementKind.rawValue)) + Text(" · \(piece.vectors.count) vectors"))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
@@ -1107,7 +1107,7 @@ private struct PieceToken: View {
             }
         }
         .frame(width: size, height: size)
-        .accessibilityLabel("Piece accessibility label: \(definition.name), \(side?.rawValue ?? "custom")")
+        .accessibilityLabel(side == .white ? Text("White piece: \(definition.name)") : side == .black ? Text("Black piece: \(definition.name)") : Text("Custom piece: \(definition.name)"))
     }
 
     // Standard chess pieces always use their side's traditional colors.
