@@ -294,12 +294,12 @@ struct PieceWorkshopScreen: View {
                                 .labelStyle(.iconOnly)
                             }
                             Stepper("X: \(customVectors[index].file)",
-                                    value: $customVectors[index].file, in: -7...7)
+                                    value: $customVectors[index].file, in: -11...11)
                             Stepper("Y: \(-customVectors[index].rank)",
                                     value: Binding(
                                         get: { -customVectors[index].rank },
                                         set: { customVectors[index].rank = -$0 }
-                                    ), in: -7...7)
+                                    ), in: -11...11)
                         }
                     }
                     Button {
@@ -333,12 +333,12 @@ struct PieceWorkshopScreen: View {
                                     .labelStyle(.iconOnly)
                                 }
                                 Stepper("X: \(customCaptureVectors[index].file)",
-                                        value: $customCaptureVectors[index].file, in: -7...7)
+                                        value: $customCaptureVectors[index].file, in: -11...11)
                                 Stepper("Y: \(-customCaptureVectors[index].rank)",
                                         value: Binding(
                                             get: { -customCaptureVectors[index].rank },
                                             set: { customCaptureVectors[index].rank = -$0 }
-                                        ), in: -7...7)
+                                        ), in: -11...11)
                             }
                         }
                         Button {
