@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 import UIKit
 import SwiftSVG
 
-struct ContentView: View {
+struct LegacyContentView: View {
     @StateObject private var board = BoardModel()
     @State private var selectedTab = 0
     @AppStorage("customChess.language") private var languageCode = "en"
