@@ -460,29 +460,164 @@ private struct PieceToken: View {
     var size: CGFloat
     var side: PieceSide? = nil
 
+    private var isStandardChessPiece: Bool {
+        definition.shape == .glyph &&
+        ["pawn", "rook", "knight", "bishop", "queen", "king"].contains(definition.name.lowercased())
+    }
+
+    private var pieceFill: Color {
+        guard let side else { return definition.color.color }
+        return side == .white
+            ? Color(red: 0.98, green: 0.97, blue: 0.92)
+            : Color(red: 0.16, green: 0.18, blue: 0.21)
+    }
+
+    private var pieceOutline: Color {
+        guard let side else { return definition.color.color.opacity(0.95) }
+        return side == .white ? Color(red: 0.20, green: 0.22, blue: 0.25) : Color.white
+    }
+
     var body: some View {
         ZStack {
-            if definition.shape != .glyph {
+            if isStandardChessPiece {
+                ChessPieceSilhouette(name: definition.name)
+                    .fill(pieceFill)
+                    .overlay {
+                        ChessPieceSilhouette(name: definition.name)
+                            .stroke(pieceOutline, style: StrokeStyle(lineWidth: max(1.15, size * 0.065), lineJoin: .round))
+                    }
+                    .shadow(color: .black.opacity(side == .white ? 0.16 : 0.28), radius: size * 0.045, x: 0, y: size * 0.035)
+            } else if definition.shape != .glyph {
                 Image(systemName: definition.shape.symbolName)
                     .font(.system(size: size * 0.88, weight: .semibold))
                     .foregroundStyle(definition.color.color)
+                Text(definition.symbol)
+                    .font(.system(size: size * 0.42, weight: .semibold))
+                    .foregroundStyle(definition.color.foreground)
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+            } else {
+                Image(systemName: "circle.grid.cross")
+                    .font(.system(size: size * 0.82, weight: .medium))
+                    .foregroundStyle(definition.color.color)
             }
-            Text(definition.symbol)
-                .font(.system(size: definition.shape == .glyph ? size : size * 0.42,
-                              weight: .semibold))
-                .foregroundStyle(definition.shape == .glyph ? definition.color.color : definition.color.foreground)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-        }
-        .frame(width: size, height: size)
-        .overlay {
+
             if let side {
                 Circle()
-                    .stroke(side == .white ? Color.white : Color.black.opacity(0.78),
-                            lineWidth: max(1, size * 0.045))
-                    .padding(size * 0.035)
+                    .fill(side == .white ? Color.white : Color.black)
+                    .frame(width: max(7, size * 0.19), height: max(7, size * 0.19))
+                    .overlay(Circle().stroke(side == .white ? Color.black.opacity(0.7) : Color.white, lineWidth: 1))
+                    .overlay {
+                        Text(side == .white ? "W" : "B")
+                            .font(.system(size: max(5, size * 0.105), weight: .heavy, design: .rounded))
+                            .foregroundStyle(side == .white ? Color.black : Color.white)
+                    }
+                    .frame(width: size, height: size, alignment: .topTrailing)
+                    .offset(x: size * 0.015, y: -size * 0.015)
             }
         }
-        .accessibilityLabel("\(definition.name), \(definition.shape.rawValue), \(side?.rawValue ?? "custom")")
+        .frame(width: size, height: size)
+        .accessibilityLabel("\(definition.name), \(side?.rawValue ?? "custom")")
+    }
+}
+
+/// Clean, scalable vector silhouettes for the six standard chess pieces.
+/// The paths are drawn in normalized coordinates so every board cell uses the
+/// same geometry at every supported board size.
+private struct ChessPieceSilhouette: Shape {
+    let name: String
+
+    func path(in rect: CGRect) -> Path {
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height)
+        }
+
+        var p = Path()
+        func polygon(_ points: [(CGFloat, CGFloat)]) {
+            guard let first = points.first else { return }
+            p.move(to: point(first.0, first.1))
+            for item in points.dropFirst() { p.addLine(to: point(item.0, item.1)) }
+            p.closeSubpath()
+        }
+        func base() {
+            p.move(to: point(0.18, 0.88))
+            p.addQuadCurve(to: point(0.25, 0.79), control: point(0.18, 0.82))
+            p.addLine(to: point(0.75, 0.79))
+            p.addQuadCurve(to: point(0.82, 0.88), control: point(0.82, 0.82))
+            p.addLine(to: point(0.82, 0.93))
+            p.addQuadCurve(to: point(0.76, 0.97), control: point(0.82, 0.97))
+            p.addLine(to: point(0.24, 0.97))
+            p.addQuadCurve(to: point(0.18, 0.93), control: point(0.18, 0.97))
+            p.closeSubpath()
+            p.move(to: point(0.27, 0.78))
+            p.addLine(to: point(0.73, 0.78))
+            p.addLine(to: point(0.70, 0.73))
+            p.addLine(to: point(0.30, 0.73))
+            p.closeSubpath()
+        }
+
+        switch name.lowercased() {
+        case "pawn":
+            p.addEllipse(in: CGRect(x: point(0.37, 0.12).x, y: point(0.37, 0.12).y,
+                                    width: rect.width * 0.26, height: rect.height * 0.23))
+            p.move(to: point(0.43, 0.34))
+            p.addLine(to: point(0.57, 0.34))
+            p.addLine(to: point(0.63, 0.63))
+            p.addQuadCurve(to: point(0.70, 0.73), control: point(0.68, 0.68))
+            p.addLine(to: point(0.30, 0.73))
+            p.addQuadCurve(to: point(0.37, 0.63), control: point(0.32, 0.68))
+            p.closeSubpath()
+            base()
+        case "rook":
+            polygon([(0.25,0.14),(0.39,0.14),(0.39,0.25),(0.45,0.25),(0.45,0.14),
+                     (0.55,0.14),(0.55,0.25),(0.61,0.25),(0.61,0.14),(0.75,0.14),
+                     (0.73,0.38),(0.68,0.42),(0.65,0.70),(0.72,0.75),(0.28,0.75),
+                     (0.35,0.70),(0.32,0.42),(0.27,0.38)])
+            base()
+        case "bishop":
+            p.move(to: point(0.50,0.10))
+            p.addCurve(to: point(0.68,0.40), control1: point(0.73,0.17), control2: point(0.69,0.31))
+            p.addQuadCurve(to: point(0.64,0.69), control: point(0.67,0.55))
+            p.addLine(to: point(0.72,0.75))
+            p.addLine(to: point(0.28,0.75))
+            p.addLine(to: point(0.36,0.69))
+            p.addQuadCurve(to: point(0.32,0.40), control: point(0.33,0.55))
+            p.addCurve(to: point(0.50,0.10), control1: point(0.31,0.31), control2: point(0.27,0.17))
+            p.closeSubpath()
+            p.move(to: point(0.54,0.23))
+            p.addLine(to: point(0.46,0.34))
+            base()
+        case "queen":
+            polygon([(0.24,0.22),(0.34,0.38),(0.40,0.19),(0.50,0.36),(0.60,0.19),
+                     (0.66,0.38),(0.76,0.22),(0.70,0.67),(0.74,0.75),(0.26,0.75),
+                     (0.30,0.67)])
+            for x in [0.24, 0.40, 0.60, 0.76] {
+                p.addEllipse(in: CGRect(x: point(x - 0.045, 0.12).x, y: point(x - 0.045, 0.12).y,
+                                        width: rect.width * 0.09, height: rect.height * 0.09))
+            }
+            base()
+        case "king":
+            polygon([(0.44,0.16),(0.56,0.16),(0.56,0.31),(0.68,0.31),(0.68,0.42),
+                     (0.61,0.47),(0.65,0.69),(0.73,0.75),(0.27,0.75),(0.35,0.69),
+                     (0.39,0.47),(0.32,0.42),(0.32,0.31),(0.44,0.31)])
+            base()
+        case "knight":
+            p.move(to: point(0.26,0.75))
+            p.addCurve(to: point(0.31,0.42), control1: point(0.20,0.60), control2: point(0.20,0.49))
+            p.addCurve(to: point(0.47,0.14), control1: point(0.28,0.27), control2: point(0.37,0.17))
+            p.addLine(to: point(0.57,0.27))
+            p.addLine(to: point(0.72,0.22))
+            p.addLine(to: point(0.66,0.40))
+            p.addLine(to: point(0.76,0.48))
+            p.addLine(to: point(0.64,0.53))
+            p.addLine(to: point(0.68,0.75))
+            p.closeSubpath()
+            p.addEllipse(in: CGRect(x: point(0.39,0.31).x, y: point(0.39,0.31).y,
+                                    width: rect.width * 0.045, height: rect.height * 0.045))
+            base()
+        default:
+            p.addEllipse(in: rect.insetBy(dx: rect.width * 0.2, dy: rect.height * 0.2))
+        }
+        return p
     }
 }
