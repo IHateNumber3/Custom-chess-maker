@@ -26,7 +26,8 @@ struct BoardScreen: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 18) {
+            ScrollView {
+                VStack(spacing: 16) {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Custom match").font(.title2.weight(.semibold))
@@ -92,36 +93,42 @@ struct BoardScreen: View {
                     }
                 }
 
-                VStack(spacing: 0) {
-                    ForEach(0..<board.boardHeight, id: \.self) { rank in
-                        HStack(spacing: 0) {
-                            ForEach(0..<board.boardWidth, id: \.self) { file in
-                                let index = rank * board.boardWidth + file
-                                Button {
-                                    board.tapSquare(index)
-                                } label: {
-                                    ZStack {
-                                        (rank + file).isMultiple(of: 2) ? light : dark
-                                        if board.legalTargets.contains(index) {
-                                            Circle().fill(Color.blue.opacity(0.42)).padding(13)
+                GeometryReader { geometry in
+                    let cellSize = geometry.size.width / CGFloat(board.boardWidth)
+                    VStack(spacing: 0) {
+                        ForEach(0..<board.boardHeight, id: \.self) { rank in
+                            HStack(spacing: 0) {
+                                ForEach(0..<board.boardWidth, id: \.self) { file in
+                                    let index = rank * board.boardWidth + file
+                                    Button {
+                                        board.tapSquare(index)
+                                    } label: {
+                                        ZStack {
+                                            (rank + file).isMultiple(of: 2) ? light : dark
+                                            if board.legalTargets.contains(index) {
+                                                Circle().fill(Color.blue.opacity(0.42)).padding(cellSize * 0.22)
+                                            }
+                                            if board.selectedSquare == index {
+                                                Color.blue.opacity(0.28)
+                                            }
+                                            if let piece = board.squares[index] {
+                                                PieceToken(definition: piece.definition, size: cellSize * 0.76, side: piece.side)
+                                            }
                                         }
-                                        if board.selectedSquare == index {
-                                            Color.blue.opacity(0.28)
-                                        }
-                                        if let piece = board.squares[index] {
-                                            PieceToken(definition: piece.definition, size: 34, side: piece.side)
-                                        }
+                                        .frame(width: cellSize, height: cellSize)
+                                        .contentShape(Rectangle())
                                     }
-                                    .aspectRatio(1, contentMode: .fit)
-                                    .frame(maxWidth: .infinity)
+                                    .buttonStyle(.plain)
                                 }
-                                .buttonStyle(.plain)
                             }
                         }
                     }
+                    .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.primary.opacity(0.12), lineWidth: 1))
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 5))
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.primary.opacity(0.12), lineWidth: 1))
+                .aspectRatio(CGFloat(board.boardWidth) / CGFloat(board.boardHeight), contentMode: .fit)
+                .frame(maxWidth: .infinity)
 
                 if board.spawnMode {
                     VStack(spacing: 10) {
@@ -232,7 +239,7 @@ struct PieceWorkshopScreen: View {
 
                 Section("Appearance") {
                     TextField("Piece name", text: $customName)
-                    TextField("Symbol (emoji or character)", text: $customSymbol)
+                    TextField("Symbol (text character)", text: $customSymbol)
                     Picker("Shape", selection: $pieceShape) {
                         ForEach(PieceShape.allCases) { shape in
                             Text(shape.rawValue).tag(shape)
