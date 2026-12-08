@@ -620,6 +620,7 @@ private struct StudioLanding: View {
                     StudioFeatureRow(symbol: "arrow.left.arrow.right", title: "Movement vectors", detail: "Set X/Y direction, step, slide or jump for each vector.")
                     StudioFeatureRow(symbol: "arrow.up.forward", title: "Capture behavior", detail: "Separate movement and capture vectors, plus checkers-style jumps.")
                     StudioFeatureRow(symbol: "repeat", title: "Chain captures", detail: "Choose whether a successful jump can continue.")
+                    StudioFeatureRow(symbol: "castle", title: "Castling", detail: "King and rook can castle when the path is clear and safe.")
                     StudioFeatureRow(symbol: "crown", title: "Promotion", detail: "Choose standard or custom promotion targets.")
                     StudioFeatureRow(symbol: "paintpalette", title: "Team appearance", detail: "Independent colors, outlines and imported artwork.")
                 }
