@@ -161,12 +161,9 @@ struct BoardScreen: View {
                 .fill(board.gameStatus.contains("Checkmate") || board.gameStatus == "Stalemate" ? Color.orange : accent)
                 .frame(width: 9, height: 9)
             VStack(alignment: .leading, spacing: 2) {
-                Text(LocalizedStringKey(board.gameStatus))
+                Text(LocalizedStringKey(board.gameStatus + " · Choose a piece"))
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(.white)
-                Text("Choose a piece")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.55))
             }
             Spacer()
             Text("\(board.boardWidth) × \(board.boardHeight)")
