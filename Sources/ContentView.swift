@@ -39,23 +39,40 @@ struct BoardScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Custom match").font(.title2.weight(.semibold))
+                HStack(spacing: 14) {
+                    VStack(alignment: .leading, spacing: 7) {
+                        Text("CUSTOM CHESS")
+                            .font(.caption.weight(.bold))
+                            .tracking(1.8)
+                            .foregroundStyle(.white.opacity(0.72))
+                        Text("Custom match")
+                            .font(.system(size: 25, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
                         Text(board.spawnMode ? "Tap a square to spawn a piece" : board.gameStatus + " · Choose a piece")
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .font(.subheadline)
+                            .foregroundStyle(.white.opacity(0.82))
                     }
-                    Spacer()
+                    Spacer(minLength: 4)
                     Button {
                         board.spawnMode.toggle()
                     } label: {
-                        Label(board.spawnMode ? "Done" : "Spawn", systemImage: "plus")
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 13).padding(.vertical, 9)
-                            .background(board.spawnMode ? Color.blue.opacity(0.14) : Color(.secondarySystemBackground))
-                            .clipShape(RoundedRectangle(cornerRadius: 9))
+                        Image(systemName: board.spawnMode ? "checkmark" : "plus")
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(Color(red: 0.12, green: 0.20, blue: 0.34))
+                            .frame(width: 48, height: 48)
+                            .background(.white, in: RoundedRectangle(cornerRadius: 16))
                     }
+                    .accessibilityLabel(board.spawnMode ? "Done" : "Spawn")
                 }
+                .padding(18)
+                .background(
+                    LinearGradient(colors: [
+                        Color(red: 0.10, green: 0.16, blue: 0.29),
+                        Color(red: 0.20, green: 0.37, blue: 0.62)
+                    ], startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: RoundedRectangle(cornerRadius: 22)
+                )
+                .shadow(color: Color.blue.opacity(0.16), radius: 16, x: 0, y: 8)
 
                 Button {
                     customWidth = board.boardWidth
@@ -63,7 +80,7 @@ struct BoardScreen: View {
                     showingBoardSize = true
                 } label: {
                     HStack(spacing: 12) {
-                        Image(systemName: "square.grid.3x3.square")
+                        Image(systemName: "square.grid.3x3.fill")
                             .font(.title3)
                             .foregroundStyle(.white)
                             .frame(width: 42, height: 42)
@@ -151,6 +168,9 @@ struct BoardScreen: View {
                 }
                 .aspectRatio(CGFloat(board.boardWidth) / CGFloat(board.boardHeight), contentMode: .fit)
                 .frame(maxWidth: .infinity)
+                .padding(10)
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
+                .shadow(color: .black.opacity(0.08), radius: 14, x: 0, y: 7)
 
                 if board.spawnMode {
                     VStack(spacing: 10) {
@@ -207,7 +227,10 @@ struct BoardScreen: View {
                 }
                 .padding()
             }
-            .background(Color(.systemGroupedBackground))
+            .background(
+                LinearGradient(colors: [Color(.systemGroupedBackground), Color(.secondarySystemGroupedBackground)],
+                               startPoint: .top, endPoint: .bottom)
+            )
             .navigationTitle("Custom Chess")
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showingBoardSize) {
