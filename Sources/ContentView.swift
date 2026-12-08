@@ -757,16 +757,22 @@ private struct SVGArtworkView: UIViewRepresentable {
 
 private final class SVGCanvasView: UIView {
     private var parsedView: UIView?
+    private var svgLayer: SVGLayer?
     private var loadedData: Data?
 
     func load(data: Data) {
         guard loadedData != data else { return }
         loadedData = data
         parsedView?.removeFromSuperview()
-        let rendered = UIView(SVGData: data) { [weak self] svgLayer in
-            guard let self else { return }
-            self.setNeedsLayout()
-            svgLayer.resizeToFit(self.bounds)
+        svgLayer = nil
+
+        let rendered = UIView(svgData: data) { [weak self] layer in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.svgLayer = layer
+                self.setNeedsLayout()
+                self.layoutIfNeeded()
+            }
         }
         rendered.backgroundColor = .clear
         rendered.isOpaque = false
@@ -778,8 +784,8 @@ private final class SVGCanvasView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         parsedView?.frame = bounds
-        parsedView?.layer.sublayers?.forEach { layer in
-            (layer as? SVGLayer)?.resizeToFit(bounds)
+        if let svgLayer {
+            svgLayer.resizeToFit(bounds)
         }
     }
 }
