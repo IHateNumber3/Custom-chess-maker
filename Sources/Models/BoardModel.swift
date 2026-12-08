@@ -392,7 +392,7 @@ final class BoardModel: ObservableObject {
                         let rank = startRank + directedRank(vector) * distance
                         guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                         let target = rank * boardWidth + file
-                        if kind == .step && !stepPathIsClear(toFile: file, toRank: rank) { break }
+                        if kind != .jump && !stepPathIsClear(toFile: file, toRank: rank) { break }
                         if squares[target] != nil { break }
                         result.append(target)
                         if kind != .slide { break }
@@ -409,7 +409,7 @@ final class BoardModel: ObservableObject {
                         let rank = startRank + directedRank(vector) * distance
                         guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                         let target = rank * boardWidth + file
-                        if kind == .step && !stepPathIsClear(toFile: file, toRank: rank) { break }
+                        if kind != .jump && !stepPathIsClear(toFile: file, toRank: rank) { break }
                         if let occupant = squares[target] {
                             if occupant.side != piece.side { result.append(target) }
                             break
@@ -427,7 +427,7 @@ final class BoardModel: ObservableObject {
                     let rank = startRank + directedRank(vector) * distance
                     guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                     let target = rank * boardWidth + file
-                    if kind == .step && !stepPathIsClear(toFile: file, toRank: rank) { break }
+                    if kind != .jump && !stepPathIsClear(toFile: file, toRank: rank) { break }
                     if let occupant = squares[target] {
                         if occupant.side != piece.side && definition.canCapture { result.append(target) }
                         break
