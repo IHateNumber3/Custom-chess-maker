@@ -280,7 +280,7 @@ struct AppSettingsScreen: View {
                     .pickerStyle(.inline)
                 }
                 Section("About") {
-                    Label("Custom Chess Maker", systemImage: "chess")
+                    Label("Custom Chess Maker", systemImage: "square.grid.3x3.fill")
                     Text("Your language choice is saved on this device.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
