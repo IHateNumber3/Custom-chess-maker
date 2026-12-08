@@ -147,3 +147,7 @@
 "Rook" = "Тура";
 "Queen" = "Ферзь";
 "Bishop" = "Слон";
+"Spawn piece" = "Фігура для розміщення";
+"Standard pieces" = "Стандартні фігури";
+"Custom pieces" = "Власні фігури";
+"Tap an empty square to place the selected piece. Tap an occupied square to remove it." = "Торкнися порожньої клітинки, щоб поставити фігуру. Торкнися зайнятої, щоб видалити її.";
