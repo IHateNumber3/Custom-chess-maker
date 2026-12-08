@@ -151,3 +151,6 @@
 "Standard pieces" = "Standard pieces";
 "Custom pieces" = "Custom pieces";
 "Tap an empty square to place the selected piece. Tap an occupied square to remove it." = "Tap an empty square to place the selected piece. Tap an occupied square to remove it.";
+"Capture by jumping over an enemy" = "Capture by jumping over an enemy";
+"Allow chained captures" = "Allow chained captures";
+"Jump capture and chain capture are separate rules. Chain capture continues only after a successful jump capture." = "Jump capture and chain capture are separate rules. Chain capture continues only after a successful jump capture.";
