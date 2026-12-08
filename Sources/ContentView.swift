@@ -141,7 +141,7 @@ struct BoardScreen: View {
             Button {
                 board.spawnMode.toggle()
             } label: {
-                Label(board.spawnMode ? "Done" : "Spawn", systemImage: board.spawnMode ? "checkmark" : "plus")
+                Label(LocalizedStringKey(board.spawnMode ? "Done" : "Spawn"), systemImage: board.spawnMode ? "checkmark" : "plus")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 13)
@@ -426,6 +426,7 @@ struct AppSettingsScreen: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .listRowBackground(Color(red: 0.145, green: 0.157, blue: 0.145))
             .background(Color(red: 0.075, green: 0.082, blue: 0.075).ignoresSafeArea())
             .tint(Color(red: 0.506, green: 0.714, blue: 0.294))
             .navigationTitle("Settings")
@@ -676,7 +677,7 @@ struct PieceWorkshopScreen: View {
                                 Text("0 — пока путь свободен; 1–20 — максимальное число повторений этого вектора.")
                                     .font(.caption).foregroundStyle(.secondary)
                             } else {
-                                Text(maxDistance == 0 ? "Uses the piece’s shared range: unlimited" : "Uses the piece’s shared range: \(maxDistance)")
+                                Text(LocalizedStringKey(maxDistance == 0 ? "Uses the piece’s shared range: unlimited" : "Uses the piece’s shared range: \(maxDistance)"))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
@@ -890,6 +891,7 @@ struct PieceWorkshopScreen: View {
                 artworkMimeType = url.pathExtension.lowercased() == "svg" ? "image/svg+xml" : "image/png"
             }
             .scrollContentBackground(.hidden)
+            .listRowBackground(Color(red: 0.145, green: 0.157, blue: 0.145))
             .background(Color(red: 0.075, green: 0.082, blue: 0.075).ignoresSafeArea())
             .tint(Color(red: 0.506, green: 0.714, blue: 0.294))
             .navigationTitle("Piece workshop")
