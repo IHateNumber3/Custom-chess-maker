@@ -396,8 +396,6 @@ struct PieceWorkshopScreen: View {
                         canCapture: canCapture,
                         canMoveToEmpty: canMoveToEmpty,
                         shape: pieceShape,
-                        usesCheckersCapture: usesCheckersCapture,
-                        allowsChainCapture: allowsChainCapture,
                         color: pieceColor,
                         mirrorsForBlack: mirrorsForBlack,
                         mirrorsXForBlack: mirrorsXForBlack,
@@ -409,7 +407,9 @@ struct PieceWorkshopScreen: View {
                         usesTeamColor: usesTeamColor,
                         usesCustomTeamColor: usesCustomTeamColor,
                         customTeamColorHex: usesCustomTeamColor ? currentColorHex : nil,
-                        promotionTargets: customPromotionTargets)
+                        promotionTargets: customPromotionTargets,
+                        usesCheckersCapture: usesCheckersCapture,
+                        allowsChainCapture: allowsChainCapture)
     }
 
     var body: some View {
