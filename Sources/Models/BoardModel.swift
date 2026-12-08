@@ -58,11 +58,13 @@ final class BoardModel: ObservableObject {
         capturedByBlack = previous.capturedByBlack
         moveLog = previous.moveLog
         canUndo = !history.isEmpty
+        pendingPromotion = nil
         clearSelection()
         refreshGameStatus()
     }
 
     private func clearHistory() {
+        pendingPromotion = nil
         history.removeAll()
         canUndo = false
         capturedByWhite = []
@@ -220,7 +222,7 @@ final class BoardModel: ObservableObject {
                 movedPiece.hasMoved = true
                 squares[index] = movedPiece
                 squares[origin] = nil
-                let captureNote = capturedPiece.map { " × \\($0.definition.name)" } ?? ""
+                let captureNote = capturedPiece.map { " × \($0.definition.name)" } ?? ""
                 let destinationRank = index / boardWidth
                 let reachedPromotionRank =
                     (movingPiece.side == .white && destinationRank == 0) ||
@@ -258,7 +260,7 @@ final class BoardModel: ObservableObject {
     }
 
     private func finishMove(origin: Int, destination: Int, side: PieceSide, movingName: String, captureNote: String) {
-        moveLog.append("\\(moveLog.count + 1). \\(side.rawValue) \\(movingName): \\(squareName(origin)) → \\(squareName(destination))\\(captureNote)")
+        moveLog.append("\(moveLog.count + 1). \(side.rawValue) \(movingName): \(squareName(origin)) → \(squareName(destination))\(captureNote)")
         currentTurn = side == .white ? .black : .white
         refreshGameStatus()
         clearSelection()
