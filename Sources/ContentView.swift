@@ -182,14 +182,14 @@ struct BoardScreen: View {
                             Section("Standard pieces") {
                                 ForEach(BoardModel.standardSpawnPieces) { piece in
                                     Button { board.selectedPiece = piece } label: {
-                                        Label("\\(piece.symbol)  \\(piece.name)", systemImage: "")
+                                        Text("\(piece.symbol)  \(piece.name)")
                                     }
                                 }
                             }
                             Section("Custom pieces") {
                                 ForEach(board.pieceLibrary) { piece in
                                     Button { board.selectedPiece = piece } label: {
-                                        Label("\\(piece.symbol)  \\(piece.name)", systemImage: "")
+                                        Text("\(piece.symbol)  \(piece.name)")
                                     }
                                 }
                             }
@@ -199,7 +199,7 @@ struct BoardScreen: View {
                                     .frame(width: 36, height: 36)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Spawn piece").font(.caption).foregroundStyle(.secondary)
-                                    Text("\\(board.selectedPiece.name)").font(.headline)
+                                    Text("\(board.selectedPiece.name)").font(.headline)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.down").foregroundStyle(.secondary)
@@ -211,7 +211,7 @@ struct BoardScreen: View {
                             .font(.footnote).foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                }
+                } else {
                     Text("King safety is enforced; checkmate and stalemate end the match. Pawns can double-step and promote to a Queen.")
                         .font(.footnote).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
