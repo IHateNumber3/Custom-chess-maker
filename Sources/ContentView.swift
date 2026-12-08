@@ -370,7 +370,8 @@ struct PieceWorkshopScreen: View {
                         showsOutline: showsOutline,
                         usesTeamColor: usesTeamColor,
                         usesCustomTeamColor: usesCustomTeamColor,
-                        customTeamColorHex: usesCustomTeamColor ? currentColorHex : nil)
+                        customTeamColorHex: usesCustomTeamColor ? currentColorHex : nil,
+                        promotionTargets: customPromotionTargets)
     }
 
     var body: some View {
@@ -694,6 +695,7 @@ struct PieceWorkshopScreen: View {
                         mirrorsForBlack = false
                         mirrorsXForBlack = false
                         maxDistance = 0
+                        customPromotionTargets = []
                     } label: {
                         Label("Create new piece", systemImage: "plus")
                     }
@@ -831,6 +833,7 @@ struct PieceWorkshopScreen: View {
         mirrorsForBlack = piece.mirrorsForBlack
         mirrorsXForBlack = piece.mirrorsXForBlack
         maxDistance = piece.maxDistance
+        customPromotionTargets = piece.promotionTargets
         artworkBase64 = piece.artworkBase64
         artworkMimeType = piece.artworkMimeType
         showsOutline = piece.showsOutline
