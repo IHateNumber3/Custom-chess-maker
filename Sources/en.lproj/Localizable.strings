@@ -216,17 +216,13 @@
 "Saved boards" = "Saved boards";
 "%lld layouts stored" = "%lld layouts stored";
 "YOUR CREATION" = "YOUR CREATION";
-"Board size" = "Board size";
-"Custom pieces" = "Custom pieces";
 "Moves played" = "Moves played";
 "A live sandbox for testing your rules." = "A live sandbox for testing your rules.";
 "Open board" = "Open board";
 "Move pieces, test captures and promotions" = "Move pieces, test captures and promotions";
 "Current dimensions" = "Current dimensions";
-"Move history" = "Move history";
 "The board workspace keeps your custom movement, capture rules, team colors and promotion settings." = "The board workspace keeps your custom movement, capture rules, team colors and promotion settings.";
 "Build pieces and configure how they behave." = "Build pieces and configure how they behave.";
-"Piece workshop" = "Piece workshop";
 "Create a piece from a shape, glyph or imported PNG/SVG. Configure vectors, slide ranges, jump movement, captures and promotion targets." = "Create a piece from a shape, glyph or imported PNG/SVG. Configure vectors, slide ranges, jump movement, captures and promotion targets.";
 "%lld PIECES IN LIBRARY" = "%lld PIECES IN LIBRARY";
 "Open editor" = "Open editor";
