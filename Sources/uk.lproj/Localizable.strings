@@ -151,3 +151,6 @@
 "Standard pieces" = "Стандартні фігури";
 "Custom pieces" = "Власні фігури";
 "Tap an empty square to place the selected piece. Tap an occupied square to remove it." = "Торкнися порожньої клітинки, щоб поставити фігуру. Торкнися зайнятої, щоб видалити її.";
+"Capture by jumping over an enemy" = "Взяття перестрибуванням через фігуру суперника";
+"Allow chained captures" = "Дозволити ланцюгові взяття";
+"Jump capture and chain capture are separate rules. Chain capture continues only after a successful jump capture." = "Перестрибування та ланцюгове взяття — окремі правила. Ланцюг продовжується лише після успішного перестрибування.";
