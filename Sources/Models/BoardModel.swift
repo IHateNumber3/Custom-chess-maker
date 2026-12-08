@@ -1,5 +1,15 @@
 import SwiftUI
 
+struct PromotionRequest: Identifiable {
+    let id = UUID()
+    let square: Int
+    let origin: Int
+    let side: PieceSide
+    let movingName: String
+    let captureNote: String
+    let options: [PieceDefinition]
+}
+
 @MainActor
 final class BoardModel: ObservableObject {
     @Published var boardWidth = 8
@@ -18,6 +28,7 @@ final class BoardModel: ObservableObject {
     @Published var savedBoards: [BoardPreset] = []
     @Published var spawnSide: PieceSide = .white
     @Published var spawnMode = false
+    @Published var pendingPromotion: PromotionRequest?
 
     private let libraryKey = "customChess.pieceLibrary.v1"
     private let boardsKey = "customChess.boardPresets.v1"
@@ -189,7 +200,7 @@ final class BoardModel: ObservableObject {
     }
 
     func tapSquare(_ index: Int) {
-        guard squares.indices.contains(index) else { return }
+        guard squares.indices.contains(index), pendingPromotion == nil else { return }
         if spawnMode {
             squares[index] = BoardPiece(definition: selectedPiece, side: spawnSide)
             refreshGameStatus()
@@ -207,19 +218,22 @@ final class BoardModel: ObservableObject {
                 }
                 var movedPiece = movingPiece
                 movedPiece.hasMoved = true
-                let destinationRank = index / boardWidth
-                if movedPiece.definition.name.lowercased() == "pawn" &&
-                    ((movedPiece.side == .white && destinationRank == 0) ||
-                     (movedPiece.side == .black && destinationRank == boardHeight - 1)) {
-                    movedPiece.definition = queenDefinition()
-                }
                 squares[index] = movedPiece
                 squares[origin] = nil
-                let captureNote = capturedPiece.map { " × \($0.definition.name)" } ?? ""
-                moveLog.append("\(moveLog.count + 1). \(movingPiece.side.rawValue) \(movingPiece.definition.name): \(squareName(origin)) → \(squareName(index))\(captureNote)")
-                currentTurn = movingPiece.side == .white ? .black : .white
-                refreshGameStatus()
-                clearSelection()
+                let captureNote = capturedPiece.map { " × \\($0.definition.name)" } ?? ""
+                let destinationRank = index / boardWidth
+                let reachedPromotionRank =
+                    (movingPiece.side == .white && destinationRank == 0) ||
+                    (movingPiece.side == .black && destinationRank == boardHeight - 1)
+                let options = reachedPromotionRank ? promotionOptions(for: movingPiece.definition) : []
+                if !options.isEmpty {
+                    pendingPromotion = PromotionRequest(square: index, origin: origin, side: movingPiece.side,
+                                                        movingName: movingPiece.definition.name, captureNote: captureNote, options: options)
+                    clearSelection()
+                    return
+                }
+                finishMove(origin: origin, destination: index, side: movingPiece.side,
+                           movingName: movingPiece.definition.name, captureNote: captureNote)
                 return
             }
             if let tappedPiece = squares[index], tappedPiece.side == movingPiece.side {
@@ -233,6 +247,50 @@ final class BoardModel: ObservableObject {
         if let piece = squares[index], piece.side == currentTurn { selectSquare(index) }
     }
 
+    func choosePromotion(_ definition: PieceDefinition) {
+        guard let request = pendingPromotion, request.options.contains(where: { $0.id == definition.id }),
+              squares.indices.contains(request.square), var piece = squares[request.square] else { return }
+        piece.definition = definition
+        squares[request.square] = piece
+        pendingPromotion = nil
+        finishMove(origin: request.origin, destination: request.square, side: request.side,
+                   movingName: request.movingName, captureNote: request.captureNote)
+    }
+
+    private func finishMove(origin: Int, destination: Int, side: PieceSide, movingName: String, captureNote: String) {
+        moveLog.append("\\(moveLog.count + 1). \\(side.rawValue) \\(movingName): \\(squareName(origin)) → \\(squareName(destination))\\(captureNote)")
+        currentTurn = side == .white ? .black : .white
+        refreshGameStatus()
+        clearSelection()
+    }
+
+    private func promotionOptions(for definition: PieceDefinition) -> [PieceDefinition] {
+        if definition.name.lowercased() == "pawn" { return standardPromotionPieces() }
+        return definition.promotionTargets.compactMap { target in
+            if target.hasPrefix("custom:"), let id = UUID(uuidString: String(target.dropFirst("custom:".count))) {
+                return pieceLibrary.first(where: { $0.id == id })
+            }
+            if target.hasPrefix("standard:") {
+                let name = String(target.dropFirst("standard:".count)).lowercased()
+                return standardPromotionPieces().first(where: { $0.name.lowercased() == name })
+            }
+            return nil
+        }
+    }
+
+    private func standardPromotionPieces() -> [PieceDefinition] {
+        let orthogonal = [MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
+                          MovementVector(file: 0, rank: 1), MovementVector(file: 0, rank: -1)]
+        let diagonal = [MovementVector(file: 1, rank: 1), MovementVector(file: -1, rank: 1),
+                        MovementVector(file: 1, rank: -1), MovementVector(file: -1, rank: -1)]
+        return [
+            PieceDefinition(name: "Knight", symbol: "♞", movementKind: .jump,
+                vectors: [MovementVector(file: 2, rank: 1), MovementVector(file: 1, rank: 2), MovementVector(file: -1, rank: 2), MovementVector(file: -2, rank: 1), MovementVector(file: -2, rank: -1), MovementVector(file: -1, rank: -2), MovementVector(file: 1, rank: -2), MovementVector(file: 2, rank: -1)]),
+            PieceDefinition(name: "Rook", symbol: "♜", movementKind: .slide, vectors: orthogonal),
+            PieceDefinition(name: "Queen", symbol: "♛", movementKind: .slide, vectors: orthogonal + diagonal),
+            PieceDefinition(name: "Bishop", symbol: "♝", movementKind: .slide, vectors: diagonal)
+        ]
+    }
     private func selectSquare(_ index: Int) {
         selectedSquare = index
         legalTargets = Set(legalMoves(from: index))
