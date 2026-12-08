@@ -709,6 +709,11 @@ struct PieceWorkshopScreen: View {
                 artworkBase64 = data.base64EncodedString()
                 artworkMimeType = url.pathExtension.lowercased() == "svg" ? "image/svg+xml" : "image/png"
             }
+            .scrollContentBackground(.hidden)
+            .background(
+                LinearGradient(colors: [Color(.systemGroupedBackground), Color(.secondarySystemGroupedBackground)],
+                               startPoint: .top, endPoint: .bottom)
+            )
             .navigationTitle("Piece workshop")
             .navigationBarTitleDisplayMode(.inline)
         }
