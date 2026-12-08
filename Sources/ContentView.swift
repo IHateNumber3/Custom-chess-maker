@@ -205,6 +205,8 @@ struct PieceWorkshopScreen: View {
     @State private var pieceShape: PieceShape = .star
     @State private var pieceColor: PieceColor = .purple
     @State private var mirrorsForBlack = false
+    @State private var mirrorsXForBlack = false
+    @State private var maxDistance = 0
     @State private var editingID: UUID?
 
     private var previewDefinition: PieceDefinition {
@@ -218,7 +220,9 @@ struct PieceWorkshopScreen: View {
                         canMoveToEmpty: canMoveToEmpty,
                         shape: pieceShape,
                         color: pieceColor,
-                        mirrorsForBlack: mirrorsForBlack)
+                        mirrorsForBlack: mirrorsForBlack,
+                        mirrorsXForBlack: mirrorsXForBlack,
+                        maxDistance: maxDistance)
     }
 
     var body: some View {
@@ -232,7 +236,7 @@ struct PieceWorkshopScreen: View {
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                         VStack(alignment: .leading) {
                             Text(customName.isEmpty ? "My Piece" : customName).font(.headline)
-                            Text("\(movementKind.rawValue) · \(customVectors.count) movement vectors")
+                            Text("\(movementKind.rawValue) · \(customVectors.count) vectors · range \(maxDistance == 0 ? "∞" : String(maxDistance))")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }
@@ -262,7 +266,12 @@ struct PieceWorkshopScreen: View {
                     Toggle("Can capture enemy pieces", isOn: $canCapture)
                     Toggle("Can move to empty squares", isOn: $canMoveToEmpty)
                     Toggle("Use separate capture vectors", isOn: $usesSeparateCaptureVectors)
-                    Toggle("Mirror rank direction for Black", isOn: $mirrorsForBlack)
+                    Toggle("Mirror Y direction for Black", isOn: $mirrorsForBlack)
+                    Toggle("Mirror X direction for Black", isOn: $mirrorsXForBlack)
+                    Stepper(maxDistance == 0 ? "Slide range: unlimited" : "Slide range: \(maxDistance) squares",
+                            value: $maxDistance, in: 0...12)
+                    Text("0 = continue until blocked. 1–12 = stop after that many squares.")
+                        .font(.caption).foregroundStyle(.secondary)
                 } header: {
                     Text("Movement rules")
                 }
@@ -385,6 +394,8 @@ struct PieceWorkshopScreen: View {
                         pieceShape = .star
                         pieceColor = .purple
                         mirrorsForBlack = false
+                        mirrorsXForBlack = false
+                        maxDistance = 0
                     } label: {
                         Label("Create new piece", systemImage: "plus")
                     }
@@ -456,6 +467,8 @@ struct PieceWorkshopScreen: View {
         pieceShape = piece.shape
         pieceColor = piece.color
         mirrorsForBlack = piece.mirrorsForBlack
+        mirrorsXForBlack = piece.mirrorsXForBlack
+        maxDistance = piece.maxDistance
         board.selectedPiece = piece
     }
 }
