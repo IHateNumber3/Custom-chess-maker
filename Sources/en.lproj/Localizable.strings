@@ -185,3 +185,9 @@
 "King" = "King";
 "Leaper" = "Leaper";
 "Tower" = "Tower";
+" · Vectors: %lld · Range: %@" = " · Vectors: %lld · Range: %@";
+" · %lld vectors" = " · %lld vectors";
+"Uses the piece’s shared range: unlimited" = "Uses the piece’s shared range: unlimited";
+"White piece: %@" = "White piece: %@";
+"Black piece: %@" = "Black piece: %@";
+"Custom piece: %@" = "Custom piece: %@";
