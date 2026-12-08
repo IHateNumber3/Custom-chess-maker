@@ -129,9 +129,10 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     var customTeamColorHex: String? = nil
     /// Promotion choices: standard:<name> or custom:<UUID>.
     var promotionTargets: [String] = []
+    var isStandardPawn: Bool = false
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType, showsOutline, usesTeamColor, usesCustomTeamColor, customTeamColorHex, promotionTargets
+        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType, showsOutline, usesTeamColor, usesCustomTeamColor, customTeamColorHex, promotionTargets, isStandardPawn
     }
 
     init(id: UUID = UUID(), name: String, symbol: String, movementKind: MovementKind,
@@ -140,7 +141,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
          shape: PieceShape = .glyph, color: PieceColor = .blue,
          mirrorsForBlack: Bool = false, mirrorsXForBlack: Bool = false,
          maxDistance: Int = 0, customColorHex: String? = nil, artworkBase64: String? = nil, artworkMimeType: String? = nil,
-         showsOutline: Bool = false, usesTeamColor: Bool = false, usesCustomTeamColor: Bool = false, customTeamColorHex: String? = nil, promotionTargets: [String] = []) {
+         showsOutline: Bool = false, usesTeamColor: Bool = false, usesCustomTeamColor: Bool = false, customTeamColorHex: String? = nil, promotionTargets: [String] = [], isStandardPawn: Bool = false) {
         self.id = id
         self.name = name
         self.symbol = symbol
@@ -162,6 +163,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         self.usesCustomTeamColor = usesCustomTeamColor
         self.customTeamColorHex = customTeamColorHex
         self.promotionTargets = promotionTargets
+        self.isStandardPawn = isStandardPawn
     }
 
     init(from decoder: Decoder) throws {
@@ -187,6 +189,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         usesCustomTeamColor = try values.decodeIfPresent(Bool.self, forKey: .usesCustomTeamColor) ?? false
         customTeamColorHex = try values.decodeIfPresent(String.self, forKey: .customTeamColorHex)
         promotionTargets = try values.decodeIfPresent([String].self, forKey: .promotionTargets) ?? []
+        isStandardPawn = try values.decodeIfPresent(Bool.self, forKey: .isStandardPawn) ?? false
     }
 
     func encode(to encoder: Encoder) throws {
@@ -212,6 +215,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         try values.encode(usesCustomTeamColor, forKey: .usesCustomTeamColor)
         try values.encodeIfPresent(customTeamColorHex, forKey: .customTeamColorHex)
         try values.encode(promotionTargets, forKey: .promotionTargets)
+        try values.encode(isStandardPawn, forKey: .isStandardPawn)
     }
 
     static let examples: [PieceDefinition] = [
