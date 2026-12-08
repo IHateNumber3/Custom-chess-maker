@@ -763,10 +763,12 @@ private struct PieceToken: View {
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
             } else {
-                Image(systemName: "circle.grid.cross")
-                    .font(.system(size: size * 0.82, weight: .medium))
+                Text(definition.symbol.isEmpty ? "✦" : definition.symbol)
+                    .font(.system(size: size * 0.82, weight: .semibold))
                     .foregroundStyle(teamTint)
-                    .modifier(OutlineEffect(color: outlineTint, enabled: definition.showsOutline, width: max(1, size * 0.035)))
+                    .modifier(OutlineEffect(color: outlineTint, enabled: definition.showsOutline, width: max(1.5, size * 0.055)))
+                    .minimumScaleFactor(0.35)
+                    .lineLimit(1)
             }
 
             if let side {
@@ -787,7 +789,9 @@ private struct PieceToken: View {
         .accessibilityLabel("\(definition.name), \(side?.rawValue ?? "custom")")
     }
 
-    private var pieceFill: Color { teamTint }
+    // Standard chess pieces always use their side's traditional colors.
+    // Custom team-color settings apply only to custom pieces.
+    private var pieceFill: Color { side?.tint ?? customTint }
 
     private var pieceOutline: Color {
         guard let side else { return customTint.opacity(0.95) }
@@ -830,14 +834,14 @@ private struct ArtworkPieceView: View {
     var body: some View {
         ZStack {
             if let outline {
-                outline.mask(mask).offset(x: -size * 0.035, y: 0)
-                outline.mask(mask).offset(x: size * 0.035, y: 0)
-                outline.mask(mask).offset(x: 0, y: -size * 0.035)
-                outline.mask(mask).offset(x: 0, y: size * 0.035)
-                outline.mask(mask).offset(x: -size * 0.025, y: -size * 0.025)
-                outline.mask(mask).offset(x: size * 0.025, y: -size * 0.025)
-                outline.mask(mask).offset(x: -size * 0.025, y: size * 0.025)
-                outline.mask(mask).offset(x: size * 0.025, y: size * 0.025)
+                outline.mask(mask).offset(x: -size * 0.055, y: 0)
+                outline.mask(mask).offset(x: size * 0.055, y: 0)
+                outline.mask(mask).offset(x: 0, y: -size * 0.055)
+                outline.mask(mask).offset(x: 0, y: size * 0.055)
+                outline.mask(mask).offset(x: -size * 0.04, y: -size * 0.04)
+                outline.mask(mask).offset(x: size * 0.04, y: -size * 0.04)
+                outline.mask(mask).offset(x: -size * 0.04, y: size * 0.04)
+                outline.mask(mask).offset(x: size * 0.04, y: size * 0.04)
             }
             fill.mask(mask)
         }
