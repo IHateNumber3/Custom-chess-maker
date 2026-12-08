@@ -178,14 +178,40 @@ struct BoardScreen: View {
                             ForEach(PieceSide.allCases) { side in Text(LocalizedStringKey(side.rawValue)).tag(side) }
                         }
                         .pickerStyle(.segmented)
-                        HStack {
-                            Text("Spawning: \\(board.selectedPiece.symbol) \\(board.selectedPiece.name)")
-                            Spacer()
+                        Menu {
+                            Section("Standard pieces") {
+                                ForEach(BoardModel.standardSpawnPieces) { piece in
+                                    Button { board.selectedPiece = piece } label: {
+                                        Label("\\(piece.symbol)  \\(piece.name)", systemImage: "")
+                                    }
+                                }
+                            }
+                            Section("Custom pieces") {
+                                ForEach(board.pieceLibrary) { piece in
+                                    Button { board.selectedPiece = piece } label: {
+                                        Label("\\(piece.symbol)  \\(piece.name)", systemImage: "")
+                                    }
+                                }
+                            }
+                        } label: {
+                            HStack {
+                                PieceToken(definition: board.selectedPiece, size: 30, side: board.spawnSide)
+                                    .frame(width: 36, height: 36)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Spawn piece").font(.caption).foregroundStyle(.secondary)
+                                    Text("\\(board.selectedPiece.name)").font(.headline)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.down").foregroundStyle(.secondary)
+                            }
+                            .padding(10)
+                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
                         }
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        Text("Tap an empty square to place the selected piece. Tap an occupied square to remove it.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                } else {
+                }
                     Text("King safety is enforced; checkmate and stalemate end the match. Pawns can double-step and promote to a Queen.")
                         .font(.footnote).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
