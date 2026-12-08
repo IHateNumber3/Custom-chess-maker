@@ -850,9 +850,9 @@ private struct ArtworkPieceView: View {
             SVGArtworkView(data: data)
         } else if let image = UIImage(data: data) {
             Image(uiImage: image)
+                .renderingMode(.template)
                 .resizable()
                 .scaledToFit()
-                .renderingMode(.template)
                 .foregroundStyle(Color.white)
         }
     }
