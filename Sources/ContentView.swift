@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
-import WebKit
+import SwiftSVG
 
 struct ContentView: View {
     @StateObject private var board = BoardModel()
