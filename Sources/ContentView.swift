@@ -1,4 +1,7 @@
 import SwiftUI
+import UniformTypeIdentifiers
+import UIKit
+import WebKit
 
 struct ContentView: View {
     @StateObject private var board = BoardModel()
@@ -204,6 +207,17 @@ struct PieceWorkshopScreen: View {
     @State private var canMoveToEmpty = true
     @State private var pieceShape: PieceShape = .star
     @State private var pieceColor: PieceColor = .purple
+    @State private var colorMode = "HSL"
+    @State private var hue = 275.0
+    @State private var saturation = 0.42
+    @State private var lightness = 0.52
+    @State private var red = 0.49
+    @State private var green = 0.38
+    @State private var blue = 0.68
+    @State private var alpha = 1.0
+    @State private var artworkBase64: String?
+    @State private var artworkMimeType: String?
+    @State private var isImportingArtwork = false
     @State private var mirrorsForBlack = false
     @State private var mirrorsXForBlack = false
     @State private var maxDistance = 0
@@ -224,7 +238,10 @@ struct PieceWorkshopScreen: View {
                         color: pieceColor,
                         mirrorsForBlack: mirrorsForBlack,
                         mirrorsXForBlack: mirrorsXForBlack,
-                        maxDistance: maxDistance)
+                        maxDistance: maxDistance,
+                        customColorHex: currentColorHex,
+                        artworkBase64: artworkBase64,
+                        artworkMimeType: artworkMimeType)
     }
 
     var body: some View {
@@ -252,9 +269,32 @@ struct PieceWorkshopScreen: View {
                             Text(shape.rawValue).tag(shape)
                         }
                     }
-                    Picker("Color", selection: $pieceColor) {
-                        ForEach(PieceColor.allCases) { color in
-                            Text(color.rawValue).tag(color)
+                    Picker("Preset color", selection: $pieceColor) {
+                        ForEach(PieceColor.allCases) { color in Text(color.rawValue).tag(color) }
+                    }
+                    Picker("Color format", selection: $colorMode) {
+                        Text("HSL").tag("HSL")
+                        Text("RGBA").tag("RGBA")
+                    }.pickerStyle(.segmented)
+                    if colorMode == "HSL" {
+                        colorSlider("Hue", value: $hue, range: 0...360)
+                        colorSlider("Saturation", value: $saturation, range: 0...1)
+                        colorSlider("Lightness", value: $lightness, range: 0...1)
+                    } else {
+                        colorSlider("Red", value: $red, range: 0...1)
+                        colorSlider("Green", value: $green, range: 0...1)
+                        colorSlider("Blue", value: $blue, range: 0...1)
+                    }
+                    colorSlider("Alpha", value: $alpha, range: 0...1)
+                    RoundedRectangle(cornerRadius: 8).fill(currentColor).frame(height: 28)
+                    Text(currentColorHex).font(.caption.monospaced()).foregroundStyle(.secondary)
+                    Button { isImportingArtwork = true } label: {
+                        Label(artworkBase64 == nil ? "Import PNG / SVG" : "Replace custom image", systemImage: "photo")
+                    }
+                    if artworkBase64 != nil {
+                        Button("Remove custom image", role: .destructive) {
+                            artworkBase64 = nil
+                            artworkMimeType = nil
                         }
                     }
                 }
@@ -532,8 +572,54 @@ struct PieceWorkshopScreen: View {
                     .disabled(customVectors.allSatisfy { $0.file == 0 && $0.rank == 0 })
                 }
             }
+            .fileImporter(isPresented: $isImportingArtwork, allowedContentTypes: [.png, .svg], allowsMultipleSelection: false) { result in
+                guard case .success(let urls) = result, let url = urls.first else { return }
+                let accessed = url.startAccessingSecurityScopedResource()
+                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                guard let data = try? Data(contentsOf: url), data.count <= 8 * 1024 * 1024 else { return }
+                artworkBase64 = data.base64EncodedString()
+                artworkMimeType = url.pathExtension.lowercased() == "svg" ? "image/svg+xml" : "image/png"
+            }
             .navigationTitle("Piece workshop")
             .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    private var currentColor: Color {
+        if colorMode == "HSL" {
+            let h = hue / 360
+            let c = (1 - abs(2 * lightness - 1)) * saturation
+            let x = c * (1 - abs((h * 6).truncatingRemainder(dividingBy: 2) - 1))
+            let m = lightness - c / 2
+            let rgb: (Double, Double, Double)
+            switch Int(h * 6) % 6 {
+            case 0: rgb = (c, x, 0)
+            case 1: rgb = (x, c, 0)
+            case 2: rgb = (0, c, x)
+            case 3: rgb = (0, x, c)
+            case 4: rgb = (x, 0, c)
+            default: rgb = (c, 0, x)
+            }
+            return Color(red: rgb.0 + m, green: rgb.1 + m, blue: rgb.2 + m, opacity: alpha)
+        }
+        return Color(red: red, green: green, blue: blue, opacity: alpha)
+    }
+
+    private var currentColorHex: String {
+        let ui = UIColor(currentColor)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 1
+        ui.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return String(format: "#%02X%02X%02X%02X", Int(r * 255), Int(g * 255), Int(b * 255), Int(a * 255))
+    }
+
+    private func colorSlider(_ title: String, value: Binding<Double>, range: ClosedRange<Double>) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(title)
+                Spacer()
+                Text(String(format: "%.2f", value.wrappedValue)).monospacedDigit().foregroundStyle(.secondary)
+            }.font(.caption)
+            Slider(value: value, in: range)
         }
     }
 
@@ -560,6 +646,13 @@ struct PieceWorkshopScreen: View {
         mirrorsForBlack = piece.mirrorsForBlack
         mirrorsXForBlack = piece.mirrorsXForBlack
         maxDistance = piece.maxDistance
+        artworkBase64 = piece.artworkBase64
+        artworkMimeType = piece.artworkMimeType
+        if let hex = piece.customColorHex, let color = UIColor(hexString: hex) {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 1
+            color.getRed(&r, green: &g, blue: &b, alpha: &a)
+            red = Double(r); green = Double(g); blue = Double(b); alpha = Double(a)
+        }
         board.selectedPiece = piece
     }
 }
@@ -589,7 +682,13 @@ private struct PieceToken: View {
 
     var body: some View {
         ZStack {
-            if isStandardChessPiece {
+            if let encoded = definition.artworkBase64, let data = Data(base64Encoded: encoded) {
+                if definition.artworkMimeType == "image/svg+xml" {
+                    SVGArtworkView(data: data)
+                } else if let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFit()
+                }
+            } else if isStandardChessPiece {
                 ChessPieceSilhouette(name: definition.name)
                     .fill(pieceFill)
                     .overlay {
@@ -628,6 +727,34 @@ private struct PieceToken: View {
         }
         .frame(width: size, height: size)
         .accessibilityLabel("\(definition.name), \(side?.rawValue ?? "custom")")
+    }
+}
+
+private struct SVGArtworkView: UIViewRepresentable {
+    let data: Data
+    func makeUIView(context: Context) -> WKWebView {
+        let view = WKWebView()
+        view.isOpaque = false
+        view.backgroundColor = .clear
+        view.scrollView.isScrollEnabled = false
+        return view
+    }
+    func updateUIView(_ view: WKWebView, context: Context) {
+        guard let svg = String(data: data, encoding: .utf8) else { return }
+        let html = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head><body style='margin:0;background:transparent'>\(svg)</body></html>"
+        view.loadHTMLString(html, baseURL: nil)
+    }
+}
+
+private extension UIColor {
+    convenience init?(hexString: String) {
+        let value = hexString.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        guard value.count == 6 || value.count == 8, let number = UInt64(value, radix: 16) else { return nil }
+        let r = CGFloat((number >> (value.count == 8 ? 24 : 16)) & 255) / 255
+        let g = CGFloat((number >> (value.count == 8 ? 16 : 8)) & 255) / 255
+        let b = CGFloat((number >> (value.count == 8 ? 8 : 0)) & 255) / 255
+        let a = value.count == 8 ? CGFloat(number & 255) / 255 : 1
+        self.init(red: r, green: g, blue: b, alpha: a)
     }
 }
 
