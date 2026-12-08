@@ -166,7 +166,7 @@ final class BoardModel: ObservableObject {
                                    vectors: [MovementVector(file: 0, rank: -1)],
                                    captureVectors: [MovementVector(file: -1, rank: -1),
                                                     MovementVector(file: 1, rank: -1)],
-                                   mirrorsForBlack: true)
+                                   mirrorsForBlack: true, isStandardPawn: true)
         let rook = PieceDefinition(name: "Rook", symbol: "♜", movementKind: .slide,
                                    vectors: [MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
                                              MovementVector(file: 0, rank: 1), MovementVector(file: 0, rank: -1)])
