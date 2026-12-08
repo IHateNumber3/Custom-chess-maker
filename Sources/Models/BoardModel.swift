@@ -377,7 +377,7 @@ final class BoardModel: ObservableObject {
             if definition.canCapture {
                 for vector in captureVectors where vector.file != 0 || vector.rank != 0 {
                     for distance in 1...maxDistance {
-                        let file = startFile + vector.file * distance
+                        let file = startFile + directedFile(vector) * distance
                         let rank = startRank + directedRank(vector) * distance
                         guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                         let target = rank * boardWidth + file
