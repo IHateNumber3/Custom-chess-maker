@@ -81,16 +81,20 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     var shape: PieceShape = .glyph
     var color: PieceColor = .blue
     var mirrorsForBlack: Bool = false
+    var mirrorsXForBlack: Bool = false
+    /// 0 means unlimited for sliding movement.
+    var maxDistance: Int = 0
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack
+        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance
     }
 
     init(id: UUID = UUID(), name: String, symbol: String, movementKind: MovementKind,
          vectors: [MovementVector], captureVectors: [MovementVector]? = nil,
          canCapture: Bool = true, canMoveToEmpty: Bool = true,
          shape: PieceShape = .glyph, color: PieceColor = .blue,
-         mirrorsForBlack: Bool = false) {
+         mirrorsForBlack: Bool = false, mirrorsXForBlack: Bool = false,
+         maxDistance: Int = 0) {
         self.id = id
         self.name = name
         self.symbol = symbol
@@ -102,6 +106,8 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         self.shape = shape
         self.color = color
         self.mirrorsForBlack = mirrorsForBlack
+        self.mirrorsXForBlack = mirrorsXForBlack
+        self.maxDistance = max(0, min(12, maxDistance))
     }
 
     init(from decoder: Decoder) throws {
@@ -117,6 +123,8 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         shape = try values.decodeIfPresent(PieceShape.self, forKey: .shape) ?? .glyph
         color = try values.decodeIfPresent(PieceColor.self, forKey: .color) ?? .blue
         mirrorsForBlack = try values.decodeIfPresent(Bool.self, forKey: .mirrorsForBlack) ?? false
+        mirrorsXForBlack = try values.decodeIfPresent(Bool.self, forKey: .mirrorsXForBlack) ?? false
+        maxDistance = max(0, min(12, try values.decodeIfPresent(Int.self, forKey: .maxDistance) ?? 0))
     }
 
     func encode(to encoder: Encoder) throws {
@@ -132,6 +140,8 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         try values.encode(shape, forKey: .shape)
         try values.encode(color, forKey: .color)
         try values.encode(mirrorsForBlack, forKey: .mirrorsForBlack)
+        try values.encode(mirrorsXForBlack, forKey: .mirrorsXForBlack)
+        try values.encode(maxDistance, forKey: .maxDistance)
     }
 
     static let examples: [PieceDefinition] = [
