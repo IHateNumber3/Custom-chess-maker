@@ -194,3 +194,6 @@
 "Type: " = "Тип: ";
 "Piece preview details: " = "Предпросмотр фигуры: ";
 "Piece movement details: " = "Движение фигуры: ";
+"X: %lld" = "X: %lld";
+"Y: %lld" = "Y: %lld";
+"Uses the piece’s shared range: %lld" = "Используется общая дальность фигуры: %lld";
