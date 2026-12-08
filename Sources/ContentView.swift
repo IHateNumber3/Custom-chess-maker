@@ -524,6 +524,11 @@ struct PieceWorkshopScreen: View {
                         canMoveToEmpty = true
                         pieceShape = .star
                         pieceColor = .purple
+                        colorMode = "HSL"
+                        hue = 275; saturation = 0.42; lightness = 0.52; alpha = 1
+                        red = 0.49; green = 0.38; blue = 0.68
+                        artworkBase64 = nil
+                        artworkMimeType = nil
                         mirrorsForBlack = false
                         mirrorsXForBlack = false
                         maxDistance = 0
@@ -652,6 +657,7 @@ struct PieceWorkshopScreen: View {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 1
             color.getRed(&r, green: &g, blue: &b, alpha: &a)
             red = Double(r); green = Double(g); blue = Double(b); alpha = Double(a)
+            colorMode = "RGBA"
         }
         board.selectedPiece = piece
     }
@@ -668,15 +674,20 @@ private struct PieceToken: View {
         ["pawn", "rook", "knight", "bishop", "queen", "king"].contains(definition.name.lowercased())
     }
 
+    private var customTint: Color {
+        if let hex = definition.customColorHex, let uiColor = UIColor(hexString: hex) {
+            return Color(uiColor)
+        }
+        return definition.color.color
+    }
+
     private var pieceFill: Color {
-        guard let side else { return definition.color.color }
-        return side == .white
-            ? Color(red: 0.98, green: 0.97, blue: 0.92)
-            : Color(red: 0.16, green: 0.18, blue: 0.21)
+        guard let side else { return customTint }
+        return customTint
     }
 
     private var pieceOutline: Color {
-        guard let side else { return definition.color.color.opacity(0.95) }
+        guard let side else { return customTint.opacity(0.95) }
         return side == .white ? Color(red: 0.20, green: 0.22, blue: 0.25) : Color.white
     }
 
@@ -699,7 +710,7 @@ private struct PieceToken: View {
             } else if definition.shape != .glyph {
                 Image(systemName: definition.shape.symbolName)
                     .font(.system(size: size * 0.88, weight: .semibold))
-                    .foregroundStyle(definition.color.color)
+                    .foregroundStyle(customTint)
                 Text(definition.symbol)
                     .font(.system(size: size * 0.42, weight: .semibold))
                     .foregroundStyle(definition.color.foreground)
