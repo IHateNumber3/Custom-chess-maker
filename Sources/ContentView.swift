@@ -175,7 +175,7 @@ struct BoardScreen: View {
                 if board.spawnMode {
                     VStack(spacing: 10) {
                         Picker("Side", selection: $board.spawnSide) {
-                            ForEach(PieceSide.allCases) { side in Text(side.rawValue).tag(side) }
+                            ForEach(PieceSide.allCases) { side in Text(LocalizedStringKey(side.rawValue)).tag(side) }
                         }
                         .pickerStyle(.segmented)
                         HStack {
@@ -285,6 +285,8 @@ struct AppSettingsScreen: View {
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -369,11 +371,11 @@ struct PieceWorkshopScreen: View {
                     TextField("Symbol (text character)", text: $customSymbol)
                     Picker("Shape", selection: $pieceShape) {
                         ForEach(PieceShape.allCases) { shape in
-                            Text(shape.rawValue).tag(shape)
+                            Text(LocalizedStringKey(shape.rawValue)).tag(shape)
                         }
                     }
                     Picker("Preset color", selection: $pieceColor) {
-                        ForEach(PieceColor.allCases) { color in Text(color.rawValue).tag(color) }
+                        ForEach(PieceColor.allCases) { color in Text(LocalizedStringKey(color.rawValue)).tag(color) }
                     }
                     Picker("Color format", selection: $colorMode) {
                         Text("HSL").tag("HSL")
@@ -420,7 +422,7 @@ struct PieceWorkshopScreen: View {
 
                 Section {
                     Picker("Default move type", selection: $movementKind) {
-                        ForEach(MovementKind.allCases) { kind in Text(kind.rawValue).tag(kind) }
+                        ForEach(MovementKind.allCases) { kind in Text(LocalizedStringKey(kind.rawValue)).tag(kind) }
                     }
                     Text(movementDescription)
                         .font(.footnote).foregroundStyle(.secondary)
@@ -497,7 +499,7 @@ struct PieceWorkshopScreen: View {
                             set: { customVectors[index].movementKind = $0 }
                         )) {
                             Text("По умолчанию фигуры").tag(nil as MovementKind?)
-                            ForEach(MovementKind.allCases) { kind in Text(kind.rawValue).tag(Optional(kind)) }
+                            ForEach(MovementKind.allCases) { kind in Text(LocalizedStringKey(kind.rawValue)).tag(Optional(kind)) }
                         }
                         if (customVectors[index].movementKind ?? movementKind) == .slide {
                             Toggle("Своя дальность для этого хода", isOn: Binding(
@@ -581,7 +583,7 @@ struct PieceWorkshopScreen: View {
                                 set: { customCaptureVectors[index].movementKind = $0 }
                             )) {
                                 Text("По умолчанию фигуры").tag(nil as MovementKind?)
-                                ForEach(MovementKind.allCases) { kind in Text(kind.rawValue).tag(Optional(kind)) }
+                                ForEach(MovementKind.allCases) { kind in Text(LocalizedStringKey(kind.rawValue)).tag(Optional(kind)) }
                             }
                             if (customCaptureVectors[index].movementKind ?? movementKind) == .slide {
                                 Toggle("Своя дальность для этого хода", isOn: Binding(
