@@ -166,3 +166,8 @@
 "Piece movement details: %@ · %lld vectors" = "Piece movement details: %@ · %lld vectors";
 "Promote to: %@" = "Promote to: %@";
 "Piece accessibility label: %@, %@" = "Piece accessibility label: %@, %@";
+
+"White team color" = "White team color";
+"Black team color" = "Black team color";
+"Choose a separate color for each side." = "Choose a separate color for each side.";
+"White uses ivory; Black uses graphite." = "White uses ivory; Black uses graphite.";
