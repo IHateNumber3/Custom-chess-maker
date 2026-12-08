@@ -246,6 +246,291 @@ private struct MiniBoardPreview: View {
     }
 }
 
+private struct MatchWorkspaceScreen: View {
+    @ObservedObject var board: BoardModel
+    @State private var boardName = ""
+    @State private var showSizeEditor = false
+    @State private var width = 8
+    @State private var height = 8
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 15) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("MATCH WORKSPACE")
+                            .font(.system(size: 10, weight: .heavy)).tracking(1.8)
+                            .foregroundStyle(StudioPalette.lime)
+                        Text("Your board")
+                            .font(.system(size: 26, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                    }
+                    Spacer()
+                    Button {
+                        board.spawnMode.toggle()
+                    } label: {
+                        Label(board.spawnMode ? "Done" : "Spawn", systemImage: board.spawnMode ? "checkmark" : "plus")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(StudioPalette.canvas)
+                            .padding(.horizontal, 14).padding(.vertical, 11)
+                            .background(StudioPalette.lime, in: Capsule())
+                    }
+                    .disabled(board.chainCaptureSquare != nil)
+                }
+
+                HStack(spacing: 10) {
+                    Circle().fill(board.gameStatus.contains("Checkmate") || board.gameStatus == "Stalemate" ? Color.orange : StudioPalette.mint)
+                        .frame(width: 9, height: 9)
+                    Text(LocalizedStringKey(board.gameStatus))
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    Spacer()
+                    Text("\(board.boardWidth) × \(board.boardHeight)")
+                        .font(.caption.weight(.bold).monospacedDigit())
+                        .foregroundStyle(StudioPalette.lime)
+                }
+                .padding(14)
+                .background(StudioPalette.surface, in: RoundedRectangle(cornerRadius: 16))
+
+                boardView
+                HStack(spacing: 10) {
+                    Button {
+                        width = board.boardWidth
+                        height = board.boardHeight
+                        showSizeEditor = true
+                    } label: {
+                        Label("Board size", systemImage: "aspectratio")
+                    }
+                    .buttonStyle(WorkspaceSecondaryButton())
+                    Button { board.undoMove() } label: {
+                        Label("Undo", systemImage: "arrow.uturn.backward")
+                    }
+                    .buttonStyle(WorkspaceSecondaryButton())
+                    .disabled(!board.canUndo)
+                    Button { board.resetBoard() } label: {
+                        Label("Reset", systemImage: "arrow.counterclockwise")
+                    }
+                    .buttonStyle(WorkspaceSecondaryButton())
+                }
+
+                if board.spawnMode {
+                    spawnWorkspace
+                } else {
+                    HStack(spacing: 12) {
+                        Image(systemName: "info.circle.fill").foregroundStyle(StudioPalette.mint)
+                        Text("Select a piece, then tap a highlighted square to move.")
+                            .font(.caption).foregroundStyle(StudioPalette.muted)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(StudioPalette.surface, in: RoundedRectangle(cornerRadius: 15))
+                }
+
+                HStack(spacing: 10) {
+                    CaptureCounter(title: "White captured", count: board.capturedByWhite.count, symbol: "circle.fill", tint: Color.white)
+                    CaptureCounter(title: "Black captured", count: board.capturedByBlack.count, symbol: "circle.fill", tint: Color.gray)
+                }
+
+                if !board.moveLog.isEmpty {
+                    VStack(alignment: .leading, spacing: 9) {
+                        HStack {
+                            Text("Move history").font(.headline).foregroundStyle(.white)
+                            Spacer()
+                            Text("\(board.moveLog.count)").font(.caption.monospacedDigit()).foregroundStyle(StudioPalette.muted)
+                        }
+                        ForEach(Array(board.moveLog.suffix(6).enumerated()), id: \.offset) { _, move in
+                            Text(move).font(.system(.caption, design: .monospaced)).foregroundStyle(StudioPalette.muted)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    .padding(15)
+                    .background(StudioPalette.surface, in: RoundedRectangle(cornerRadius: 17))
+                }
+
+                HStack(spacing: 9) {
+                    TextField("Board name", text: $boardName)
+                        .padding(.horizontal, 12).frame(height: 44)
+                        .background(StudioPalette.raised, in: RoundedRectangle(cornerRadius: 12))
+                    Button {
+                        board.saveCurrentBoard(named: boardName)
+                        boardName = ""
+                    } label: {
+                        Image(systemName: "square.and.arrow.down")
+                            .font(.headline).foregroundStyle(StudioPalette.canvas)
+                            .frame(width: 46, height: 44)
+                            .background(StudioPalette.lime, in: RoundedRectangle(cornerRadius: 12))
+                    }
+                    .disabled(boardName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    Button(role: .destructive) { board.clearBoard() } label: {
+                        Image(systemName: "trash").foregroundStyle(.red)
+                            .frame(width: 44, height: 44)
+                            .background(StudioPalette.surface, in: RoundedRectangle(cornerRadius: 12))
+                    }
+                }
+            }
+            .padding(15)
+            .frame(maxWidth: 720)
+            .frame(maxWidth: .infinity)
+        }
+        .background(StudioPalette.canvas.ignoresSafeArea())
+        .navigationTitle("Match")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .sheet(item: $board.pendingPromotion) { request in
+            NavigationStack {
+                List(request.options) { option in
+                    Button { board.choosePromotion(option) } label: {
+                        HStack(spacing: 12) {
+                            PieceToken(definition: option, size: 38, side: request.side)
+                            Text(LocalizedStringKey(option.name)).foregroundStyle(.primary)
+                        }
+                    }
+                }
+                .navigationTitle("Choose promotion")
+                .navigationBarTitleDisplayMode(.inline)
+            }
+            .interactiveDismissDisabled()
+            .presentationDetents([.medium])
+        }
+        .sheet(isPresented: $showSizeEditor) {
+            NavigationStack {
+                Form {
+                    Section("Dimensions") {
+                        Stepper("Width: \(width)", value: $width, in: 4...20)
+                        Stepper("Height: \(height)", value: $height, in: 4...20)
+                    }
+                }
+                .navigationTitle("Custom board size")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { showSizeEditor = false } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Apply") {
+                            board.setBoardSize(width: width, height: height)
+                            showSizeEditor = false
+                        }
+                    }
+                }
+            }
+            .presentationDetents([.medium])
+        }
+    }
+
+    private var boardView: some View {
+        GeometryReader { geometry in
+            let cell = geometry.size.width / CGFloat(board.boardWidth)
+            VStack(spacing: 0) {
+                ForEach(0..<board.boardHeight, id: \.self) { rank in
+                    HStack(spacing: 0) {
+                        ForEach(0..<board.boardWidth, id: \.self) { file in
+                            let index = rank * board.boardWidth + file
+                            Button { board.tapSquare(index) } label: {
+                                ZStack {
+                                    (rank + file).isMultiple(of: 2)
+                                        ? Color(red: 0.91, green: 0.89, blue: 0.78)
+                                        : Color(red: 0.37, green: 0.57, blue: 0.43)
+                                    if board.legalTargets.contains(index) {
+                                        Circle().fill(Color.black.opacity(0.28))
+                                            .frame(width: cell * 0.22, height: cell * 0.22)
+                                    }
+                                    if board.selectedSquare == index {
+                                        Color(red: 0.95, green: 0.79, blue: 0.25).opacity(0.55)
+                                    }
+                                    if index < board.squares.count, let piece = board.squares[index] {
+                                        PieceToken(definition: piece.definition, size: cell * 0.82, side: piece.side)
+                                    }
+                                }
+                                .frame(width: cell, height: cell)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
+            .clipShape(RoundedRectangle(cornerRadius: 7))
+        }
+        .aspectRatio(CGFloat(board.boardWidth) / CGFloat(board.boardHeight), contentMode: .fit)
+        .padding(8)
+        .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(StudioPalette.line, lineWidth: 1))
+    }
+
+    private var spawnWorkspace: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Piece placement").font(.headline).foregroundStyle(.white)
+            Picker("Side", selection: $board.spawnSide) {
+                ForEach(PieceSide.allCases) { side in
+                    Text(LocalizedStringKey(side.rawValue)).tag(side)
+                }
+            }
+            .pickerStyle(.segmented)
+            Menu {
+                Section("Standard pieces") {
+                    ForEach(BoardModel.standardSpawnPieces) { piece in
+                        Button { board.selectedPiece = piece } label: {
+                            Label(LocalizedStringKey(piece.name), systemImage: "chess.pawn")
+                        }
+                    }
+                }
+                Section("Custom pieces") {
+                    ForEach(board.pieceLibrary) { piece in
+                        Button { board.selectedPiece = piece } label: {
+                            Text("\(piece.symbol)  \(piece.name)")
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 11) {
+                    PieceToken(definition: board.selectedPiece, size: 34, side: board.spawnSide)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Selected piece").font(.caption).foregroundStyle(StudioPalette.muted)
+                        Text(LocalizedStringKey(board.selectedPiece.name)).font(.headline).foregroundStyle(.white)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.down").foregroundStyle(StudioPalette.muted)
+                }
+                .padding(12)
+                .background(StudioPalette.raised, in: RoundedRectangle(cornerRadius: 13))
+            }
+            Text("Tap an empty square to place the selected piece. Tap an occupied square to remove it.")
+                .font(.caption).foregroundStyle(StudioPalette.muted)
+        }
+        .padding(15)
+        .background(StudioPalette.surface, in: RoundedRectangle(cornerRadius: 18))
+    }
+}
+
+private struct WorkspaceSecondaryButton: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 42)
+            .background(configuration.isPressed ? StudioPalette.raised : StudioPalette.surface, in: RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+private struct CaptureCounter: View {
+    let title: LocalizedStringKey
+    let count: Int
+    let symbol: String
+    let tint: Color
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).foregroundStyle(tint)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(count)").font(.headline.monospacedDigit()).foregroundStyle(.white)
+                Text(title).font(.system(size: 10, weight: .medium)).foregroundStyle(StudioPalette.muted)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(StudioPalette.surface, in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
 private struct PlayLanding: View {
     @ObservedObject var board: BoardModel
 
@@ -254,7 +539,7 @@ private struct PlayLanding: View {
             VStack(alignment: .leading, spacing: 18) {
                 sectionHeading("Play", detail: "A live sandbox for testing your rules.")
                 NavigationLink {
-                    BoardScreen(board: board)
+                    MatchWorkspaceScreen(board: board)
                 } label: {
                     HStack(spacing: 15) {
                         Image(systemName: "play.fill")
