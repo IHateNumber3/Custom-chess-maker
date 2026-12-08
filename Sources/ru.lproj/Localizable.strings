@@ -143,3 +143,7 @@
 "Promote to Queen" = "Превратить в ферзя";
 "Promote to Bishop" = "Превратить в слона";
 "When this custom piece reaches the last rank, the player can choose one of the enabled forms." = "Когда кастомная фигура достигает последней горизонтали, игрок может выбрать один из разрешённых вариантов.";
+"Knight" = "Конь";
+"Rook" = "Ладья";
+"Queen" = "Ферзь";
+"Bishop" = "Слон";
