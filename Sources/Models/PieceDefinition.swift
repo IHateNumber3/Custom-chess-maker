@@ -23,6 +23,21 @@ enum PieceShape: String, CaseIterable, Identifiable, Codable {
     case star = "Star"
     case hexagon = "Hexagon"
     case capsule = "Capsule"
+    case heart = "Heart"
+    case bolt = "Bolt"
+    case shield = "Shield"
+    case crown = "Crown"
+    case moon = "Moon"
+    case sun = "Sun"
+    case flame = "Flame"
+    case leaf = "Leaf"
+    case flower = "Flower"
+    case paw = "Paw"
+    case anchor = "Anchor"
+    case flag = "Flag"
+    case target = "Target"
+    case atom = "Atom"
+    case puzzle = "Puzzle"
     var id: String { rawValue }
     var symbolName: String {
         switch self {
@@ -34,6 +49,21 @@ enum PieceShape: String, CaseIterable, Identifiable, Codable {
         case .star: return "star.fill"
         case .hexagon: return "hexagon.fill"
         case .capsule: return "capsule.fill"
+        case .heart: return "heart.fill"
+        case .bolt: return "bolt.fill"
+        case .shield: return "shield.fill"
+        case .crown: return "crown.fill"
+        case .moon: return "moon.fill"
+        case .sun: return "sun.max.fill"
+        case .flame: return "flame.fill"
+        case .leaf: return "leaf.fill"
+        case .flower: return "flower"
+        case .paw: return "pawprint.fill"
+        case .anchor: return "anchor"
+        case .flag: return "flag.fill"
+        case .target: return "scope"
+        case .atom: return "atom"
+        case .puzzle: return "puzzlepiece.fill"
         }
     }
 }
@@ -88,9 +118,14 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     var mirrorsXForBlack: Bool = false
     /// 0 means unlimited for sliding movement.
     var maxDistance: Int = 0
+    /// Optional custom color in #RRGGBBAA format.
+    var customColorHex: String? = nil
+    /// Imported artwork, stored as Base64 so saved pieces remain self-contained.
+    var artworkBase64: String? = nil
+    var artworkMimeType: String? = nil
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance
+        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType
     }
 
     init(id: UUID = UUID(), name: String, symbol: String, movementKind: MovementKind,
@@ -98,7 +133,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
          canCapture: Bool = true, canMoveToEmpty: Bool = true,
          shape: PieceShape = .glyph, color: PieceColor = .blue,
          mirrorsForBlack: Bool = false, mirrorsXForBlack: Bool = false,
-         maxDistance: Int = 0) {
+         maxDistance: Int = 0, customColorHex: String? = nil, artworkBase64: String? = nil, artworkMimeType: String? = nil) {
         self.id = id
         self.name = name
         self.symbol = symbol
@@ -112,6 +147,9 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         self.mirrorsForBlack = mirrorsForBlack
         self.mirrorsXForBlack = mirrorsXForBlack
         self.maxDistance = max(0, min(12, maxDistance))
+        self.customColorHex = customColorHex
+        self.artworkBase64 = artworkBase64
+        self.artworkMimeType = artworkMimeType
     }
 
     init(from decoder: Decoder) throws {
@@ -129,6 +167,9 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         mirrorsForBlack = try values.decodeIfPresent(Bool.self, forKey: .mirrorsForBlack) ?? false
         mirrorsXForBlack = try values.decodeIfPresent(Bool.self, forKey: .mirrorsXForBlack) ?? false
         maxDistance = max(0, min(12, try values.decodeIfPresent(Int.self, forKey: .maxDistance) ?? 0))
+        customColorHex = try values.decodeIfPresent(String.self, forKey: .customColorHex)
+        artworkBase64 = try values.decodeIfPresent(String.self, forKey: .artworkBase64)
+        artworkMimeType = try values.decodeIfPresent(String.self, forKey: .artworkMimeType)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -146,6 +187,9 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         try values.encode(mirrorsForBlack, forKey: .mirrorsForBlack)
         try values.encode(mirrorsXForBlack, forKey: .mirrorsXForBlack)
         try values.encode(maxDistance, forKey: .maxDistance)
+        try values.encodeIfPresent(customColorHex, forKey: .customColorHex)
+        try values.encodeIfPresent(artworkBase64, forKey: .artworkBase64)
+        try values.encodeIfPresent(artworkMimeType, forKey: .artworkMimeType)
     }
 
     static let examples: [PieceDefinition] = [
