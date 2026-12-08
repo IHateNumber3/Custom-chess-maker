@@ -147,3 +147,7 @@
 "Rook" = "Rook";
 "Queen" = "Queen";
 "Bishop" = "Bishop";
+"Spawn piece" = "Spawn piece";
+"Standard pieces" = "Standard pieces";
+"Custom pieces" = "Custom pieces";
+"Tap an empty square to place the selected piece. Tap an occupied square to remove it." = "Tap an empty square to place the selected piece. Tap an occupied square to remove it.";
