@@ -246,3 +246,9 @@
 "Open a board, arrange your pieces and save the layout to find it here." = "Open a board, arrange your pieces and save the layout to find it here.";
 "%lld × %lld · %lld pieces" = "%lld × %lld · %lld pieces";
 "Load board" = "Load board";
+"MATCH WORKSPACE" = "MATCH WORKSPACE";
+"Your board" = "Your board";
+"Select a piece, then tap a highlighted square to move." = "Select a piece, then tap a highlighted square to move.";
+"White captured" = "White captured";
+"Black captured" = "Black captured";
+"Selected piece" = "Selected piece";
