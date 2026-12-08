@@ -133,3 +133,5 @@
 "HSL" = "HSL";
 "RGBA" = "RGBA";
 "По умолчанию фигуры" = "Стандартні фігури";
+
+"0 = continue until blocked. 1–20 = stop after that many squares." = "0 — до перешкоди; 1–20 — обмеження кількості клітинок.";
