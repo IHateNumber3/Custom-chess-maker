@@ -125,3 +125,11 @@
 "Teal" = "Бірюзовий";
 "Captured by White: %lld" = "Взято білими: %lld";
 "Captured by Black: %lld" = "Взято чорними: %lld";
+
+
+"CUSTOM CHESS" = "CUSTOM CHESS";
+"Custom Chess" = "Власні шахи";
+"English" = "Англійська";
+"HSL" = "HSL";
+"RGBA" = "RGBA";
+"По умолчанию фигуры" = "Стандартні фігури";
