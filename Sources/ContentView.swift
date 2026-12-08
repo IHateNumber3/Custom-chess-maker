@@ -31,7 +31,7 @@ struct ContentView: View {
 
 struct BoardScreen: View {
     @ObservedObject var board: BoardModel
-    @State private var presetName = "My Board"
+    @State private var presetName = ""
     @State private var showingBoardSize = false
     @State private var customWidth = 8
     @State private var customHeight = 8
@@ -426,7 +426,8 @@ struct AppSettingsScreen: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(Color(.systemGroupedBackground))
+            .background(Color(red: 0.075, green: 0.082, blue: 0.075).ignoresSafeArea())
+            .tint(Color(red: 0.506, green: 0.714, blue: 0.294))
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -435,7 +436,7 @@ struct AppSettingsScreen: View {
 
 struct PieceWorkshopScreen: View {
     @ObservedObject var board: BoardModel
-    @State private var customName = "My Piece"
+    @State private var customName = ""
     @State private var customSymbol = "✦"
     @State private var movementKind: MovementKind = .step
     @State private var customVectors = [MovementVector(file: 1, rank: 0)]
@@ -509,7 +510,7 @@ struct PieceWorkshopScreen: View {
                             .background(Color(.secondarySystemBackground))
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                         VStack(alignment: .leading) {
-                            Text(customName.isEmpty ? "My Piece" : customName).font(.headline)
+                            (customName.isEmpty ? Text("My Piece") : Text(verbatim: customName)).font(.headline)
                             Text("Piece preview details: \(movementKind.rawValue) · \(customVectors.count) vectors · range \(maxDistance == 0 ? "∞" : String(maxDistance))")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
@@ -613,7 +614,7 @@ struct PieceWorkshopScreen: View {
                                     Text("Ход \(index + 1)").font(.headline)
                                     Text("X: \(customVectors[index].file)   Y: \(-customVectors[index].rank)")
                                         .font(.subheadline.monospacedDigit())
-                                    Text("Type: \((customVectors[index].movementKind ?? movementKind).rawValue)")
+                                    (Text("Type: ") + Text(LocalizedStringKey((customVectors[index].movementKind ?? movementKind).rawValue)))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -697,7 +698,7 @@ struct PieceWorkshopScreen: View {
                                         Text("Взятие \(index + 1)").font(.headline)
                                         Text("X: \(customCaptureVectors[index].file)   Y: \(-customCaptureVectors[index].rank)")
                                             .font(.subheadline.monospacedDigit())
-                                        Text("Type: \((customCaptureVectors[index].movementKind ?? movementKind).rawValue)")
+                                        (Text("Type: ") + Text(LocalizedStringKey((customCaptureVectors[index].movementKind ?? movementKind).rawValue)))
                                             .font(.caption).foregroundStyle(.secondary)
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -809,7 +810,7 @@ struct PieceWorkshopScreen: View {
                 Section("Piece library") {
                     Button {
                         editingID = nil
-                        customName = "My Piece"
+                        customName = ""
                         customSymbol = "✦"
                         movementKind = .step
                         customVectors = [MovementVector(file: 1, rank: 0)]
@@ -846,7 +847,7 @@ struct PieceWorkshopScreen: View {
                                 PieceToken(definition: piece, size: 30).frame(width: 38, height: 38)
                                 VStack(alignment: .leading) {
                                     Text(piece.name).foregroundStyle(.primary)
-                                    Text("Piece movement details: \(piece.movementKind.rawValue) · \(piece.vectors.count) vectors")
+                                    (Text("Piece movement details: ") + Text(LocalizedStringKey(piece.movementKind.rawValue)) + Text(" · \(piece.vectors.count) vectors"))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
@@ -889,10 +890,8 @@ struct PieceWorkshopScreen: View {
                 artworkMimeType = url.pathExtension.lowercased() == "svg" ? "image/svg+xml" : "image/png"
             }
             .scrollContentBackground(.hidden)
-            .background(
-                LinearGradient(colors: [Color(.systemGroupedBackground), Color(.secondarySystemGroupedBackground)],
-                               startPoint: .top, endPoint: .bottom)
-            )
+            .background(Color(red: 0.075, green: 0.082, blue: 0.075).ignoresSafeArea())
+            .tint(Color(red: 0.506, green: 0.714, blue: 0.294))
             .navigationTitle("Piece workshop")
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -935,7 +934,7 @@ struct PieceWorkshopScreen: View {
     private func colorSlider(_ title: String, value: Binding<Double>, range: ClosedRange<Double>) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
-                Text(title)
+                Text(LocalizedStringKey(title))
                 Spacer()
                 Text(String(format: "%.2f", value.wrappedValue)).monospacedDigit().foregroundStyle(.secondary)
             }.font(.caption)
