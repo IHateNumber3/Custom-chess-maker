@@ -151,3 +151,6 @@
 "Standard pieces" = "Стандартные фигуры";
 "Custom pieces" = "Кастомные фигуры";
 "Tap an empty square to place the selected piece. Tap an occupied square to remove it." = "Нажми на пустую клетку, чтобы поставить фигуру. Нажми на занятую, чтобы удалить её.";
+"Capture by jumping over an enemy" = "Взятие перепрыгиванием через фигуру противника";
+"Allow chained captures" = "Разрешить цепочку взятий";
+"Jump capture and chain capture are separate rules. Chain capture continues only after a successful jump capture." = "Перепрыгивание и цепочка взятий — отдельные правила. Цепочка продолжается только после успешного перепрыгивания.";
