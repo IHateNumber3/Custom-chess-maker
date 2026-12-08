@@ -136,3 +136,10 @@
 "Checkmate — Black wins · Choose a piece" = "Checkmate — Black wins · Choose a piece";
 "Stalemate · Choose a piece" = "Stalemate · Choose a piece";
 "0 — пока путь свободен; 1–20 — максимальное число повторений этого вектора." = "0 = continue until blocked; 1–20 = maximum repetitions of this vector.";
+"Promotion options" = "Promotion options";
+"Choose promotion" = "Choose promotion";
+"Promote to Knight" = "Promote to Knight";
+"Promote to Rook" = "Promote to Rook";
+"Promote to Queen" = "Promote to Queen";
+"Promote to Bishop" = "Promote to Bishop";
+"When this custom piece reaches the last rank, the player can choose one of the enabled forms." = "When this custom piece reaches the last rank, the player can choose one of the enabled forms.";
