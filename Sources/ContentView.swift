@@ -284,10 +284,10 @@ struct PieceWorkshopScreen: View {
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                     ForEach(customVectors.indices, id: \.self) { index in
-                        Button {
-                            selectedMovementVectorIndex = index
-                        } label: {
-                            HStack(spacing: 12) {
+                        HStack(spacing: 12) {
+                            Button {
+                                selectedMovementVectorIndex = index
+                            } label: {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text("Ход \(index + 1)").font(.headline)
                                     Text("X: \(customVectors[index].file)   Y: \(-customVectors[index].rank)")
@@ -295,24 +295,22 @@ struct PieceWorkshopScreen: View {
                                     Text("Тип: \((customVectors[index].movementKind ?? movementKind).rawValue)")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
-                                Spacer()
-                                if selectedMovementVectorIndex == index {
-                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.blue)
-                                } else {
-                                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                                }
-                                Button(role: .destructive) {
-                                    customVectors.remove(at: index)
-                                    if customVectors.isEmpty { selectedMovementVectorIndex = nil }
-                                    else { selectedMovementVectorIndex = min(index, customVectors.count - 1) }
-                                } label: {
-                                    Image(systemName: "trash")
-                                }
-                                .buttonStyle(.borderless)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
                             }
-                            .contentShape(Rectangle())
+                            .buttonStyle(.plain)
+                            if selectedMovementVectorIndex == index {
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(.blue)
+                            }
+                            Button(role: .destructive) {
+                                customVectors.remove(at: index)
+                                if customVectors.isEmpty { selectedMovementVectorIndex = nil }
+                                else { selectedMovementVectorIndex = min(index, customVectors.count - 1) }
+                            } label: {
+                                Image(systemName: "trash")
+                            }
+                            .buttonStyle(.borderless)
                         }
-                        .buttonStyle(.plain)
                     }
                     Button {
                         customVectors.append(MovementVector(file: 1, rank: 0))
@@ -370,10 +368,10 @@ struct PieceWorkshopScreen: View {
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
                         ForEach(customCaptureVectors.indices, id: \.self) { index in
-                            Button {
-                                selectedCaptureVectorIndex = index
-                            } label: {
-                                HStack(spacing: 12) {
+                            HStack(spacing: 12) {
+                                Button {
+                                    selectedCaptureVectorIndex = index
+                                } label: {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text("Взятие \(index + 1)").font(.headline)
                                         Text("X: \(customCaptureVectors[index].file)   Y: \(-customCaptureVectors[index].rank)")
@@ -381,24 +379,22 @@ struct PieceWorkshopScreen: View {
                                         Text("Тип: \((customCaptureVectors[index].movementKind ?? movementKind).rawValue)")
                                             .font(.caption).foregroundStyle(.secondary)
                                     }
-                                    Spacer()
-                                    if selectedCaptureVectorIndex == index {
-                                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.blue)
-                                    } else {
-                                        Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                                    }
-                                    Button(role: .destructive) {
-                                        customCaptureVectors.remove(at: index)
-                                        if customCaptureVectors.isEmpty { selectedCaptureVectorIndex = nil }
-                                        else { selectedCaptureVectorIndex = min(index, customCaptureVectors.count - 1) }
-                                    } label: {
-                                        Image(systemName: "trash")
-                                    }
-                                    .buttonStyle(.borderless)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(Rectangle())
                                 }
-                                .contentShape(Rectangle())
+                                .buttonStyle(.plain)
+                                if selectedCaptureVectorIndex == index {
+                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.blue)
+                                }
+                                Button(role: .destructive) {
+                                    customCaptureVectors.remove(at: index)
+                                    if customCaptureVectors.isEmpty { selectedCaptureVectorIndex = nil }
+                                    else { selectedCaptureVectorIndex = min(index, customCaptureVectors.count - 1) }
+                                } label: {
+                                    Image(systemName: "trash")
+                                }
+                                .buttonStyle(.borderless)
                             }
-                            .buttonStyle(.plain)
                         }
                         Button {
                             customCaptureVectors.append(MovementVector(file: 1, rank: 1))
