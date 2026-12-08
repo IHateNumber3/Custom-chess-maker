@@ -191,3 +191,6 @@
 "White piece: %@" = "White piece: %@";
 "Black piece: %@" = "Black piece: %@";
 "Custom piece: %@" = "Custom piece: %@";
+"Type: " = "Type: ";
+"Piece preview details: " = "Piece preview details: ";
+"Piece movement details: " = "Piece movement details: ";
