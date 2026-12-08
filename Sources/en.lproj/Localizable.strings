@@ -194,3 +194,6 @@
 "Type: " = "Type: ";
 "Piece preview details: " = "Piece preview details: ";
 "Piece movement details: " = "Piece movement details: ";
+"X: %lld" = "X: %lld";
+"Y: %lld" = "Y: %lld";
+"Uses the piece’s shared range: %lld" = "Uses the piece’s shared range: %lld";
