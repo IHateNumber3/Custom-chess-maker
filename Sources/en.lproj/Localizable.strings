@@ -248,3 +248,5 @@
 "White captured" = "White captured";
 "Black captured" = "Black captured";
 "Selected piece" = "Selected piece";
+"Castling" = "Castling";
+"King and rook can castle when the path is clear and safe." = "King and rook can castle when the path is clear and safe.";
