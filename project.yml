@@ -8,12 +8,18 @@ settings:
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1"
     GENERATE_INFOPLIST_FILE: YES
+packages:
+  SwiftSVG:
+    url: https://github.com/mchoe/SwiftSVG
+    from: 2.3.0
 targets:
   CustomChess:
     type: application
     platform: iOS
     sources:
       - path: Sources
+    dependencies:
+      - package: SwiftSVG
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ihatenumber3.customchess
