@@ -378,6 +378,8 @@ struct PieceWorkshopScreen: View {
     @State private var showsOutline = false
     @State private var usesTeamColor = false
     @State private var usesCustomTeamColor = false
+    @State private var teamWhiteColor = Color(red: 0.96, green: 0.95, blue: 0.91)
+    @State private var teamBlackColor = Color(red: 0.20, green: 0.22, blue: 0.25)
     @State private var isImportingArtwork = false
     @State private var mirrorsForBlack = false
     @State private var mirrorsXForBlack = false
@@ -407,6 +409,8 @@ struct PieceWorkshopScreen: View {
                         usesTeamColor: usesTeamColor,
                         usesCustomTeamColor: usesCustomTeamColor,
                         customTeamColorHex: usesCustomTeamColor ? currentColorHex : nil,
+                        customTeamWhiteColorHex: usesCustomTeamColor ? colorHex(teamWhiteColor) : nil,
+                        customTeamBlackColorHex: usesCustomTeamColor ? colorHex(teamBlackColor) : nil,
                         promotionTargets: customPromotionTargets,
                         usesCheckersCapture: usesCheckersCapture,
                         allowsChainCapture: allowsChainCapture)
@@ -465,10 +469,16 @@ struct PieceWorkshopScreen: View {
                         }
                         .pickerStyle(.segmented)
                         if usesCustomTeamColor {
-                            Text("Uses the selected color above: \(currentColorHex)")
+                            ColorPicker("White team color", selection: $teamWhiteColor, supportsOpacity: true)
+                            ColorPicker("Black team color", selection: $teamBlackColor, supportsOpacity: true)
+                            HStack(spacing: 12) {
+                                RoundedRectangle(cornerRadius: 7).fill(teamWhiteColor).frame(height: 28)
+                                RoundedRectangle(cornerRadius: 7).fill(teamBlackColor).frame(height: 28)
+                            }
+                            Text("Choose a separate color for each side.")
                                 .font(.caption).foregroundStyle(.secondary)
                         } else {
-                            Text("Белая сторона — светлый цвет, чёрная — графитовый.")
+                            Text("White uses ivory; Black uses graphite.")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }
@@ -736,6 +746,8 @@ struct PieceWorkshopScreen: View {
                         showsOutline = false
                         usesTeamColor = false
                         usesCustomTeamColor = false
+                        teamWhiteColor = Color(red: 0.96, green: 0.95, blue: 0.91)
+                        teamBlackColor = Color(red: 0.20, green: 0.22, blue: 0.25)
                         mirrorsForBlack = false
                         mirrorsXForBlack = false
                         maxDistance = 0
@@ -830,6 +842,13 @@ struct PieceWorkshopScreen: View {
         return String(format: "#%02X%02X%02X%02X", Int(r * 255), Int(g * 255), Int(b * 255), Int(a * 255))
     }
 
+    private func colorHex(_ color: Color) -> String {
+        let ui = UIColor(color)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 1
+        ui.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return String(format: "#%02X%02X%02X%02X", Int(r * 255), Int(g * 255), Int(b * 255), Int(a * 255))
+    }
+
     private func colorSlider(_ title: String, value: Binding<Double>, range: ClosedRange<Double>) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
@@ -885,6 +904,18 @@ struct PieceWorkshopScreen: View {
         showsOutline = piece.showsOutline
         usesTeamColor = piece.usesTeamColor
         usesCustomTeamColor = piece.usesCustomTeamColor
+        if let hex = piece.customTeamWhiteColorHex ?? piece.customTeamColorHex, let color = UIColor(hexString: hex) {
+            teamWhiteColor = Color(uiColor: color)
+        } else {
+            teamWhiteColor = Color(red: 0.96, green: 0.95, blue: 0.91)
+        }
+        if let hex = piece.customTeamBlackColorHex, let color = UIColor(hexString: hex) {
+            teamBlackColor = Color(uiColor: color)
+        } else if let hex = piece.customTeamColorHex, let color = UIColor(hexString: hex) {
+            teamBlackColor = Color(uiColor: color)
+        } else {
+            teamBlackColor = Color(red: 0.20, green: 0.22, blue: 0.25)
+        }
         if let hex = piece.customColorHex, let color = UIColor(hexString: hex) {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 1
             color.getRed(&r, green: &g, blue: &b, alpha: &a)
@@ -915,10 +946,15 @@ private struct PieceToken: View {
 
     private var teamTint: Color {
         if definition.usesTeamColor {
-            if definition.usesCustomTeamColor,
-               let hex = definition.customTeamColorHex,
-               let color = UIColor(hexString: hex) {
-                return Color(uiColor: color)
+            if definition.usesCustomTeamColor, let side {
+                let sideHex = side == .white
+                    ? definition.customTeamWhiteColorHex
+                    : definition.customTeamBlackColorHex
+                if let hex = sideHex ?? definition.customTeamColorHex,
+                   let color = UIColor(hexString: hex) {
+                    return Color(uiColor: color)
+                }
+                return side.tint
             }
             if let side { return side.tint }
         }
