@@ -134,9 +134,12 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     var usesCheckersCapture: Bool = false
     /// Allows the same piece to continue capturing after a checkers-style jump.
     var allowsChainCapture: Bool = false
+    /// Independent custom team colors for each side.
+    var customTeamWhiteColorHex: String? = nil
+    var customTeamBlackColorHex: String? = nil
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType, showsOutline, usesTeamColor, usesCustomTeamColor, customTeamColorHex, promotionTargets, isStandardPawn, usesCheckersCapture, allowsChainCapture
+        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType, showsOutline, usesTeamColor, usesCustomTeamColor, customTeamColorHex, promotionTargets, isStandardPawn, usesCheckersCapture, allowsChainCapture, customTeamWhiteColorHex, customTeamBlackColorHex
     }
 
     init(id: UUID = UUID(), name: String, symbol: String, movementKind: MovementKind,
@@ -145,7 +148,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
          shape: PieceShape = .glyph, color: PieceColor = .blue,
          mirrorsForBlack: Bool = false, mirrorsXForBlack: Bool = false,
          maxDistance: Int = 0, customColorHex: String? = nil, artworkBase64: String? = nil, artworkMimeType: String? = nil,
-         showsOutline: Bool = false, usesTeamColor: Bool = false, usesCustomTeamColor: Bool = false, customTeamColorHex: String? = nil, promotionTargets: [String] = [], isStandardPawn: Bool = false, usesCheckersCapture: Bool = false, allowsChainCapture: Bool = false) {
+         showsOutline: Bool = false, usesTeamColor: Bool = false, usesCustomTeamColor: Bool = false, customTeamColorHex: String? = nil, promotionTargets: [String] = [], isStandardPawn: Bool = false, usesCheckersCapture: Bool = false, allowsChainCapture: Bool = false, customTeamWhiteColorHex: String? = nil, customTeamBlackColorHex: String? = nil) {
         self.id = id
         self.name = name
         self.symbol = symbol
@@ -170,6 +173,8 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         self.isStandardPawn = isStandardPawn
         self.usesCheckersCapture = usesCheckersCapture
         self.allowsChainCapture = allowsChainCapture
+        self.customTeamWhiteColorHex = customTeamWhiteColorHex
+        self.customTeamBlackColorHex = customTeamBlackColorHex
     }
 
     init(from decoder: Decoder) throws {
@@ -198,6 +203,8 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         isStandardPawn = try values.decodeIfPresent(Bool.self, forKey: .isStandardPawn) ?? (name.lowercased() == "pawn" && shape == .glyph)
         usesCheckersCapture = try values.decodeIfPresent(Bool.self, forKey: .usesCheckersCapture) ?? false
         allowsChainCapture = try values.decodeIfPresent(Bool.self, forKey: .allowsChainCapture) ?? false
+        customTeamWhiteColorHex = try values.decodeIfPresent(String.self, forKey: .customTeamWhiteColorHex)
+        customTeamBlackColorHex = try values.decodeIfPresent(String.self, forKey: .customTeamBlackColorHex)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -226,6 +233,8 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         try values.encode(isStandardPawn, forKey: .isStandardPawn)
         try values.encode(usesCheckersCapture, forKey: .usesCheckersCapture)
         try values.encode(allowsChainCapture, forKey: .allowsChainCapture)
+        try values.encodeIfPresent(customTeamWhiteColorHex, forKey: .customTeamWhiteColorHex)
+        try values.encodeIfPresent(customTeamBlackColorHex, forKey: .customTeamBlackColorHex)
     }
 
     static let examples: [PieceDefinition] = [
