@@ -129,7 +129,7 @@ final class BoardModel: ObservableObject {
     }
 
     func setBoardSize(width: Int, height: Int) {
-        guard (6...12).contains(width), (6...12).contains(height) else { return }
+        guard (4...20).contains(width), (4...20).contains(height) else { return }
         boardWidth = width
         boardHeight = height
         currentTurn = .white
