@@ -63,6 +63,10 @@ final class BoardModel: ObservableObject {
         var capturedByWhite: [BoardPiece]
         var capturedByBlack: [BoardPiece]
         var moveLog: [String]
+        var chainCaptureSquare: Int?
+        var chainOrigin: Int?
+        var chainMovingName: String?
+        var chainCaptureNote: String
     }
     private var history: [TurnSnapshot] = []
 
@@ -70,7 +74,11 @@ final class BoardModel: ObservableObject {
         history.append(TurnSnapshot(squares: squares, currentTurn: currentTurn,
                                     capturedByWhite: capturedByWhite,
                                     capturedByBlack: capturedByBlack,
-                                    moveLog: moveLog))
+                                    moveLog: moveLog,
+                                    chainCaptureSquare: chainCaptureSquare,
+                                    chainOrigin: chainOrigin,
+                                    chainMovingName: chainMovingName,
+                                    chainCaptureNote: chainCaptureNote))
         canUndo = true
     }
 
@@ -83,10 +91,10 @@ final class BoardModel: ObservableObject {
         moveLog = previous.moveLog
         canUndo = !history.isEmpty
         pendingPromotion = nil
-        chainCaptureSquare = nil
-        chainOrigin = nil
-        chainMovingName = nil
-        chainCaptureNote = ""
+        chainCaptureSquare = previous.chainCaptureSquare
+        chainOrigin = previous.chainOrigin
+        chainMovingName = previous.chainMovingName
+        chainCaptureNote = previous.chainCaptureNote
         clearSelection()
         refreshGameStatus()
     }
