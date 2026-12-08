@@ -136,3 +136,10 @@
 "Checkmate — Black wins · Choose a piece" = "Мат — чёрные победили";
 "Stalemate · Choose a piece" = "Пат";
 "0 = continue until blocked. 1–20 = stop after that many squares." = "0 — до препятствия; 1–20 — ограничение количества клеток.";
+"Promotion options" = "Варианты превращения";
+"Choose promotion" = "Выбери фигуру для превращения";
+"Promote to Knight" = "Превратить в коня";
+"Promote to Rook" = "Превратить в ладью";
+"Promote to Queen" = "Превратить в ферзя";
+"Promote to Bishop" = "Превратить в слона";
+"When this custom piece reaches the last rank, the player can choose one of the enabled forms." = "Когда кастомная фигура достигает последней горизонтали, игрок может выбрать один из разрешённых вариантов.";
