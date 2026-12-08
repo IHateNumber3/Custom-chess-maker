@@ -40,6 +40,12 @@ struct ContentView: View {
             }
             .tabItem { Label("Library", systemImage: "books.vertical.fill") }
             .tag(3)
+
+            NavigationStack {
+                SettingsLanding()
+            }
+            .tabItem { Label("Settings", systemImage: "gearshape.fill") }
+            .tag(4)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             EmptyView()
@@ -435,8 +441,7 @@ private struct SettingsLanding: View {
     @AppStorage("customChess.language") private var languageCode = "en"
 
     var body: some View {
-        NavigationStack {
-            Form {
+        Form {
                 Section("Language") {
                     Picker("App language", selection: $languageCode) {
                         Text("English").tag("en")
@@ -455,7 +460,6 @@ private struct SettingsLanding: View {
             .background(StudioPalette.canvas.ignoresSafeArea())
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
-        }
     }
 }
 
