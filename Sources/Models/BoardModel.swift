@@ -273,6 +273,22 @@ final class BoardModel: ObservableObject {
                 squares[index] = movedPiece
                 squares[origin] = nil
 
+                var castleNotation = ""
+                if movingPiece.definition.name.lowercased() == "king",
+                   abs((index % boardWidth) - (origin % boardWidth)) == 2,
+                   boardWidth == 8, boardHeight == 8 {
+                    let rank = origin / boardWidth
+                    let kingSide = index % boardWidth > origin % boardWidth
+                    let rookOrigin = rank * boardWidth + (kingSide ? 7 : 0)
+                    let rookDestination = rank * boardWidth + (kingSide ? 5 : 3)
+                    if var rook = squares[rookOrigin] {
+                        rook.hasMoved = true
+                        squares[rookDestination] = rook
+                        squares[rookOrigin] = nil
+                    }
+                    castleNotation = kingSide ? " O-O" : " O-O-O"
+                }
+
                 if jumpedIndex != nil, let capturedPiece, movingPiece.definition.allowsChainCapture {
                     if chainOrigin == nil {
                         chainOrigin = origin
@@ -291,7 +307,7 @@ final class BoardModel: ObservableObject {
                 let finalOrigin = chainOrigin ?? origin
                 let finalMovingName = chainMovingName ?? movingPiece.definition.name
                 let finalCaptureNote = chainCaptureNote + (chainOrigin == nil
-                    ? (capturedPiece.map { " × \($0.definition.name)" } ?? "")
+                    ? (capturedPiece.map { " × \($0.definition.name)" } ?? "") + castleNotation
                     : "")
                 chainCaptureSquare = nil
                 chainOrigin = nil
@@ -434,6 +450,9 @@ final class BoardModel: ObservableObject {
     private func legalMoves(from index: Int) -> [Int] {
         guard let piece = squares[index] else { return [] }
         var candidates = pseudoLegalMoves(from: index)
+        if chainCaptureSquare == nil {
+            candidates.append(contentsOf: castlingDestinations(from: index))
+        }
         if chainCaptureSquare == index {
             candidates = candidates.filter { checkerCaptureVictimIndex(from: index, to: $0, piece: piece) != nil }
         }
@@ -443,6 +462,9 @@ final class BoardModel: ObservableObject {
 
         return candidates.filter { target in
             if squares[target]?.definition.name.lowercased() == "king" { return false }
+            if isCastlingMove(from: index, to: target) {
+                return castlingDestinations(from: index).contains(target)
+            }
             let victim = checkerCaptureVictimIndex(from: index, to: target, piece: piece)
             let captured = squares[target]
             let jumped = victim.flatMap { squares[$0] }
@@ -455,6 +477,62 @@ final class BoardModel: ObservableObject {
             if let victim { squares[victim] = jumped }
             return safe
         }
+    }
+
+    private func isCastlingMove(from origin: Int, to destination: Int) -> Bool {
+        guard boardWidth == 8, boardHeight == 8,
+              origin / boardWidth == destination / boardWidth,
+              let king = squares[origin],
+              king.definition.name.lowercased() == "king" else { return false }
+        return abs((destination % boardWidth) - (origin % boardWidth)) == 2
+    }
+
+    private func castlingDestinations(from index: Int) -> [Int] {
+        guard boardWidth == 8, boardHeight == 8,
+              squares.indices.contains(index),
+              let king = squares[index],
+              king.definition.name.lowercased() == "king",
+              !king.hasMoved,
+              index % boardWidth == 4,
+              index / boardWidth == (king.side == .white ? 7 : 0),
+              chainCaptureSquare == nil,
+              !isKingInCheck(side: king.side) else { return [] }
+
+        let rank = index / boardWidth
+        var destinations: [Int] = []
+        for kingSide in [true, false] {
+            let rookFile = kingSide ? 7 : 0
+            let rookIndex = rank * boardWidth + rookFile
+            guard let rook = squares[rookIndex],
+                  rook.side == king.side,
+                  rook.definition.name.lowercased() == "rook",
+                  !rook.hasMoved else { continue }
+
+            let requiredEmptyFiles = kingSide ? [5, 6] : [1, 2, 3]
+            guard requiredEmptyFiles.allSatisfy({ squares[rank * boardWidth + $0] == nil }) else { continue }
+
+            let transitFile = kingSide ? 5 : 3
+            let destinationFile = kingSide ? 6 : 2
+            let transit = rank * boardWidth + transitFile
+            let destination = rank * boardWidth + destinationFile
+            guard kingIsSafeAfterMoving(from: index, to: transit),
+                  kingIsSafeAfterMoving(from: index, to: destination) else { continue }
+            destinations.append(destination)
+        }
+        return destinations
+    }
+
+    private func kingIsSafeAfterMoving(from origin: Int, to destination: Int) -> Bool {
+        guard let king = squares[origin] else { return false }
+        let occupant = squares[destination]
+        var movedKing = king
+        movedKing.hasMoved = true
+        squares[destination] = movedKing
+        squares[origin] = nil
+        let safe = !isKingInCheck(side: king.side)
+        squares[origin] = king
+        squares[destination] = occupant
+        return safe
     }
 
     private func isKingInCheck(side: PieceSide) -> Bool {
