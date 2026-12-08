@@ -208,6 +208,8 @@ struct PieceWorkshopScreen: View {
     @State private var mirrorsXForBlack = false
     @State private var maxDistance = 0
     @State private var editingID: UUID?
+    @State private var selectedMovementVectorIndex: Int? = 0
+    @State private var selectedCaptureVectorIndex: Int? = 0
 
     private var previewDefinition: PieceDefinition {
         PieceDefinition(id: editingID ?? UUID(),
@@ -282,46 +284,84 @@ struct PieceWorkshopScreen: View {
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                     ForEach(customVectors.indices, id: \.self) { index in
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Text("Vector \(index + 1)").font(.subheadline.weight(.medium))
+                        Button {
+                            selectedMovementVectorIndex = index
+                        } label: {
+                            HStack(spacing: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Ход \(index + 1)").font(.headline)
+                                    Text("X: \(customVectors[index].file)   Y: \(-customVectors[index].rank)")
+                                        .font(.subheadline.monospacedDigit())
+                                    Text("Тип: \((customVectors[index].movementKind ?? movementKind).rawValue)")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
                                 Spacer()
+                                if selectedMovementVectorIndex == index {
+                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.blue)
+                                } else {
+                                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                                }
                                 Button(role: .destructive) {
                                     customVectors.remove(at: index)
+                                    if customVectors.isEmpty { selectedMovementVectorIndex = nil }
+                                    else { selectedMovementVectorIndex = min(index, customVectors.count - 1) }
                                 } label: {
                                     Image(systemName: "trash")
                                 }
-                                .labelStyle(.iconOnly)
+                                .buttonStyle(.borderless)
                             }
-                            Stepper("X: \(customVectors[index].file)",
-                                    value: $customVectors[index].file, in: -11...11)
-                            Stepper("Y: \(-customVectors[index].rank)",
-                                    value: Binding(
-                                        get: { -customVectors[index].rank },
-                                        set: { customVectors[index].rank = -$0 }
-                                    ), in: -11...11)
-                            Picker("Move type", selection: Binding<MovementKind?>(
-                                get: { customVectors[index].movementKind },
-                                set: { customVectors[index].movementKind = $0 }
-                            )) {
-                                Text("Piece default").tag(nil as MovementKind?)
-                                ForEach(MovementKind.allCases) { kind in
-                                    Text(kind.rawValue).tag(Optional(kind))
-                                }
-                            }
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                     }
                     Button {
                         customVectors.append(MovementVector(file: 1, rank: 0))
+                        selectedMovementVectorIndex = customVectors.count - 1
                     } label: {
-                        Label("Add movement vector", systemImage: "plus.circle")
+                        Label("Добавить ход", systemImage: "plus.circle")
                     }
                 } header: {
-                    Text("Movement vectors")
+                    Text("Список ходов")
                 } footer: {
-                    Text("У каждого вектора свой тип хода: Piece default использует тип по умолчанию выше; Step делает одно смещение; Jump достигает клетки напрямую, не обращая внимания на фигуры между ними; Slide повторяет смещение до препятствия или лимита. X: + вправо, − влево. Y: + вверх, − вниз.")
+                    Text("Нажми на ход, чтобы открыть его индивидуальные настройки.")
                 }
 
+                if let index = selectedMovementVectorIndex, customVectors.indices.contains(index) {
+                    Section("Настройки хода \(index + 1)") {
+                        Stepper("X: \(customVectors[index].file)",
+                                value: $customVectors[index].file, in: -11...11)
+                        Stepper("Y: \(-customVectors[index].rank)",
+                                value: Binding(
+                                    get: { -customVectors[index].rank },
+                                    set: { customVectors[index].rank = -$0 }
+                                ), in: -11...11)
+                        Picker("Тип хода", selection: Binding<MovementKind?>(
+                            get: { customVectors[index].movementKind },
+                            set: { customVectors[index].movementKind = $0 }
+                        )) {
+                            Text("По умолчанию фигуры").tag(nil as MovementKind?)
+                            ForEach(MovementKind.allCases) { kind in Text(kind.rawValue).tag(Optional(kind)) }
+                        }
+                        if (customVectors[index].movementKind ?? movementKind) == .slide {
+                            Toggle("Своя дальность для этого хода", isOn: Binding(
+                                get: { customVectors[index].maxDistance != nil },
+                                set: { customVectors[index].maxDistance = $0 ? maxDistance : nil }
+                            ))
+                            if customVectors[index].maxDistance != nil {
+                                Stepper(customVectors[index].maxDistance == 0 ? "Дальность: без ограничений" : "Дальность: \(customVectors[index].maxDistance!)",
+                                        value: Binding(
+                                            get: { customVectors[index].maxDistance ?? 0 },
+                                            set: { customVectors[index].maxDistance = $0 }
+                                        ), in: 0...12)
+                                Text("0 — пока путь свободен; 1–12 — максимальное число повторений этого вектора.")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            } else {
+                                Text("Используется общая дальность фигуры: \(maxDistance == 0 ? "без ограничений" : String(maxDistance)).")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
 
                 if usesSeparateCaptureVectors {
                     Section {
@@ -330,46 +370,82 @@ struct PieceWorkshopScreen: View {
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
                         ForEach(customCaptureVectors.indices, id: \.self) { index in
-                            VStack(alignment: .leading, spacing: 8) {
-                                HStack {
-                                    Text("Capture vector \(index + 1)").font(.subheadline.weight(.medium))
+                            Button {
+                                selectedCaptureVectorIndex = index
+                            } label: {
+                                HStack(spacing: 12) {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("Взятие \(index + 1)").font(.headline)
+                                        Text("X: \(customCaptureVectors[index].file)   Y: \(-customCaptureVectors[index].rank)")
+                                            .font(.subheadline.monospacedDigit())
+                                        Text("Тип: \((customCaptureVectors[index].movementKind ?? movementKind).rawValue)")
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    }
                                     Spacer()
+                                    if selectedCaptureVectorIndex == index {
+                                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.blue)
+                                    } else {
+                                        Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                                    }
                                     Button(role: .destructive) {
                                         customCaptureVectors.remove(at: index)
+                                        if customCaptureVectors.isEmpty { selectedCaptureVectorIndex = nil }
+                                        else { selectedCaptureVectorIndex = min(index, customCaptureVectors.count - 1) }
                                     } label: {
                                         Image(systemName: "trash")
                                     }
-                                    .labelStyle(.iconOnly)
+                                    .buttonStyle(.borderless)
                                 }
-                                Stepper("X: \(customCaptureVectors[index].file)",
-                                        value: $customCaptureVectors[index].file, in: -11...11)
-                                Stepper("Y: \(-customCaptureVectors[index].rank)",
-                                        value: Binding(
-                                            get: { -customCaptureVectors[index].rank },
-                                            set: { customCaptureVectors[index].rank = -$0 }
-                                        ), in: -11...11)
-                                Picker("Move type", selection: Binding<MovementKind?>(
-                                    get: { customCaptureVectors[index].movementKind },
-                                    set: { customCaptureVectors[index].movementKind = $0 }
-                                )) {
-                                    Text("Piece default").tag(nil as MovementKind?)
-                                    ForEach(MovementKind.allCases) { kind in
-                                        Text(kind.rawValue).tag(Optional(kind))
-                                    }
-                                }
+                                .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
                         }
                         Button {
                             customCaptureVectors.append(MovementVector(file: 1, rank: 1))
+                            selectedCaptureVectorIndex = customCaptureVectors.count - 1
                         } label: {
-                            Label("Add capture vector", systemImage: "plus.circle")
+                            Label("Добавить ход взятия", systemImage: "plus.circle")
                         }
                     } header: {
-                        Text("Capture vectors")
+                        Text("Список ходов взятия")
                     } footer: {
-                        Text("Для каждого вектора взятия тоже можно выбрать Step, Jump или Slide отдельно. Slide атакует первую фигуру на пути; Jump проверяет только конечную клетку.")
+                        Text("Выбери ход взятия, чтобы изменить только его параметры.")
                     }
-                }
+
+                    if let index = selectedCaptureVectorIndex, customCaptureVectors.indices.contains(index) {
+                        Section("Настройки взятия \(index + 1)") {
+                            Stepper("X: \(customCaptureVectors[index].file)",
+                                    value: $customCaptureVectors[index].file, in: -11...11)
+                            Stepper("Y: \(-customCaptureVectors[index].rank)",
+                                    value: Binding(
+                                        get: { -customCaptureVectors[index].rank },
+                                        set: { customCaptureVectors[index].rank = -$0 }
+                                    ), in: -11...11)
+                            Picker("Тип хода", selection: Binding<MovementKind?>(
+                                get: { customCaptureVectors[index].movementKind },
+                                set: { customCaptureVectors[index].movementKind = $0 }
+                            )) {
+                                Text("По умолчанию фигуры").tag(nil as MovementKind?)
+                                ForEach(MovementKind.allCases) { kind in Text(kind.rawValue).tag(Optional(kind)) }
+                            }
+                            if (customCaptureVectors[index].movementKind ?? movementKind) == .slide {
+                                Toggle("Своя дальность для этого хода", isOn: Binding(
+                                    get: { customCaptureVectors[index].maxDistance != nil },
+                                    set: { customCaptureVectors[index].maxDistance = $0 ? maxDistance : nil }
+                                ))
+                                if customCaptureVectors[index].maxDistance != nil {
+                                    Stepper(customCaptureVectors[index].maxDistance == 0 ? "Дальность: без ограничений" : "Дальность: \(customCaptureVectors[index].maxDistance!)",
+                                            value: Binding(
+                                                get: { customCaptureVectors[index].maxDistance ?? 0 },
+                                                set: { customCaptureVectors[index].maxDistance = $0 }
+                                            ), in: 0...12)
+                                } else {
+                                    Text("Используется общая дальность фигуры.")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
 
                 Section("Quick presets") {
                     Button("Orthogonal") {
