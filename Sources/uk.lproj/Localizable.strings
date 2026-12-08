@@ -191,3 +191,6 @@
 "White piece: %@" = "Біла фігура: %@";
 "Black piece: %@" = "Чорна фігура: %@";
 "Custom piece: %@" = "Власна фігура: %@";
+"Type: " = "Тип: ";
+"Piece preview details: " = "Перегляд фігури: ";
+"Piece movement details: " = "Рух фігури: ";
