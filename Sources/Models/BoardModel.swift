@@ -348,8 +348,14 @@ final class BoardModel: ObservableObject {
             }
             return result
         }
-        let maxDistance = definition.movementKind == .slide ? max(boardWidth, boardHeight) : 1
+        let boardLimit = max(boardWidth, boardHeight)
+        let maxDistance = definition.movementKind == .slide
+            ? (definition.maxDistance == 0 ? boardLimit : min(definition.maxDistance, boardLimit))
+            : 1
 
+        func directedFile(_ vector: MovementVector) -> Int {
+            definition.mirrorsXForBlack && piece.side == .black ? -vector.file : vector.file
+        }
         func directedRank(_ vector: MovementVector) -> Int {
             definition.mirrorsForBlack && piece.side == .black ? -vector.rank : vector.rank
         }
@@ -358,7 +364,7 @@ final class BoardModel: ObservableObject {
             if definition.canMoveToEmpty {
                 for vector in definition.vectors where vector.file != 0 || vector.rank != 0 {
                     for distance in 1...maxDistance {
-                        let file = startFile + vector.file * distance
+                        let file = startFile + directedFile(vector) * distance
                         let rank = startRank + directedRank(vector) * distance
                         guard (0..<boardWidth).contains(file), (0..<boardHeight).contains(rank) else { break }
                         let target = rank * boardWidth + file
