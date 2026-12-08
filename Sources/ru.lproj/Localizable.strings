@@ -166,3 +166,8 @@
 "Piece movement details: %@ · %lld vectors" = "Движение фигуры: %@ · векторов: %lld";
 "Promote to: %@" = "Превратить в: %@";
 "Piece accessibility label: %@, %@" = "Фигура: %@, сторона: %@";
+
+"White team color" = "Цвет белой стороны";
+"Black team color" = "Цвет чёрной стороны";
+"Choose a separate color for each side." = "Выбери отдельный цвет для каждой стороны.";
+"White uses ivory; Black uses graphite." = "Белые используют цвет слоновой кости, чёрные — графитовый.";
