@@ -432,8 +432,8 @@ struct PieceWorkshopScreen: View {
                     Toggle("Mirror Y direction for Black", isOn: $mirrorsForBlack)
                     Toggle("Mirror X direction for Black", isOn: $mirrorsXForBlack)
                     Stepper(maxDistance == 0 ? "Slide range: unlimited" : "Slide range: \(maxDistance) squares",
-                            value: $maxDistance, in: 0...12)
-                    Text("0 = continue until blocked. 1–12 = stop after that many squares.")
+                            value: $maxDistance, in: 0...20)
+                    Text("0 = continue until blocked. 1–20 = stop after that many squares.")
                         .font(.caption).foregroundStyle(.secondary)
                 } header: {
                     Text("Movement rules")
@@ -511,8 +511,8 @@ struct PieceWorkshopScreen: View {
                                         value: Binding(
                                             get: { customVectors[index].maxDistance ?? 0 },
                                             set: { customVectors[index].maxDistance = $0 }
-                                        ), in: 0...12)
-                                Text("0 — пока путь свободен; 1–12 — максимальное число повторений этого вектора.")
+                                        ), in: 0...20)
+                                Text("0 — пока путь свободен; 1–20 — максимальное число повторений этого вектора.")
                                     .font(.caption).foregroundStyle(.secondary)
                             } else {
                                 Text("Используется общая дальность фигуры: \(maxDistance == 0 ? "без ограничений" : String(maxDistance)).")
@@ -595,7 +595,7 @@ struct PieceWorkshopScreen: View {
                                             value: Binding(
                                                 get: { customCaptureVectors[index].maxDistance ?? 0 },
                                                 set: { customCaptureVectors[index].maxDistance = $0 }
-                                            ), in: 0...12)
+                                            ), in: 0...20)
                                 } else {
                                     Text("Используется общая дальность фигуры.")
                                         .font(.caption).foregroundStyle(.secondary)
