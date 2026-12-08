@@ -409,11 +409,11 @@ struct PieceWorkshopScreen: View {
                         usesTeamColor: usesTeamColor,
                         usesCustomTeamColor: usesCustomTeamColor,
                         customTeamColorHex: usesCustomTeamColor ? currentColorHex : nil,
-                        customTeamWhiteColorHex: usesCustomTeamColor ? colorHex(teamWhiteColor) : nil,
-                        customTeamBlackColorHex: usesCustomTeamColor ? colorHex(teamBlackColor) : nil,
                         promotionTargets: customPromotionTargets,
                         usesCheckersCapture: usesCheckersCapture,
-                        allowsChainCapture: allowsChainCapture)
+                        allowsChainCapture: allowsChainCapture,
+                        customTeamWhiteColorHex: usesCustomTeamColor ? colorHex(teamWhiteColor) : nil,
+                        customTeamBlackColorHex: usesCustomTeamColor ? colorHex(teamBlackColor) : nil)
     }
 
     var body: some View {
