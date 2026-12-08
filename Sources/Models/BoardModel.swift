@@ -359,7 +359,8 @@ final class BoardModel: ObservableObject {
         func distanceLimit(for vector: MovementVector) -> Int {
             let kind = vector.movementKind ?? definition.movementKind
             guard kind == .slide else { return 1 }
-            return definition.maxDistance == 0 ? boardLimit : min(definition.maxDistance, boardLimit)
+            let configuredRange = vector.maxDistance ?? definition.maxDistance
+            return configuredRange == 0 ? boardLimit : min(configuredRange, boardLimit)
         }
 
         func stepPathIsClear(toFile: Int, toRank: Int) -> Bool {
