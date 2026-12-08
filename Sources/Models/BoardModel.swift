@@ -267,7 +267,7 @@ final class BoardModel: ObservableObject {
     }
 
     private func promotionOptions(for definition: PieceDefinition) -> [PieceDefinition] {
-        if definition.name.lowercased() == "pawn" { return standardPromotionPieces() }
+        if definition.isStandardPawn { return standardPromotionPieces() }
         return definition.promotionTargets.compactMap { target in
             if target.hasPrefix("custom:"), let id = UUID(uuidString: String(target.dropFirst("custom:".count))) {
                 return pieceLibrary.first(where: { $0.id == id })
