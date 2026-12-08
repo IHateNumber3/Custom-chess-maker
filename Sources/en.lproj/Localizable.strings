@@ -55,8 +55,6 @@
 "Save piece to library" = "Save piece to library";
 "Use for spawning" = "Use for spawning";
 "Delete" = "Delete";
-
-
 "Create new piece" = "Create new piece";
 "Piece library" = "Piece library";
 "Quick presets" = "Quick presets";
@@ -85,8 +83,6 @@
 "Русский" = "Russian";
 "Українська" = "Ukrainian";
 "0 — пока путь свободен; 1–12 — максимальное число повторений этого вектора." = "0 = continue while clear; 1–12 = maximum repetitions of this vector.";
-
-
 "White" = "White";
 "Black" = "Black";
 "Step" = "Step";
@@ -125,17 +121,13 @@
 "Teal" = "Teal";
 "Captured by White: %lld" = "Captured by White: %lld";
 "Captured by Black: %lld" = "Captured by Black: %lld";
-
-
 "CUSTOM CHESS" = "CUSTOM CHESS";
 "Custom Chess" = "Custom Chess";
 "English" = "English";
 "HSL" = "HSL";
 "RGBA" = "RGBA";
 "По умолчанию фигуры" = "Default pieces";
-
 "0 = continue until blocked. 1–20 = stop after that many squares." = "0 = continue until blocked. 1–20 = stop after that many squares.";
-
 "White to move · Choose a piece" = "White to move · Choose a piece";
 "Black to move · Choose a piece" = "Black to move · Choose a piece";
 "Check — White to move · Choose a piece" = "Check — White to move · Choose a piece";
@@ -143,3 +135,4 @@
 "Checkmate — White wins · Choose a piece" = "Checkmate — White wins · Choose a piece";
 "Checkmate — Black wins · Choose a piece" = "Checkmate — Black wins · Choose a piece";
 "Stalemate · Choose a piece" = "Stalemate · Choose a piece";
+"0 — пока путь свободен; 1–20 — максимальное число повторений этого вектора." = "0 = continue until blocked; 1–20 = maximum repetitions of this vector.";
