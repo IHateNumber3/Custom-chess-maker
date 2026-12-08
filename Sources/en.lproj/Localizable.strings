@@ -143,3 +143,7 @@
 "Promote to Queen" = "Promote to Queen";
 "Promote to Bishop" = "Promote to Bishop";
 "When this custom piece reaches the last rank, the player can choose one of the enabled forms." = "When this custom piece reaches the last rank, the player can choose one of the enabled forms.";
+"Knight" = "Knight";
+"Rook" = "Rook";
+"Queen" = "Queen";
+"Bishop" = "Bishop";
