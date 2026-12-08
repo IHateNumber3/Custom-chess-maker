@@ -123,9 +123,13 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     /// Imported artwork, stored as Base64 so saved pieces remain self-contained.
     var artworkBase64: String? = nil
     var artworkMimeType: String? = nil
+    var showsOutline: Bool = false
+    var usesTeamColor: Bool = false
+    var usesCustomTeamColor: Bool = false
+    var customTeamColorHex: String? = nil
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType
+        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType, showsOutline, usesTeamColor, usesCustomTeamColor, customTeamColorHex
     }
 
     init(id: UUID = UUID(), name: String, symbol: String, movementKind: MovementKind,
@@ -133,7 +137,8 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
          canCapture: Bool = true, canMoveToEmpty: Bool = true,
          shape: PieceShape = .glyph, color: PieceColor = .blue,
          mirrorsForBlack: Bool = false, mirrorsXForBlack: Bool = false,
-         maxDistance: Int = 0, customColorHex: String? = nil, artworkBase64: String? = nil, artworkMimeType: String? = nil) {
+         maxDistance: Int = 0, customColorHex: String? = nil, artworkBase64: String? = nil, artworkMimeType: String? = nil,
+         showsOutline: Bool = false, usesTeamColor: Bool = false, usesCustomTeamColor: Bool = false, customTeamColorHex: String? = nil) {
         self.id = id
         self.name = name
         self.symbol = symbol
@@ -150,6 +155,10 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         self.customColorHex = customColorHex
         self.artworkBase64 = artworkBase64
         self.artworkMimeType = artworkMimeType
+        self.showsOutline = showsOutline
+        self.usesTeamColor = usesTeamColor
+        self.usesCustomTeamColor = usesCustomTeamColor
+        self.customTeamColorHex = customTeamColorHex
     }
 
     init(from decoder: Decoder) throws {
@@ -170,6 +179,10 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         customColorHex = try values.decodeIfPresent(String.self, forKey: .customColorHex)
         artworkBase64 = try values.decodeIfPresent(String.self, forKey: .artworkBase64)
         artworkMimeType = try values.decodeIfPresent(String.self, forKey: .artworkMimeType)
+        showsOutline = try values.decodeIfPresent(Bool.self, forKey: .showsOutline) ?? false
+        usesTeamColor = try values.decodeIfPresent(Bool.self, forKey: .usesTeamColor) ?? false
+        usesCustomTeamColor = try values.decodeIfPresent(Bool.self, forKey: .usesCustomTeamColor) ?? false
+        customTeamColorHex = try values.decodeIfPresent(String.self, forKey: .customTeamColorHex)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -190,6 +203,10 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         try values.encodeIfPresent(customColorHex, forKey: .customColorHex)
         try values.encodeIfPresent(artworkBase64, forKey: .artworkBase64)
         try values.encodeIfPresent(artworkMimeType, forKey: .artworkMimeType)
+        try values.encode(showsOutline, forKey: .showsOutline)
+        try values.encode(usesTeamColor, forKey: .usesTeamColor)
+        try values.encode(usesCustomTeamColor, forKey: .usesCustomTeamColor)
+        try values.encodeIfPresent(customTeamColorHex, forKey: .customTeamColorHex)
     }
 
     static let examples: [PieceDefinition] = [
