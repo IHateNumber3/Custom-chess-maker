@@ -416,43 +416,59 @@ private struct MatchWorkspaceScreen: View {
 
     private var boardView: some View {
         GeometryReader { geometry in
-            let cell = geometry.size.width / CGFloat(board.boardWidth)
-            VStack(spacing: 0) {
-                ForEach(0..<board.boardHeight, id: \.self) { rank in
-                    HStack(spacing: 0) {
-                        ForEach(0..<board.boardWidth, id: \.self) { file in
-                            let index = rank * board.boardWidth + file
-                            Button { board.tapSquare(index) } label: {
-                                ZStack {
-                                    (rank + file).isMultiple(of: 2)
-                                        ? Color(red: 0.91, green: 0.89, blue: 0.78)
-                                        : Color(red: 0.37, green: 0.57, blue: 0.43)
-                                    if board.legalTargets.contains(index) {
-                                        Circle().fill(Color.black.opacity(0.28))
-                                            .frame(width: cell * 0.22, height: cell * 0.22)
-                                    }
-                                    if board.selectedSquare == index {
-                                        Color(red: 0.95, green: 0.79, blue: 0.25).opacity(0.55)
-                                    }
-                                    if index < board.squares.count, let piece = board.squares[index] {
-                                        PieceToken(definition: piece.definition, size: cell * 0.82, side: piece.side)
-                                    }
-                                }
-                                .frame(width: cell, height: cell)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
-            .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
-            .clipShape(RoundedRectangle(cornerRadius: 7))
+            boardGrid(cell: geometry.size.width / CGFloat(max(1, board.boardWidth)))
+                .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
         }
-        .aspectRatio(CGFloat(board.boardWidth) / CGFloat(board.boardHeight), contentMode: .fit)
+        .aspectRatio(CGFloat(max(1, board.boardWidth)) / CGFloat(max(1, board.boardHeight)), contentMode: .fit)
         .padding(8)
         .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(StudioPalette.line, lineWidth: 1))
+    }
+
+    private func boardGrid(cell: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            ForEach(0..<board.boardHeight, id: \.self) { rank in
+                boardRow(rank: rank, cell: cell)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 7))
+    }
+
+    private func boardRow(rank: Int, cell: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(0..<board.boardWidth, id: \.self) { file in
+                boardSquare(rank: rank, file: file, cell: cell)
+            }
+        }
+    }
+
+    private func boardSquare(rank: Int, file: Int, cell: CGFloat) -> some View {
+        let index = rank * board.boardWidth + file
+        let squareColor = (rank + file).isMultiple(of: 2)
+            ? Color(red: 0.91, green: 0.89, blue: 0.78)
+            : Color(red: 0.37, green: 0.57, blue: 0.43)
+
+        return Button {
+            board.tapSquare(index)
+        } label: {
+            ZStack {
+                squareColor
+                if board.legalTargets.contains(index) {
+                    Circle()
+                        .fill(Color.black.opacity(0.28))
+                        .frame(width: cell * 0.22, height: cell * 0.22)
+                }
+                if board.selectedSquare == index {
+                    Color(red: 0.95, green: 0.79, blue: 0.25).opacity(0.55)
+                }
+                if index < board.squares.count, let piece = board.squares[index] {
+                    PieceToken(definition: piece.definition, size: cell * 0.82, side: piece.side)
+                }
+            }
+            .frame(width: cell, height: cell)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var spawnWorkspace: some View {
