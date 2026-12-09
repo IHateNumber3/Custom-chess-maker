@@ -480,6 +480,7 @@ struct PieceWorkshopScreen: View {
     @State private var selectedCaptureVectorIndex: Int? = 0
     @State private var specialAttackBlocks: [SpecialAttackBlock] = []
     @State private var isRoyalTarget = false
+    @State private var canCastle = false
     @State private var firstSpecialMovesEnabled = false
     @State private var firstSpecialMoves: [MovementVector] = []
     @State private var selectedFirstSpecialMoveIndex: Int? = 0
@@ -514,6 +515,7 @@ struct PieceWorkshopScreen: View {
                         customTeamBlackColorHex: usesCustomTeamColor ? colorHex(teamBlackColor) : nil,
                         specialAttackBlocks: specialAttackBlocks,
                         isRoyalTarget: isRoyalTarget,
+                        canCastle: canCastle,
                         firstSpecialMovesEnabled: firstSpecialMovesEnabled,
                         firstSpecialMoves: firstSpecialMoves)
     }
@@ -539,6 +541,9 @@ struct PieceWorkshopScreen: View {
                     TextField("Piece name", text: $customName)
                     TextField("Symbol (text character)", text: $customSymbol)
                     Toggle("Important piece (must be checkmated)", isOn: $isRoyalTarget)
+                    Toggle("Can participate in castling", isOn: $canCastle)
+                    Text("Enable this for a custom royal piece or a custom rook that may take part in castling.")
+                        .font(.caption).foregroundStyle(.secondary)
                     Text("This piece cannot be captured. The opponent must checkmate it, just like a king.")
                         .font(.caption).foregroundStyle(.secondary)
                     Picker("Shape", selection: $pieceShape) {
@@ -1065,6 +1070,7 @@ struct PieceWorkshopScreen: View {
                         customPromotionTargets = []
                         specialAttackBlocks = []
                         isRoyalTarget = false
+                        canCastle = false
                         firstSpecialMovesEnabled = false
                         firstSpecialMoves = []
                         selectedFirstSpecialMoveIndex = 0
@@ -1299,6 +1305,7 @@ struct PieceWorkshopScreen: View {
         customPromotionTargets = piece.promotionTargets
         specialAttackBlocks = piece.specialAttackBlocks
         isRoyalTarget = piece.isRoyalTarget
+        canCastle = piece.canCastle
         firstSpecialMovesEnabled = piece.firstSpecialMovesEnabled
         firstSpecialMoves = piece.firstSpecialMoves
         selectedFirstSpecialMoveIndex = firstSpecialMoves.isEmpty ? nil : 0
