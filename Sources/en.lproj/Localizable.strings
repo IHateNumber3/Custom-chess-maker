@@ -317,3 +317,9 @@
 "First special moves" = "First special moves";
 "Enable first special moves" = "First special move (on/off)";
 "Each listed move can be used once by each piece, then disappears for that piece. Regular movement stays available." = "Each listed move can be used once by each piece, then disappears for that piece. Regular movement stays available.";
+"Special move %lld" = "Special move %lld";
+"Add first special move" = "Add first special move";
+"Special move settings %lld" = "Special move settings %lld";
+"Move type" = "Move type";
+"Use piece default" = "Use piece default";
+"Special move range: %lld" = "Special move range: %lld";
