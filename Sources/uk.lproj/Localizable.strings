@@ -312,3 +312,5 @@
 "Ability had no effect" = "Здатність не спрацювала";
 "Empty square" = "Порожня клітинка";
 "targets" = "цілей";
+"Important piece (must be checkmated)" = "Важлива фігура (її потрібно поставити під мат)";
+"This piece cannot be captured. The opponent must checkmate it, just like a king." = "Цю фігуру не можна просто взяти. Суперник має поставити її під мат, як короля.";
