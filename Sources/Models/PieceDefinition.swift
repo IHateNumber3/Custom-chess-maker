@@ -244,9 +244,11 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     var customTeamWhiteColorHex: String? = nil
     var customTeamBlackColorHex: String? = nil
     var specialAttackBlocks: [SpecialAttackBlock] = []
+    /// Royal pieces must remain safe; the side loses by checkmate, not by capture.
+    var isRoyalTarget: Bool = false
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType, showsOutline, usesTeamColor, usesCustomTeamColor, customTeamColorHex, promotionTargets, isStandardPawn, usesCheckersCapture, allowsChainCapture, customTeamWhiteColorHex, customTeamBlackColorHex, specialAttackBlocks
+        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType, showsOutline, usesTeamColor, usesCustomTeamColor, customTeamColorHex, promotionTargets, isStandardPawn, usesCheckersCapture, allowsChainCapture, customTeamWhiteColorHex, customTeamBlackColorHex, specialAttackBlocks, isRoyalTarget
     }
 
     init(id: UUID = UUID(), name: String, symbol: String, movementKind: MovementKind,
@@ -255,7 +257,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
          shape: PieceShape = .glyph, color: PieceColor = .blue,
          mirrorsForBlack: Bool = false, mirrorsXForBlack: Bool = false,
          maxDistance: Int = 0, customColorHex: String? = nil, artworkBase64: String? = nil, artworkMimeType: String? = nil,
-         showsOutline: Bool = false, usesTeamColor: Bool = false, usesCustomTeamColor: Bool = false, customTeamColorHex: String? = nil, promotionTargets: [String] = [], isStandardPawn: Bool = false, usesCheckersCapture: Bool = false, allowsChainCapture: Bool = false, customTeamWhiteColorHex: String? = nil, customTeamBlackColorHex: String? = nil, specialAttackBlocks: [SpecialAttackBlock] = []) {
+         showsOutline: Bool = false, usesTeamColor: Bool = false, usesCustomTeamColor: Bool = false, customTeamColorHex: String? = nil, promotionTargets: [String] = [], isStandardPawn: Bool = false, usesCheckersCapture: Bool = false, allowsChainCapture: Bool = false, customTeamWhiteColorHex: String? = nil, customTeamBlackColorHex: String? = nil, specialAttackBlocks: [SpecialAttackBlock] = [], isRoyalTarget: Bool = false) {
         self.id = id
         self.name = name
         self.symbol = symbol
@@ -283,6 +285,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         self.customTeamWhiteColorHex = customTeamWhiteColorHex
         self.customTeamBlackColorHex = customTeamBlackColorHex
         self.specialAttackBlocks = specialAttackBlocks
+        self.isRoyalTarget = isRoyalTarget
     }
 
     init(from decoder: Decoder) throws {
@@ -314,6 +317,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         customTeamWhiteColorHex = try values.decodeIfPresent(String.self, forKey: .customTeamWhiteColorHex)
         customTeamBlackColorHex = try values.decodeIfPresent(String.self, forKey: .customTeamBlackColorHex)
         specialAttackBlocks = try values.decodeIfPresent([SpecialAttackBlock].self, forKey: .specialAttackBlocks) ?? []
+        isRoyalTarget = try values.decodeIfPresent(Bool.self, forKey: .isRoyalTarget) ?? (name.lowercased() == "king")
     }
 
     func encode(to encoder: Encoder) throws {
@@ -345,6 +349,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         try values.encodeIfPresent(customTeamWhiteColorHex, forKey: .customTeamWhiteColorHex)
         try values.encodeIfPresent(customTeamBlackColorHex, forKey: .customTeamBlackColorHex)
         try values.encode(specialAttackBlocks, forKey: .specialAttackBlocks)
+        try values.encode(isRoyalTarget, forKey: .isRoyalTarget)
     }
 
     static let examples: [PieceDefinition] = [
