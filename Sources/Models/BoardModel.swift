@@ -211,7 +211,7 @@ final class BoardModel: ObservableObject {
                                    mirrorsForBlack: true, isStandardPawn: true)
         let rook = PieceDefinition(name: "Rook", symbol: "♜", movementKind: .slide,
                                    vectors: [MovementVector(file: 1, rank: 0), MovementVector(file: -1, rank: 0),
-                                             MovementVector(file: 0, rank: 1), MovementVector(file: 0, rank: -1)])
+                                             MovementVector(file: 0, rank: 1), MovementVector(file: 0, rank: -1)], canCastle: true)
         let knight = PieceDefinition(name: "Knight", symbol: "♞", movementKind: .jump,
                                      vectors: [MovementVector(file: 2, rank: 1), MovementVector(file: 1, rank: 2),
                                                MovementVector(file: -1, rank: 2), MovementVector(file: -2, rank: 1),
@@ -223,7 +223,7 @@ final class BoardModel: ObservableObject {
         let queen = PieceDefinition(name: "Queen", symbol: "♛", movementKind: .slide,
                                     vectors: rook.vectors + bishop.vectors)
         let king = PieceDefinition(name: "King", symbol: "♚", movementKind: .step,
-                                   vectors: rook.vectors + bishop.vectors)
+                                   vectors: rook.vectors + bishop.vectors, isRoyalTarget: true, canCastle: true)
         let back = [rook, knight, bishop, queen, king, bishop, knight, rook]
         for file in 0..<8 {
             squares[file] = BoardPiece(definition: back[file], side: .black)
