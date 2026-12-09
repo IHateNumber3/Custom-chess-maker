@@ -487,6 +487,11 @@ final class BoardModel: ObservableObject {
             squares[targetIndex] = piece
             squares[source] = nil
         }
+        if isKingInCheck(side: piece.side) {
+            undoMove()
+            gameStatus = "Ability would leave your king in check"
+            return
+        }
         moveLog.append("\(moveLog.count + 1). \(piece.side.rawValue) \(piece.definition.name) · Ability: \(effect.rawValue) → \(targetName)")
         currentTurn = piece.side == .white ? .black : .white
         clearSelection()
