@@ -449,14 +449,14 @@ final class BoardModel: ObservableObject {
             targets = Set(targets.filter { max(abs($0 % boardWidth - sourceFile), abs($0 / boardWidth - sourceRank)) == nearest })
         }
         guard !targets.isEmpty else {
-            gameStatus = "No valid ability targets"
+            gameStatus = NSLocalizedString("No valid ability targets", comment: "")
             return
         }
         specialAbilitySource = source
         specialAbilityTargets = targets
         selectedSquare = source
         legalTargets = []
-        gameStatus = "Ability ready · choose a highlighted target"
+        gameStatus = NSLocalizedString("Ability ready · choose a highlighted target", comment: "")
     }
 
     private func performSpecialAbility(from source: Int, to targetIndex: Int) {
@@ -494,10 +494,11 @@ final class BoardModel: ObservableObject {
         }
         if isKingInCheck(side: piece.side) {
             undoMove()
-            gameStatus = "Ability would leave your king in check"
+            gameStatus = NSLocalizedString("Ability would leave your king in check", comment: "")
             return
         }
-        moveLog.append("\(moveLog.count + 1). \(piece.side.rawValue) \(piece.definition.name) · Ability: \(effect.rawValue) → \(targetName)")
+        let localizedEffect = NSLocalizedString(effect.rawValue, comment: "")
+        moveLog.append("\(moveLog.count + 1). \(piece.side.rawValue) \(piece.definition.name) · Ability: \(localizedEffect) → \(targetName)")
         currentTurn = piece.side == .white ? .black : .white
         clearSelection()
         refreshGameStatus()
