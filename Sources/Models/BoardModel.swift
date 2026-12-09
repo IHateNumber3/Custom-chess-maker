@@ -415,7 +415,8 @@ final class BoardModel: ObservableObject {
     private func activateSpecialAbility(at source: Int) {
         guard squares.indices.contains(source), let piece = squares[source] else { return }
         let blocks = piece.definition.specialAttackBlocks
-        guard let effectBlock = blocks.first(where: { $0.kind == .effect }) else { return }
+        guard blocks.contains(where: { $0.kind == .event }),
+              let effectBlock = blocks.first(where: { $0.kind == .effect }) else { return }
         let configuredRange = blocks.first(where: { $0.kind == .condition || $0.kind == .target })?.range ?? 3
         let effect = effectBlock.effect
         var targets = Set<Int>()
@@ -442,6 +443,10 @@ final class BoardModel: ObservableObject {
             case .teleport:
                 if squares[index] == nil { targets.insert(index) }
             }
+        }
+        if blocks.contains(where: { $0.kind == .target }), !targets.isEmpty {
+            let nearest = targets.map { max(abs($0 % boardWidth - sourceFile), abs($0 / boardWidth - sourceRank)) }.min() ?? configuredRange
+            targets = Set(targets.filter { max(abs($0 % boardWidth - sourceFile), abs($0 / boardWidth - sourceRank)) == nearest })
         }
         guard !targets.isEmpty else {
             gameStatus = "No valid ability targets"
