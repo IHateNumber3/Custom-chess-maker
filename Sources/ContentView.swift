@@ -471,6 +471,7 @@ struct PieceWorkshopScreen: View {
     @State private var teamWhiteColor = Color(red: 0.96, green: 0.95, blue: 0.91)
     @State private var teamBlackColor = Color(red: 0.20, green: 0.22, blue: 0.25)
     @State private var isImportingArtwork = false
+    @State private var artworkImportError: String?
     @State private var mirrorsForBlack = false
     @State private var mirrorsXForBlack = false
     @State private var maxDistance = 0
@@ -1044,13 +1045,82 @@ struct PieceWorkshopScreen: View {
                     .disabled(customVectors.allSatisfy { $0.file == 0 && $0.rank == 0 })
                 }
             }
-            .fileImporter(isPresented: $isImportingArtwork, allowedContentTypes: [.png, UTType(filenameExtension: "svg") ?? .data], allowsMultipleSelection: false) { result in
-                guard case .success(let urls) = result, let url = urls.first else { return }
-                let accessed = url.startAccessingSecurityScopedResource()
-                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-                guard let data = try? Data(contentsOf: url), data.count <= 8 * 1024 * 1024 else { return }
-                artworkBase64 = data.base64EncodedString()
-                artworkMimeType = url.pathExtension.lowercased() == "svg" ? "image/svg+xml" : "image/png"
+            .fileImporter(
+                isPresented: $isImportingArtwork,
+                allowedContentTypes: [.png, UTType(filenameExtension: "svg", conformingTo: .image) ?? .image],
+                allowsMultipleSelection: false
+            ) { result in
+                switch result {
+                case .failure(let error):
+                    artworkImportError = error.localizedDescription
+                case .success(let urls):
+                    guard let url = urls.first else {
+                        artworkImportError = "No file was selected."
+                        return
+                    }
+                    let accessed = url.startAccessingSecurityScopedResource()
+                    defer {
+                        if accessed { url.stopAccessingSecurityScopedResource() }
+                    }
+
+                    do {
+                        let coordinator = NSFileCoordinator(filePresenter: nil)
+                        var coordinationError: NSError?
+                        var readError: Error?
+                        var importedData: Data?
+                        coordinator.coordinate(readingItemAt: url, options: [], error: &coordinationError) { readableURL in
+                            do {
+                                importedData = try Data(contentsOf: readableURL, options: .mappedIfSafe)
+                            } catch {
+                                readError = error
+                            }
+                        }
+                        if let coordinationError { throw coordinationError }
+                        if let readError { throw readError }
+                        guard let data = importedData, !data.isEmpty else {
+                            throw NSError(domain: "CustomChess.ArtworkImport", code: 1,
+                                          userInfo: [NSLocalizedDescriptionKey: "The selected file is empty or could not be read."])
+                        }
+                        guard data.count <= 8 * 1024 * 1024 else {
+                            throw NSError(domain: "CustomChess.ArtworkImport", code: 2,
+                                          userInfo: [NSLocalizedDescriptionKey: "The image must be 8 MB or smaller."])
+                        }
+
+                        let fileExtension = url.pathExtension.lowercased()
+                        let mimeType: String
+                        if fileExtension == "svg" {
+                            guard let source = String(data: data, encoding: .utf8),
+                                  source.range(of: "<svg", options: .caseInsensitive) != nil else {
+                                throw NSError(domain: "CustomChess.ArtworkImport", code: 3,
+                                              userInfo: [NSLocalizedDescriptionKey: "This file does not contain valid SVG markup."])
+                            }
+                            mimeType = "image/svg+xml"
+                        } else if fileExtension == "png" || UIImage(data: data) != nil {
+                            guard UIImage(data: data) != nil else {
+                                throw NSError(domain: "CustomChess.ArtworkImport", code: 4,
+                                              userInfo: [NSLocalizedDescriptionKey: "The selected PNG image could not be decoded."])
+                            }
+                            mimeType = "image/png"
+                        } else {
+                            throw NSError(domain: "CustomChess.ArtworkImport", code: 5,
+                                          userInfo: [NSLocalizedDescriptionKey: "Choose a PNG or SVG file."])
+                        }
+
+                        artworkBase64 = data.base64EncodedString()
+                        artworkMimeType = mimeType
+                        artworkImportError = nil
+                    } catch {
+                        artworkImportError = error.localizedDescription
+                    }
+                }
+            }
+            .alert("Could not import image", isPresented: Binding(
+                get: { artworkImportError != nil },
+                set: { if !$0 { artworkImportError = nil } }
+            )) {
+                Button("OK", role: .cancel) { artworkImportError = nil }
+            } message: {
+                Text(artworkImportError ?? "Unknown import error.")
             }
             .scrollContentBackground(.hidden)
             .listRowBackground(Color(red: 0.145, green: 0.157, blue: 0.145))
