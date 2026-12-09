@@ -312,3 +312,5 @@
 "Ability had no effect" = "Ability had no effect";
 "Empty square" = "Empty square";
 "targets" = "targets";
+"Important piece (must be checkmated)" = "Important piece (must be checkmated)";
+"This piece cannot be captured. The opponent must checkmate it, just like a king." = "This piece cannot be captured. The opponent must checkmate it, just like a king.";
