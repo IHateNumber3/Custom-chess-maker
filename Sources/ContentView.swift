@@ -908,7 +908,7 @@ struct PieceWorkshopScreen: View {
                                 SpecialAttackBlock(kind: .target, range: 5, targetMode: .nearestEnemy),
                                 SpecialAttackBlock(kind: .condition, range: 5, condition: .targetIsEnemy),
                                 SpecialAttackBlock(kind: .effect, effect: .pull),
-                                SpecialAttackBlock(kind: .effect, effect: .swap),
+                                SpecialAttackBlock(kind: .effect, effect: .cloneSelf),
                                 SpecialAttackBlock(kind: .finish)
                             ]
                         }
@@ -916,8 +916,8 @@ struct PieceWorkshopScreen: View {
                             specialAttackBlocks = [
                                 SpecialAttackBlock(kind: .event),
                                 SpecialAttackBlock(kind: .target, range: 4, targetMode: .nearestEnemy),
-                                SpecialAttackBlock(kind: .effect, effect: .swap),
                                 SpecialAttackBlock(kind: .effect, effect: .leapBehind),
+                                SpecialAttackBlock(kind: .effect, effect: .push),
                                 SpecialAttackBlock(kind: .finish)
                             ]
                         }
