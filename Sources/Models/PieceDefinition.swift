@@ -116,7 +116,6 @@ enum SpecialAttackEffect: String, CaseIterable, Identifiable, Codable {
     case push = "Push target away"
     case swap = "Swap places with target"
     case teleport = "Move to target square"
-    case shield = "Protect this piece for one turn"
     var id: String { rawValue }
 }
 struct SpecialAttackBlock: Identifiable, Codable, Hashable {
