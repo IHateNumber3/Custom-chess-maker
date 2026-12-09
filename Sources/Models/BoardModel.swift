@@ -990,7 +990,7 @@ final class BoardModel: ObservableObject {
         if let captureVectors = definition.captureVectors {
             // Movement vectors only move to empty squares; capture vectors only attack enemies.
             if definition.canMoveToEmpty {
-                for vector in definition.vectors where vector.file != 0 || vector.rank != 0 {
+                for vector in movementVectors where vector.file != 0 || vector.rank != 0 {
                     let kind = vector.movementKind ?? definition.movementKind
                     let limit = distanceLimit(for: vector)
                     for distance in 1...limit {
@@ -1025,7 +1025,7 @@ final class BoardModel: ObservableObject {
                 }
             }
         } else {
-            for vector in definition.vectors where vector.file != 0 || vector.rank != 0 {
+            for vector in movementVectors where vector.file != 0 || vector.rank != 0 {
                 let kind = vector.movementKind ?? definition.movementKind
                 let limit = distanceLimit(for: vector)
                 for distance in 1...limit {
