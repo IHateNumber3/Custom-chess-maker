@@ -879,7 +879,7 @@ struct PieceWorkshopScreen: View {
                     Menu {
                         ForEach(SpecialAttackBlockKind.allCases) { kind in
                             Button {
-                                specialAttackBlocks.append(SpecialAttackBlock(kind: kind))
+                                appendAbilityBlock(kind)
                             } label: {
                                 Label(LocalizedStringKey(kind.title), systemImage: kind.symbol)
                             }
@@ -1052,6 +1052,16 @@ struct PieceWorkshopScreen: View {
             .navigationTitle("Piece workshop")
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+
+    private func appendAbilityBlock(_ kind: SpecialAttackBlockKind) {
+        if specialAttackBlocks.isEmpty && kind != .event {
+            specialAttackBlocks.append(SpecialAttackBlock(kind: .event))
+        }
+        if kind == .effect && !specialAttackBlocks.contains(where: { $0.kind == .target }) {
+            specialAttackBlocks.append(SpecialAttackBlock(kind: .target))
+        }
+        specialAttackBlocks.append(SpecialAttackBlock(kind: kind))
     }
 
     private func blockColor(_ kind: SpecialAttackBlockKind) -> Color {
