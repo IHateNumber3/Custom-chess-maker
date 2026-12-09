@@ -314,3 +314,6 @@
 "targets" = "targets";
 "Important piece (must be checkmated)" = "Important piece (must be checkmated)";
 "This piece cannot be captured. The opponent must checkmate it, just like a king." = "This piece cannot be captured. The opponent must checkmate it, just like a king.";
+"First special moves" = "First special moves";
+"Enable first special moves" = "First special move (on/off)";
+"Each listed move can be used once by each piece, then disappears for that piece. Regular movement stays available." = "Each listed move can be used once by each piece, then disappears for that piece. Regular movement stays available.";
