@@ -274,8 +274,7 @@ struct BoardScreen: View {
                 Section("Standard pieces") {
                     ForEach(BoardModel.standardSpawnPieces) { piece in
                         Button {
-                            specialAttackBlocks = piece.specialAttackBlocks
-        board.selectedPiece = piece
+                            board.selectedPiece = piece
                         } label: {
                             HStack {
                                 Text(piece.symbol)
@@ -1042,6 +1041,7 @@ struct PieceWorkshopScreen: View {
         mirrorsXForBlack = piece.mirrorsXForBlack
         maxDistance = piece.maxDistance
         customPromotionTargets = piece.promotionTargets
+        specialAttackBlocks = piece.specialAttackBlocks
         artworkBase64 = piece.artworkBase64
         artworkMimeType = piece.artworkMimeType
         showsOutline = piece.showsOutline
@@ -1071,10 +1071,17 @@ struct PieceWorkshopScreen: View {
 
 
 
+private struct VectorDirectionCell: Hashable {
+    let x: Int
+    let y: Int
+}
+
 private struct VectorDirectionGrid: View {
     @Binding var vectors: [MovementVector]
     let range: Int
-    private let cells = Array((-3...3).reversed()).flatMap { y in (-3...3).map { x in (x, y) } }.filter { $0.0 != 0 || $0.1 != 0 }
+    private let cells: [VectorDirectionCell] = Array((-3...3).reversed()).flatMap { y in
+        (-3...3).map { x in VectorDirectionCell(x: x, y: y) }
+    }.filter { $0.x != 0 || $0.y != 0 }
 
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
@@ -1084,27 +1091,27 @@ private struct VectorDirectionGrid: View {
                     if let index = vectors.firstIndex(where: { normalized($0.file, $0.rank) == point }) {
                         vectors.remove(at: index)
                     } else {
-                        vectors.append(MovementVector(file: point.0 * range, rank: point.1 * range))
+                        vectors.append(MovementVector(file: point.x * range, rank: point.y * range))
                     }
                 } label: {
                     ZStack {
                         RoundedRectangle(cornerRadius: 7)
                             .fill(active ? Color.accentColor.opacity(0.22) : Color(.tertiarySystemGroupedBackground))
-                        Image(systemName: arrowName(point.0, point.1))
+                        Image(systemName: arrowName(point.x, point.y))
                             .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(active ? Color.accentColor : Color.secondary)
                     }.frame(height: 39)
                 }.buttonStyle(.plain)
-                    .accessibilityLabel("X \(point.0), Y \(point.1)")
+                    .accessibilityLabel("X \(point.x), Y \(point.y)")
             }
         }.padding(.vertical, 4)
     }
 
-    private func normalized(_ x: Int, _ y: Int) -> (Int, Int) {
+    private func normalized(_ x: Int, _ y: Int) -> VectorDirectionCell {
         var a = abs(x), b = abs(y)
         while b != 0 { let r = a % b; a = b; b = r }
         let d = max(1, a)
-        return (x / d, y / d)
+        return VectorDirectionCell(x: x / d, y: y / d)
     }
 
     private func arrowName(_ x: Int, _ y: Int) -> String {
