@@ -273,3 +273,7 @@
 "Range: %lld" = "Range: %lld";
 "Add block" = "Add block";
 "No ability yet. Add blocks to build one." = "No ability yet. Add blocks to build one.";
+
+"No valid ability targets" = "No valid ability targets";
+"Ability ready · choose a highlighted target" = "Ability ready · choose a highlighted target";
+"Ability would leave your king in check" = "Ability would leave your king in check";
