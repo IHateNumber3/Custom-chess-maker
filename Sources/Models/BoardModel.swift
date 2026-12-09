@@ -503,6 +503,7 @@ final class BoardModel: ObservableObject {
             ? specialAbilityTargets.sorted()
             : [targetIndex]
 
+        let chosenTargetName = squares[targetIndex]?.definition.name ?? NSLocalizedString("Empty square", comment: "")
         saveSnapshot()
         var currentSource = source
         var didAnything = false
@@ -608,8 +609,7 @@ final class BoardModel: ObservableObject {
             history.removeLast()
             canUndo = !history.isEmpty
             gameStatus = NSLocalizedString("Ability had no effect", comment: "")
-            specialAbilitySource = nil
-            specialAbilityTargets = []
+            clearSelection()
             return
         }
         if isKingInCheck(side: originalPiece.side) {
@@ -621,7 +621,7 @@ final class BoardModel: ObservableObject {
         let actionNames = actionBlocks.map { NSLocalizedString($0.effect.rawValue, comment: "") }.joined(separator: " + ")
         let targetSummary = executionTargets.count > 1
             ? "\(executionTargets.count) " + NSLocalizedString("targets", comment: "")
-            : (squares[targetIndex]?.definition.name ?? NSLocalizedString("Empty square", comment: ""))
+            : chosenTargetName
         moveLog.append("\(moveLog.count + 1). \(originalPiece.side.rawValue) \(originalPiece.definition.name) · \(actionNames) → \(targetSummary)")
         currentTurn = originalPiece.side == .white ? .black : .white
         clearSelection()
