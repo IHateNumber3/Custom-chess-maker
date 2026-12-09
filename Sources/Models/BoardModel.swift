@@ -430,15 +430,16 @@ final class BoardModel: ObservableObject {
             switch mode {
             case .nearestEnemy:
                 if let other = squares[index], other.side != piece.side,
-                   other.definition.name.lowercased() != "king" { targets.append(index) }
+                   !isRoyalPiece(other) { targets.append(index) }
             case .nearestAlly:
-                if index != source, let other = squares[index], other.side == piece.side { targets.append(index) }
+                if index != source, let other = squares[index], other.side == piece.side,
+                   !isRoyalPiece(other) { targets.append(index) }
             case .nearestAny:
                 if index != source, let other = squares[index],
-                   other.definition.name.lowercased() != "king" { targets.append(index) }
+                   !isRoyalPiece(other) { targets.append(index) }
             case .allEnemies:
                 if let other = squares[index], other.side != piece.side,
-                   other.definition.name.lowercased() != "king" { targets.append(index) }
+                   !isRoyalPiece(other) { targets.append(index) }
             case .allAllies:
                 if index != source, let other = squares[index], other.side == piece.side { targets.append(index) }
             case .nearestEmptySquare:
@@ -516,7 +517,7 @@ final class BoardModel: ObservableObject {
                 switch action.effect {
                 case .capture:
                     if let captured = squares[currentTarget], captured.side != actingPiece.side,
-                       captured.definition.name.lowercased() != "king" {
+                       !isRoyalPiece(captured) {
                         squares[currentTarget] = nil
                         if actingPiece.side == .white { capturedByWhite.append(captured) }
                         else { capturedByBlack.append(captured) }
@@ -524,7 +525,7 @@ final class BoardModel: ObservableObject {
                     }
                 case .push, .pull:
                     guard let target = squares[currentTarget], target.side != actingPiece.side,
-                          target.definition.name.lowercased() != "king" else { continue }
+                          !isRoyalPiece(target) else { continue }
                     let sx = currentSource % boardWidth, sy = currentSource / boardWidth
                     let tx = currentTarget % boardWidth, ty = currentTarget / boardWidth
                     let direction = action.effect == .push ? 1 : -1
@@ -544,7 +545,7 @@ final class BoardModel: ObservableObject {
                     }
                 case .swap:
                     guard currentTarget != currentSource, let target = squares[currentTarget],
-                          target.definition.name.lowercased() != "king" else { continue }
+                          !isRoyalPiece(target) else { continue }
                     let oldSource = currentSource
                     var movedTarget = target
                     var movedActor = actingPiece
@@ -568,7 +569,7 @@ final class BoardModel: ObservableObject {
                     let centerRank = currentTarget / boardWidth
                     let victims = squares.indices.filter { index in
                         guard let victim = squares[index], victim.side != actingPiece.side,
-                              victim.definition.name.lowercased() != "king" else { return false }
+                              !isRoyalPiece(victim) else { return false }
                         return max(abs(index % boardWidth - centerFile), abs(index / boardWidth - centerRank)) <= action.range
                     }
                     for victimIndex in victims {
@@ -680,7 +681,8 @@ final class BoardModel: ObservableObject {
                 let middleRank = startRank + dy
                 guard (0..<boardWidth).contains(middleFile), (0..<boardHeight).contains(middleRank) else { continue }
                 let middle = middleRank * boardWidth + middleFile
-                if let occupant = squares[middle], occupant.side != piece.side, squares[destination] == nil {
+                if let occupant = squares[middle], occupant.side != piece.side,
+                   !isRoyalPiece(occupant), squares[destination] == nil {
                     return middle
                 }
             }
@@ -698,17 +700,18 @@ final class BoardModel: ObservableObject {
             candidates = candidates.filter { checkerCaptureVictimIndex(from: index, to: $0, piece: piece) != nil }
         }
         guard squares.contains(where: {
-            $0?.side == piece.side && $0?.definition.name.lowercased() == "king"
+            $0?.side == piece.side && ($0?.definition.isRoyalTarget ?? false)
         }) else { return candidates }
 
         return candidates.filter { target in
-            if squares[target]?.definition.name.lowercased() == "king" { return false }
+            if let targetPiece = squares[target], isRoyalPiece(targetPiece) { return false }
             if isCastlingMove(from: index, to: target) {
                 return castlingDestinations(from: index).contains(target)
             }
             let victim = checkerCaptureVictimIndex(from: index, to: target, piece: piece)
             let captured = squares[target]
             let jumped = victim.flatMap { squares[$0] }
+            if let jumped, isRoyalPiece(jumped) { return false }
             if let victim { squares[victim] = nil }
             squares[target] = piece
             squares[index] = nil
@@ -776,24 +779,31 @@ final class BoardModel: ObservableObject {
         return safe
     }
 
+    private func isRoyalPiece(_ piece: BoardPiece) -> Bool {
+        piece.definition.isRoyalTarget
+    }
+
     private func isKingInCheck(side: PieceSide) -> Bool {
-        guard let kingIndex = squares.firstIndex(where: {
-            $0?.side == side && $0?.definition.name.lowercased() == "king"
-        }) else { return false }
+        let royalSquares = squares.indices.filter { index in
+            guard let piece = squares[index] else { return false }
+            return piece.side == side && isRoyalPiece(piece)
+        }
+        guard !royalSquares.isEmpty else { return false }
         let opponent: PieceSide = side == .white ? .black : .white
         for index in squares.indices {
             guard let attacker = squares[index], attacker.side == opponent else { continue }
-            if pseudoLegalMoves(from: index).contains(kingIndex) { return true }
+            let attackedSquares = Set(pseudoLegalMoves(from: index))
+            if royalSquares.contains(where: { attackedSquares.contains($0) }) { return true }
         }
         return false
     }
 
     private func refreshGameStatus() {
         let side = currentTurn
-        let hasKing = squares.contains(where: {
-            $0?.side == side && $0?.definition.name.lowercased() == "king"
+        let hasRoyalPiece = squares.contains(where: {
+            $0?.side == side && ($0?.definition.isRoyalTarget ?? false)
         })
-        guard hasKing else {
+        guard hasRoyalPiece else {
             gameStatus = "\(side.rawValue) to move"
             return
         }
