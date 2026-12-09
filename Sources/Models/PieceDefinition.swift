@@ -246,9 +246,12 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     var specialAttackBlocks: [SpecialAttackBlock] = []
     /// Royal pieces must remain safe; the side loses by checkmate, not by capture.
     var isRoyalTarget: Bool = false
+    /// Extra opening-only movement vectors. Each is available once per individual piece.
+    var firstSpecialMovesEnabled: Bool = false
+    var firstSpecialMoves: [MovementVector] = []
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType, showsOutline, usesTeamColor, usesCustomTeamColor, customTeamColorHex, promotionTargets, isStandardPawn, usesCheckersCapture, allowsChainCapture, customTeamWhiteColorHex, customTeamBlackColorHex, specialAttackBlocks, isRoyalTarget
+        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType, showsOutline, usesTeamColor, usesCustomTeamColor, customTeamColorHex, promotionTargets, isStandardPawn, usesCheckersCapture, allowsChainCapture, customTeamWhiteColorHex, customTeamBlackColorHex, specialAttackBlocks, isRoyalTarget, firstSpecialMovesEnabled, firstSpecialMoves
     }
 
     init(id: UUID = UUID(), name: String, symbol: String, movementKind: MovementKind,
@@ -257,7 +260,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
          shape: PieceShape = .glyph, color: PieceColor = .blue,
          mirrorsForBlack: Bool = false, mirrorsXForBlack: Bool = false,
          maxDistance: Int = 0, customColorHex: String? = nil, artworkBase64: String? = nil, artworkMimeType: String? = nil,
-         showsOutline: Bool = false, usesTeamColor: Bool = false, usesCustomTeamColor: Bool = false, customTeamColorHex: String? = nil, promotionTargets: [String] = [], isStandardPawn: Bool = false, usesCheckersCapture: Bool = false, allowsChainCapture: Bool = false, customTeamWhiteColorHex: String? = nil, customTeamBlackColorHex: String? = nil, specialAttackBlocks: [SpecialAttackBlock] = [], isRoyalTarget: Bool = false) {
+         showsOutline: Bool = false, usesTeamColor: Bool = false, usesCustomTeamColor: Bool = false, customTeamColorHex: String? = nil, promotionTargets: [String] = [], isStandardPawn: Bool = false, usesCheckersCapture: Bool = false, allowsChainCapture: Bool = false, customTeamWhiteColorHex: String? = nil, customTeamBlackColorHex: String? = nil, specialAttackBlocks: [SpecialAttackBlock] = [], isRoyalTarget: Bool = false, firstSpecialMovesEnabled: Bool = false, firstSpecialMoves: [MovementVector] = []) {
         self.id = id
         self.name = name
         self.symbol = symbol
@@ -286,6 +289,8 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         self.customTeamBlackColorHex = customTeamBlackColorHex
         self.specialAttackBlocks = specialAttackBlocks
         self.isRoyalTarget = isRoyalTarget
+        self.firstSpecialMovesEnabled = firstSpecialMovesEnabled
+        self.firstSpecialMoves = firstSpecialMoves
     }
 
     init(from decoder: Decoder) throws {
@@ -318,6 +323,8 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         customTeamBlackColorHex = try values.decodeIfPresent(String.self, forKey: .customTeamBlackColorHex)
         specialAttackBlocks = try values.decodeIfPresent([SpecialAttackBlock].self, forKey: .specialAttackBlocks) ?? []
         isRoyalTarget = try values.decodeIfPresent(Bool.self, forKey: .isRoyalTarget) ?? (name.lowercased() == "king")
+        firstSpecialMovesEnabled = try values.decodeIfPresent(Bool.self, forKey: .firstSpecialMovesEnabled) ?? false
+        firstSpecialMoves = try values.decodeIfPresent([MovementVector].self, forKey: .firstSpecialMoves) ?? []
     }
 
     func encode(to encoder: Encoder) throws {
@@ -350,6 +357,8 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         try values.encodeIfPresent(customTeamBlackColorHex, forKey: .customTeamBlackColorHex)
         try values.encode(specialAttackBlocks, forKey: .specialAttackBlocks)
         try values.encode(isRoyalTarget, forKey: .isRoyalTarget)
+        try values.encode(firstSpecialMovesEnabled, forKey: .firstSpecialMovesEnabled)
+        try values.encode(firstSpecialMoves, forKey: .firstSpecialMoves)
     }
 
     static let examples: [PieceDefinition] = [
