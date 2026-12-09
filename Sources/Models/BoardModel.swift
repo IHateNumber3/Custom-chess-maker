@@ -53,7 +53,7 @@ final class BoardModel: ObservableObject {
                       MovementVector(file: 1, rank: -2), MovementVector(file: 2, rank: -1)])
         let bishop = PieceDefinition(name: "Bishop", symbol: "♝", movementKind: .slide, vectors: diagonal)
         let queen = PieceDefinition(name: "Queen", symbol: "♛", movementKind: .slide, vectors: orthogonal + diagonal)
-        let king = PieceDefinition(name: "King", symbol: "♚", movementKind: .step, vectors: orthogonal + diagonal)
+        let king = PieceDefinition(name: "King", symbol: "♚", movementKind: .step, vectors: orthogonal + diagonal, isRoyalTarget: true)
         return [pawn, rook, knight, bishop, queen, king]
     }()
     private let libraryKey = "customChess.pieceLibrary.v1"
