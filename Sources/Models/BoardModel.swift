@@ -493,88 +493,103 @@ final class BoardModel: ObservableObject {
         guard squares.indices.contains(source), squares.indices.contains(targetIndex),
               let originalPiece = squares[source],
               specialAbilityTargets.contains(targetIndex) else { return }
-        let actionBlocks = originalPiece.definition.specialAttackBlocks.filter { $0.kind == .effect }
+        let blocks = originalPiece.definition.specialAttackBlocks
+        let actionBlocks = blocks.filter { $0.kind == .effect }
         guard !actionBlocks.isEmpty else { return }
 
+        let targetBlock = blocks.first(where: { $0.kind == .target })
+        let targetMode = targetBlock?.targetMode ?? .nearestEnemy
+        let executionTargets = (targetMode == .allEnemies || targetMode == .allAllies)
+            ? specialAbilityTargets.sorted()
+            : [targetIndex]
+
         saveSnapshot()
-        let targetName = squares[targetIndex]?.definition.name ?? NSLocalizedString("Empty square", comment: "")
         var currentSource = source
         var didAnything = false
 
-        for action in actionBlocks {
-            guard squares.indices.contains(currentSource), let actingPiece = squares[currentSource] else { continue }
-            switch action.effect {
-            case .capture:
-                if let captured = squares[targetIndex], captured.side != actingPiece.side,
-                   captured.definition.name.lowercased() != "king" {
-                    squares[targetIndex] = nil
-                    if actingPiece.side == .white { capturedByWhite.append(captured) }
-                    else { capturedByBlack.append(captured) }
+        for chosenTarget in executionTargets {
+            var currentTarget = chosenTarget
+            let originalTargetSquare = chosenTarget
+            for action in actionBlocks {
+                guard squares.indices.contains(currentSource), let actingPiece = squares[currentSource] else { continue }
+                switch action.effect {
+                case .capture:
+                    if let captured = squares[currentTarget], captured.side != actingPiece.side,
+                       captured.definition.name.lowercased() != "king" {
+                        squares[currentTarget] = nil
+                        if actingPiece.side == .white { capturedByWhite.append(captured) }
+                        else { capturedByBlack.append(captured) }
+                        didAnything = true
+                    }
+                case .push, .pull:
+                    guard let target = squares[currentTarget], target.side != actingPiece.side,
+                          target.definition.name.lowercased() != "king" else { continue }
+                    let sx = currentSource % boardWidth, sy = currentSource / boardWidth
+                    let tx = currentTarget % boardWidth, ty = currentTarget / boardWidth
+                    let direction = action.effect == .push ? 1 : -1
+                    let dx = (tx == sx ? 0 : (tx > sx ? 1 : -1)) * direction
+                    let dy = (ty == sy ? 0 : (ty > sy ? 1 : -1)) * direction
+                    let landingFile = tx + dx
+                    let landingRank = ty + dy
+                    guard (0..<boardWidth).contains(landingFile), (0..<boardHeight).contains(landingRank) else { continue }
+                    let landing = landingRank * boardWidth + landingFile
+                    if squares[landing] == nil {
+                        squares[currentTarget] = nil
+                        squares[landing] = target
+                        currentTarget = landing
+                        didAnything = true
+                    }
+                case .swap:
+                    guard currentTarget != currentSource, let target = squares[currentTarget],
+                          target.definition.name.lowercased() != "king" else { continue }
+                    let oldSource = currentSource
+                    squares[currentSource] = target
+                    squares[currentTarget] = actingPiece
+                    currentSource = currentTarget
+                    currentTarget = oldSource
                     didAnything = true
-                }
-            case .push, .pull:
-                guard let target = squares[targetIndex], target.side != actingPiece.side,
-                      target.definition.name.lowercased() != "king" else { continue }
-                let sx = currentSource % boardWidth, sy = currentSource / boardWidth
-                let tx = targetIndex % boardWidth, ty = targetIndex / boardWidth
-                let direction = action.effect == .push ? 1 : -1
-                let dx = (tx == sx ? 0 : (tx > sx ? 1 : -1)) * direction
-                let dy = (ty == sy ? 0 : (ty > sy ? 1 : -1)) * direction
-                let landingFile = tx + dx
-                let landingRank = ty + dy
-                guard (0..<boardWidth).contains(landingFile), (0..<boardHeight).contains(landingRank) else { continue }
-                let landing = landingRank * boardWidth + landingFile
-                if squares[landing] == nil {
-                    squares[targetIndex] = nil
-                    squares[landing] = target
-                    didAnything = true
-                }
-            case .swap:
-                guard targetIndex != currentSource, let target = squares[targetIndex],
-                      target.definition.name.lowercased() != "king" else { continue }
-                squares[currentSource] = target
-                squares[targetIndex] = actingPiece
-                currentSource = targetIndex
-                didAnything = true
-            case .teleport:
-                guard targetIndex != currentSource, squares[targetIndex] == nil else { continue }
-                squares[targetIndex] = actingPiece
-                squares[currentSource] = nil
-                currentSource = targetIndex
-                didAnything = true
-            case .burstCapture:
-                let centerFile = targetIndex % boardWidth
-                let centerRank = targetIndex / boardWidth
-                let victims = squares.indices.filter { index in
-                    guard let victim = squares[index], victim.side != actingPiece.side,
-                          victim.definition.name.lowercased() != "king" else { return false }
-                    return max(abs(index % boardWidth - centerFile), abs(index / boardWidth - centerRank)) <= action.range
-                }
-                for victimIndex in victims {
-                    guard let victim = squares[victimIndex] else { continue }
-                    squares[victimIndex] = nil
-                    if actingPiece.side == .white { capturedByWhite.append(victim) }
-                    else { capturedByBlack.append(victim) }
-                    didAnything = true
-                }
-            case .cloneSelf:
-                guard targetIndex != currentSource, squares[targetIndex] == nil else { continue }
-                squares[targetIndex] = BoardPiece(definition: actingPiece.definition, side: actingPiece.side)
-                didAnything = true
-            case .leapBehind:
-                guard let target = squares[targetIndex], target.side != actingPiece.side,
-                      target.definition.name.lowercased() != "king" else { continue }
-                let sx = currentSource % boardWidth, sy = currentSource / boardWidth
-                let tx = targetIndex % boardWidth, ty = targetIndex / boardWidth
-                let landingFile = tx + (tx == sx ? 0 : (tx > sx ? 1 : -1))
-                let landingRank = ty + (ty == sy ? 0 : (ty > sy ? 1 : -1))
-                guard (0..<boardWidth).contains(landingFile), (0..<boardHeight).contains(landingRank) else { continue }
-                let landing = landingRank * boardWidth + landingFile
-                if squares[landing] == nil {
-                    squares[landing] = actingPiece
+                case .teleport:
+                    guard currentTarget != currentSource, squares[currentTarget] == nil else { continue }
+                    squares[currentTarget] = actingPiece
                     squares[currentSource] = nil
-                    currentSource = landing
+                    currentSource = currentTarget
                     didAnything = true
+                case .burstCapture:
+                    let centerFile = currentTarget % boardWidth
+                    let centerRank = currentTarget / boardWidth
+                    let victims = squares.indices.filter { index in
+                        guard let victim = squares[index], victim.side != actingPiece.side,
+                              victim.definition.name.lowercased() != "king" else { return false }
+                        return max(abs(index % boardWidth - centerFile), abs(index / boardWidth - centerRank)) <= action.range
+                    }
+                    for victimIndex in victims {
+                        guard let victim = squares[victimIndex] else { continue }
+                        squares[victimIndex] = nil
+                        if actingPiece.side == .white { capturedByWhite.append(victim) }
+                        else { capturedByBlack.append(victim) }
+                        didAnything = true
+                    }
+                case .cloneSelf:
+                    let cloneSquare = squares[originalTargetSquare] == nil ? originalTargetSquare : currentTarget
+                    guard cloneSquare != currentSource, squares.indices.contains(cloneSquare),
+                          squares[cloneSquare] == nil else { continue }
+                    squares[cloneSquare] = BoardPiece(definition: actingPiece.definition, side: actingPiece.side)
+                    didAnything = true
+                case .leapBehind:
+                    guard let target = squares[currentTarget], target.side != actingPiece.side,
+                          target.definition.name.lowercased() != "king" else { continue }
+                    let sx = currentSource % boardWidth, sy = currentSource / boardWidth
+                    let tx = currentTarget % boardWidth, ty = currentTarget / boardWidth
+                    let landingFile = tx + (tx == sx ? 0 : (tx > sx ? 1 : -1))
+                    let landingRank = ty + (ty == sy ? 0 : (ty > sy ? 1 : -1))
+                    guard (0..<boardWidth).contains(landingFile), (0..<boardHeight).contains(landingRank) else { continue }
+                    let landing = landingRank * boardWidth + landingFile
+                    if squares[landing] == nil {
+                        squares[landing] = actingPiece
+                        squares[currentSource] = nil
+                        currentSource = landing
+                        didAnything = true
+                    }
                 }
             }
         }
@@ -594,7 +609,10 @@ final class BoardModel: ObservableObject {
         }
 
         let actionNames = actionBlocks.map { NSLocalizedString($0.effect.rawValue, comment: "") }.joined(separator: " + ")
-        moveLog.append("\(moveLog.count + 1). \(originalPiece.side.rawValue) \(originalPiece.definition.name) · \(actionNames) → \(targetName)")
+        let targetSummary = executionTargets.count > 1
+            ? String(format: NSLocalizedString("%lld targets", comment: ""), executionTargets.count)
+            : (squares[targetIndex]?.definition.name ?? NSLocalizedString("Empty square", comment: ""))
+        moveLog.append("\(moveLog.count + 1). \(originalPiece.side.rawValue) \(originalPiece.definition.name) · \(actionNames) → \(targetSummary)")
         currentTurn = originalPiece.side == .white ? .black : .white
         clearSelection()
         refreshGameStatus()
