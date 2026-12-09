@@ -314,3 +314,6 @@
 "targets" = "цілей";
 "Important piece (must be checkmated)" = "Важлива фігура (її потрібно поставити під мат)";
 "This piece cannot be captured. The opponent must checkmate it, just like a king." = "Цю фігуру не можна просто взяти. Суперник має поставити її під мат, як короля.";
+"First special moves" = "Перші особливі ходи";
+"Enable first special moves" = "Перший особливий хід (увімк./вимк.)";
+"Each listed move can be used once by each piece, then disappears for that piece. Regular movement stays available." = "Кожен доданий хід можна використати один раз кожною такою фігурою. Після використання він зникає; звичайні ходи залишаються.";
