@@ -273,3 +273,7 @@
 "Range: %lld" = "Радіус: %lld";
 "Add block" = "Додати блок";
 "No ability yet. Add blocks to build one." = "Здатність ще не створена. Додай блоки.";
+
+"No valid ability targets" = "Немає доступних цілей для здатності";
+"Ability ready · choose a highlighted target" = "Здатність готова · вибери підсвічену ціль";
+"Ability would leave your king in check" = "Після здатності твій король опиниться під шахом";
