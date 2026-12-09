@@ -805,43 +805,134 @@ struct PieceWorkshopScreen: View {
                 }
 
                 Section("Special ability · block builder") {
-                    Text("Activated by tapping your already-selected custom piece a second time during a match.")
+                    Text("Build a sequence: event → target → conditions → actions. Add several actions and reorder them to create combinations.")
                         .font(.caption).foregroundStyle(.secondary)
+
                     ForEach(specialAttackBlocks.indices, id: \.self) { index in
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Image(systemName: specialAttackBlocks[index].kind.symbol).frame(width: 26)
-                                Text(LocalizedStringKey(specialAttackBlocks[index].kind.rawValue)).font(.subheadline.weight(.semibold))
+                        VStack(alignment: .leading, spacing: 9) {
+                            HStack(spacing: 9) {
+                                Image(systemName: specialAttackBlocks[index].kind.symbol)
+                                    .font(.headline)
+                                    .foregroundStyle(blockColor(specialAttackBlocks[index].kind))
+                                    .frame(width: 28, height: 28)
+                                    .background(blockColor(specialAttackBlocks[index].kind).opacity(0.13), in: RoundedRectangle(cornerRadius: 8))
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(LocalizedStringKey(specialAttackBlocks[index].kind.title))
+                                        .font(.subheadline.weight(.semibold))
+                                    Text("BLOCK \(index + 1)")
+                                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                                        .foregroundStyle(.secondary)
+                                }
                                 Spacer()
-                                Button(role: .destructive) { specialAttackBlocks.remove(at: index) } label: { Image(systemName: "trash") }
+                                Button(role: .destructive) {
+                                    specialAttackBlocks.remove(at: index)
+                                } label: { Image(systemName: "trash") }
                                     .buttonStyle(.borderless)
                             }
+
+                            if specialAttackBlocks[index].kind == .target {
+                                Picker("Target", selection: $specialAttackBlocks[index].targetMode) {
+                                    ForEach(SpecialAttackTargetMode.allCases) { mode in
+                                        Text(LocalizedStringKey(mode.rawValue)).tag(mode)
+                                    }
+                                }
+                                Stepper("Search radius: \(specialAttackBlocks[index].range)", value: $specialAttackBlocks[index].range, in: 1...20)
+                            }
+
+                            if specialAttackBlocks[index].kind == .condition {
+                                Picker("Condition", selection: $specialAttackBlocks[index].condition) {
+                                    ForEach(SpecialAttackCondition.allCases) { condition in
+                                        Text(LocalizedStringKey(condition.rawValue)).tag(condition)
+                                    }
+                                }
+                                Stepper("Check radius: \(specialAttackBlocks[index].range)", value: $specialAttackBlocks[index].range, in: 1...20)
+                            }
+
                             if specialAttackBlocks[index].kind == .effect {
-                                Picker("Effect", selection: $specialAttackBlocks[index].effect) {
-                                    ForEach(SpecialAttackEffect.allCases) { effect in Text(LocalizedStringKey(effect.rawValue)).tag(effect) }
+                                Picker("Action", selection: $specialAttackBlocks[index].effect) {
+                                    ForEach(SpecialAttackEffect.allCases) { effect in
+                                        Text(LocalizedStringKey(effect.rawValue)).tag(effect)
+                                    }
+                                }
+                                if specialAttackBlocks[index].effect == .burstCapture {
+                                    Stepper("Burst radius: \(specialAttackBlocks[index].range)", value: $specialAttackBlocks[index].range, in: 1...20)
                                 }
                             }
-                            if specialAttackBlocks[index].kind == .condition || specialAttackBlocks[index].kind == .target {
-                                Stepper("Range: \(specialAttackBlocks[index].range)", value: $specialAttackBlocks[index].range, in: 1...20)
-                            }
+
                             HStack {
-                                Button { if index > 0 { specialAttackBlocks.swapAt(index, index - 1) } } label: { Image(systemName: "arrow.up") }.disabled(index == 0)
-                                Button { if index + 1 < specialAttackBlocks.count { specialAttackBlocks.swapAt(index, index + 1) } } label: { Image(systemName: "arrow.down") }.disabled(index + 1 >= specialAttackBlocks.count)
-                            }.buttonStyle(.borderless).font(.caption)
+                                Button { if index > 0 { specialAttackBlocks.swapAt(index, index - 1) } } label: {
+                                    Label("Move up", systemImage: "arrow.up")
+                                }.disabled(index == 0)
+                                Button { if index + 1 < specialAttackBlocks.count { specialAttackBlocks.swapAt(index, index + 1) } } label: {
+                                    Label("Move down", systemImage: "arrow.down")
+                                }.disabled(index + 1 >= specialAttackBlocks.count)
+                                Spacer()
+                            }
+                            .buttonStyle(.borderless)
+                            .font(.caption)
                         }
-                        .padding(10)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+                        .padding(11)
+                        .background(blockColor(specialAttackBlocks[index].kind).opacity(0.075), in: RoundedRectangle(cornerRadius: 13))
+                        .overlay(RoundedRectangle(cornerRadius: 13).stroke(blockColor(specialAttackBlocks[index].kind).opacity(0.22), lineWidth: 1))
                     }
+
                     Menu {
                         ForEach(SpecialAttackBlockKind.allCases) { kind in
-                            Button { specialAttackBlocks.append(SpecialAttackBlock(kind: kind)) } label: {
-                                Label(LocalizedStringKey(kind.rawValue), systemImage: kind.symbol)
+                            Button {
+                                specialAttackBlocks.append(SpecialAttackBlock(kind: kind))
+                            } label: {
+                                Label(LocalizedStringKey(kind.title), systemImage: kind.symbol)
                             }
-                            .disabled(kind == .effect && specialAttackBlocks.contains(where: { $0.kind == .effect }))
+                            .disabled((kind == .event || kind == .target || kind == .finish) &&
+                                      specialAttackBlocks.contains(where: { $0.kind == kind }))
                         }
-                    } label: { Label("Add block", systemImage: "plus.circle.fill") }
+                    } label: {
+                        Label("Add logic block", systemImage: "plus.circle.fill")
+                            .font(.subheadline.weight(.semibold))
+                    }
+
+                    VStack(alignment: .leading, spacing: 7) {
+                        Text("STARTER ABILITIES").font(.caption2.weight(.bold)).foregroundStyle(.secondary)
+                        Button("Shockwave") {
+                            specialAttackBlocks = [
+                                SpecialAttackBlock(kind: .event),
+                                SpecialAttackBlock(kind: .target, range: 3, targetMode: .allEnemies),
+                                SpecialAttackBlock(kind: .condition, range: 3, condition: .enemyInRange),
+                                SpecialAttackBlock(kind: .effect, effect: .burstCapture, range: 1),
+                                SpecialAttackBlock(kind: .finish)
+                            ]
+                        }
+                        Button("Gravity pull") {
+                            specialAttackBlocks = [
+                                SpecialAttackBlock(kind: .event),
+                                SpecialAttackBlock(kind: .target, range: 5, targetMode: .nearestEnemy),
+                                SpecialAttackBlock(kind: .condition, range: 5, condition: .targetIsEnemy),
+                                SpecialAttackBlock(kind: .effect, effect: .pull),
+                                SpecialAttackBlock(kind: .effect, effect: .swap),
+                                SpecialAttackBlock(kind: .finish)
+                            ]
+                        }
+                        Button("Mirror step") {
+                            specialAttackBlocks = [
+                                SpecialAttackBlock(kind: .event),
+                                SpecialAttackBlock(kind: .target, range: 4, targetMode: .nearestEnemy),
+                                SpecialAttackBlock(kind: .effect, effect: .swap),
+                                SpecialAttackBlock(kind: .effect, effect: .leapBehind),
+                                SpecialAttackBlock(kind: .finish)
+                            ]
+                        }
+                        Button("Clone") {
+                            specialAttackBlocks = [
+                                SpecialAttackBlock(kind: .event),
+                                SpecialAttackBlock(kind: .target, range: 3, targetMode: .nearestEmptySquare),
+                                SpecialAttackBlock(kind: .effect, effect: .cloneSelf),
+                                SpecialAttackBlock(kind: .finish)
+                            ]
+                        }
+                    }
                     if specialAttackBlocks.isEmpty {
-                        Text("No ability yet. Add blocks to build one.").font(.caption).foregroundStyle(.secondary)
+                        Text("No ability yet. Add blocks to build one.")
+                            .font(.caption).foregroundStyle(.secondary)
                     }
                 }
 
@@ -960,6 +1051,16 @@ struct PieceWorkshopScreen: View {
             .tint(Color(red: 0.506, green: 0.714, blue: 0.294))
             .navigationTitle("Piece workshop")
             .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    private func blockColor(_ kind: SpecialAttackBlockKind) -> Color {
+        switch kind {
+        case .event: return .purple
+        case .condition: return .orange
+        case .target: return .blue
+        case .effect: return .green
+        case .finish: return .secondary
         }
     }
 
