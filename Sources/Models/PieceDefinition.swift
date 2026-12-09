@@ -96,9 +96,9 @@ enum PieceColor: String, CaseIterable, Identifiable, Codable {
 
 enum SpecialAttackBlockKind: String, CaseIterable, Identifiable, Codable {
     case event = "When activated"
-    case condition = "If an enemy is in range"
-    case target = "Choose nearest enemy"
-    case effect = "Apply effect"
+    case condition = "Check condition"
+    case target = "Choose target"
+    case effect = "Perform action"
     case finish = "Finish ability"
     var id: String { rawValue }
     var symbol: String {
@@ -111,18 +111,83 @@ enum SpecialAttackBlockKind: String, CaseIterable, Identifiable, Codable {
         }
     }
 }
+
+enum SpecialAttackTargetMode: String, CaseIterable, Identifiable, Codable {
+    case nearestEnemy = "Nearest enemy"
+    case nearestAlly = "Nearest ally"
+    case nearestAny = "Nearest other piece"
+    case allEnemies = "All enemies in range"
+    case allAllies = "All allies in range"
+    case nearestEmptySquare = "Nearest empty square"
+    case selfPiece = "This piece"
+    var id: String { rawValue }
+}
+
+enum SpecialAttackCondition: String, CaseIterable, Identifiable, Codable {
+    case always = "Always"
+    case enemyInRange = "At least one enemy is nearby"
+    case allyInRange = "At least one ally is nearby"
+    case targetIsEnemy = "Target is an enemy"
+    case targetIsAlly = "Target is an ally"
+    case targetSquareEmpty = "Target square is empty"
+    var id: String { rawValue }
+}
+
 enum SpecialAttackEffect: String, CaseIterable, Identifiable, Codable {
     case capture = "Capture target"
     case push = "Push target away"
+    case pull = "Pull target closer"
     case swap = "Swap places with target"
-    case teleport = "Move to target square"
+    case teleport = "Teleport to target square"
+    case burstCapture = "Capture enemies around target"
+    case cloneSelf = "Create a copy on target square"
+    case leapBehind = "Leap behind target"
     var id: String { rawValue }
 }
+
 struct SpecialAttackBlock: Identifiable, Codable, Hashable {
     var id = UUID()
     var kind: SpecialAttackBlockKind
     var effect: SpecialAttackEffect = .capture
     var range: Int = 3
+    var targetMode: SpecialAttackTargetMode = .nearestEnemy
+    var condition: SpecialAttackCondition = .always
+
+    private enum CodingKeys: String, CodingKey {
+        case id, kind, effect, range, targetMode, condition
+    }
+
+    init(id: UUID = UUID(), kind: SpecialAttackBlockKind,
+         effect: SpecialAttackEffect = .capture, range: Int = 3,
+         targetMode: SpecialAttackTargetMode = .nearestEnemy,
+         condition: SpecialAttackCondition = .always) {
+        self.id = id
+        self.kind = kind
+        self.effect = effect
+        self.range = max(1, min(20, range))
+        self.targetMode = targetMode
+        self.condition = condition
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        kind = try values.decode(SpecialAttackBlockKind.self, forKey: .kind)
+        effect = try values.decodeIfPresent(SpecialAttackEffect.self, forKey: .effect) ?? .capture
+        range = max(1, min(20, try values.decodeIfPresent(Int.self, forKey: .range) ?? 3))
+        targetMode = try values.decodeIfPresent(SpecialAttackTargetMode.self, forKey: .targetMode) ?? .nearestEnemy
+        condition = try values.decodeIfPresent(SpecialAttackCondition.self, forKey: .condition) ?? .always
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(id, forKey: .id)
+        try values.encode(kind, forKey: .kind)
+        try values.encode(effect, forKey: .effect)
+        try values.encode(range, forKey: .range)
+        try values.encode(targetMode, forKey: .targetMode)
+        try values.encode(condition, forKey: .condition)
+    }
 }
 
 struct MovementVector: Identifiable, Codable, Hashable {
