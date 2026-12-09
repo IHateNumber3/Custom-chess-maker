@@ -314,3 +314,6 @@
 "targets" = "целей";
 "Important piece (must be checkmated)" = "Важная фигура (её нужно поставить под мат)";
 "This piece cannot be captured. The opponent must checkmate it, just like a king." = "Эту фигуру нельзя просто взять. Противник должен поставить её под мат, как короля.";
+"First special moves" = "Первые особые ходы";
+"Enable first special moves" = "Первый особый ход (вкл./выкл.)";
+"Each listed move can be used once by each piece, then disappears for that piece. Regular movement stays available." = "Каждый добавленный ход можно использовать один раз каждой такой фигурой. После использования он исчезает; обычные ходы остаются.";
