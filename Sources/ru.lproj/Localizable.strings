@@ -323,3 +323,7 @@
 "Move type" = "Тип хода";
 "Use piece default" = "По умолчанию фигуры";
 "Special move range: %lld" = "Дальность особого хода: %lld";
+
+
+"Can participate in castling" = "Можно рокироваться";
+"Enable this for a custom royal piece or a custom rook that may take part in castling." = "Включи для кастомной важной фигуры или кастомной ладьи, которые могут участвовать в рокировке."
