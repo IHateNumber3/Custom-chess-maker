@@ -96,11 +96,20 @@ enum PieceColor: String, CaseIterable, Identifiable, Codable {
 
 enum SpecialAttackBlockKind: String, CaseIterable, Identifiable, Codable {
     case event = "When activated"
-    case condition = "Check condition"
-    case target = "Choose target"
-    case effect = "Perform action"
+    case condition = "If an enemy is in range"
+    case target = "Choose nearest enemy"
+    case effect = "Apply effect"
     case finish = "Finish ability"
     var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .event: return "When activated"
+        case .condition: return "Condition"
+        case .target: return "Target"
+        case .effect: return "Action"
+        case .finish: return "Finish ability"
+        }
+    }
     var symbol: String {
         switch self {
         case .event: return "hand.tap.fill"
