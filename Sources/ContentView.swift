@@ -478,6 +478,7 @@ struct PieceWorkshopScreen: View {
     @State private var selectedMovementVectorIndex: Int? = 0
     @State private var selectedCaptureVectorIndex: Int? = 0
     @State private var specialAttackBlocks: [SpecialAttackBlock] = []
+    @State private var isRoyalTarget = false
     @State private var movementGridRange = 3
     @State private var captureGridRange = 3
 
@@ -507,7 +508,8 @@ struct PieceWorkshopScreen: View {
                         allowsChainCapture: allowsChainCapture,
                         customTeamWhiteColorHex: usesCustomTeamColor ? colorHex(teamWhiteColor) : nil,
                         customTeamBlackColorHex: usesCustomTeamColor ? colorHex(teamBlackColor) : nil,
-                        specialAttackBlocks: specialAttackBlocks)
+                        specialAttackBlocks: specialAttackBlocks,
+                        isRoyalTarget: isRoyalTarget)
     }
 
     var body: some View {
@@ -530,6 +532,9 @@ struct PieceWorkshopScreen: View {
                 Section("Appearance") {
                     TextField("Piece name", text: $customName)
                     TextField("Symbol (text character)", text: $customSymbol)
+                    Toggle("Important piece (must be checkmated)", isOn: $isRoyalTarget)
+                    Text("This piece cannot be captured. The opponent must checkmate it, just like a king.")
+                        .font(.caption).foregroundStyle(.secondary)
                     Picker("Shape", selection: $pieceShape) {
                         ForEach(PieceShape.allCases) { shape in
                             Text(LocalizedStringKey(shape.rawValue)).tag(shape)
@@ -992,6 +997,8 @@ struct PieceWorkshopScreen: View {
                         mirrorsXForBlack = false
                         maxDistance = 0
                         customPromotionTargets = []
+                        specialAttackBlocks = []
+                        isRoyalTarget = false
                     } label: {
                         Label("Create new piece", systemImage: "plus")
                     }
@@ -1159,6 +1166,7 @@ struct PieceWorkshopScreen: View {
         maxDistance = piece.maxDistance
         customPromotionTargets = piece.promotionTargets
         specialAttackBlocks = piece.specialAttackBlocks
+        isRoyalTarget = piece.isRoyalTarget
         artworkBase64 = piece.artworkBase64
         artworkMimeType = piece.artworkMimeType
         showsOutline = piece.showsOutline
