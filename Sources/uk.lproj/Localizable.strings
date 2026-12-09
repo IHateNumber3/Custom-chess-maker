@@ -323,3 +323,7 @@
 "Move type" = "Тип ходу";
 "Use piece default" = "За замовчуванням фігури";
 "Special move range: %lld" = "Дальність особливого ходу: %lld";
+
+
+"Can participate in castling" = "Може брати участь у рокіруванні";
+"Enable this for a custom royal piece or a custom rook that may take part in castling." = "Увімкни для власної важливої фігури або власної тури, які можуть брати участь у рокіруванні."
