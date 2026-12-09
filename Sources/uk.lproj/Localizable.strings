@@ -317,3 +317,9 @@
 "First special moves" = "Перші особливі ходи";
 "Enable first special moves" = "Перший особливий хід (увімк./вимк.)";
 "Each listed move can be used once by each piece, then disappears for that piece. Regular movement stays available." = "Кожен доданий хід можна використати один раз кожною такою фігурою. Після використання він зникає; звичайні ходи залишаються.";
+"Special move %lld" = "Особливий хід %lld";
+"Add first special move" = "Додати особливий хід";
+"Special move settings %lld" = "Налаштування особливого ходу %lld";
+"Move type" = "Тип ходу";
+"Use piece default" = "За замовчуванням фігури";
+"Special move range: %lld" = "Дальність особливого ходу: %lld";
