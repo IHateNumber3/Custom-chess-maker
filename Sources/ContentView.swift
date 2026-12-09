@@ -480,6 +480,9 @@ struct PieceWorkshopScreen: View {
     @State private var selectedCaptureVectorIndex: Int? = 0
     @State private var specialAttackBlocks: [SpecialAttackBlock] = []
     @State private var isRoyalTarget = false
+    @State private var firstSpecialMovesEnabled = false
+    @State private var firstSpecialMoves: [MovementVector] = []
+    @State private var selectedFirstSpecialMoveIndex: Int? = 0
     @State private var movementGridRange = 3
     @State private var captureGridRange = 3
 
@@ -510,7 +513,9 @@ struct PieceWorkshopScreen: View {
                         customTeamWhiteColorHex: usesCustomTeamColor ? colorHex(teamWhiteColor) : nil,
                         customTeamBlackColorHex: usesCustomTeamColor ? colorHex(teamBlackColor) : nil,
                         specialAttackBlocks: specialAttackBlocks,
-                        isRoyalTarget: isRoyalTarget)
+                        isRoyalTarget: isRoyalTarget,
+                        firstSpecialMovesEnabled: firstSpecialMovesEnabled,
+                        firstSpecialMoves: firstSpecialMoves)
     }
 
     var body: some View {
@@ -614,6 +619,66 @@ struct PieceWorkshopScreen: View {
                         .font(.caption).foregroundStyle(.secondary)
                 } header: {
                     Text("Movement rules")
+                }
+
+
+                Section("First special moves") {
+                    Toggle("Enable first special moves", isOn: $firstSpecialMovesEnabled)
+                    Text("Each listed move can be used once by each piece, then disappears for that piece. Regular movement stays available.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if firstSpecialMovesEnabled {
+                        ForEach(firstSpecialMoves.indices, id: \.self) { index in
+                            HStack {
+                                Button {
+                                    selectedFirstSpecialMoveIndex = index
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text("Special move \(index + 1)").font(.headline)
+                                        Text("X: \(firstSpecialMoves[index].file)   Y: \(-firstSpecialMoves[index].rank) · \((firstSpecialMoves[index].movementKind ?? movementKind).rawValue)")
+                                            .font(.caption.monospaced()).foregroundStyle(.secondary)
+                                    }.frame(maxWidth: .infinity, alignment: .leading)
+                                }.buttonStyle(.plain)
+                                if selectedFirstSpecialMoveIndex == index {
+                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.blue)
+                                }
+                                Button(role: .destructive) {
+                                    firstSpecialMoves.remove(at: index)
+                                    selectedFirstSpecialMoveIndex = firstSpecialMoves.isEmpty ? nil : min(index, firstSpecialMoves.count - 1)
+                                } label: { Image(systemName: "trash") }.buttonStyle(.borderless)
+                            }
+                        }
+                        Button {
+                            firstSpecialMoves.append(MovementVector(file: 2, rank: 1, movementKind: .jump))
+                            selectedFirstSpecialMoveIndex = firstSpecialMoves.count - 1
+                        } label: {
+                            Label("Add first special move", systemImage: "plus.circle")
+                        }
+                        if let index = selectedFirstSpecialMoveIndex, firstSpecialMoves.indices.contains(index) {
+                            Divider()
+                            Text("Special move settings \(index + 1)").font(.subheadline.weight(.semibold))
+                            Stepper("X: \(firstSpecialMoves[index].file)", value: $firstSpecialMoves[index].file, in: -20...20)
+                            Stepper("Y: \(-firstSpecialMoves[index].rank)", value: Binding(
+                                get: { -firstSpecialMoves[index].rank },
+                                set: { firstSpecialMoves[index].rank = -$0 }
+                            ), in: -20...20)
+                            Picker("Move type", selection: Binding<MovementKind?>(
+                                get: { firstSpecialMoves[index].movementKind },
+                                set: { firstSpecialMoves[index].movementKind = $0 }
+                            )) {
+                                Text("Use piece default").tag(nil as MovementKind?)
+                                ForEach(MovementKind.allCases) { kind in
+                                    Text(LocalizedStringKey(kind.rawValue)).tag(Optional(kind))
+                                }
+                            }
+                            if (firstSpecialMoves[index].movementKind ?? movementKind) == .slide {
+                                Stepper("Special move range: \(firstSpecialMoves[index].maxDistance ?? maxDistance)",
+                                        value: Binding(
+                                            get: { firstSpecialMoves[index].maxDistance ?? maxDistance },
+                                            set: { firstSpecialMoves[index].maxDistance = $0 }
+                                        ), in: 0...20)
+                            }
+                        }
+                    }
                 }
 
                 Section("Visual movement editor") {
@@ -1000,6 +1065,9 @@ struct PieceWorkshopScreen: View {
                         customPromotionTargets = []
                         specialAttackBlocks = []
                         isRoyalTarget = false
+                        firstSpecialMovesEnabled = false
+                        firstSpecialMoves = []
+                        selectedFirstSpecialMoveIndex = 0
                     } label: {
                         Label("Create new piece", systemImage: "plus")
                     }
@@ -1231,6 +1299,9 @@ struct PieceWorkshopScreen: View {
         customPromotionTargets = piece.promotionTargets
         specialAttackBlocks = piece.specialAttackBlocks
         isRoyalTarget = piece.isRoyalTarget
+        firstSpecialMovesEnabled = piece.firstSpecialMovesEnabled
+        firstSpecialMoves = piece.firstSpecialMoves
+        selectedFirstSpecialMoveIndex = firstSpecialMoves.isEmpty ? nil : 0
         artworkBase64 = piece.artworkBase64
         artworkMimeType = piece.artworkMimeType
         showsOutline = piece.showsOutline
