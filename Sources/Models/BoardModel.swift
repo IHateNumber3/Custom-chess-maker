@@ -300,14 +300,14 @@ final class BoardModel: ObservableObject {
                 squares[origin] = nil
 
                 var castleNotation = ""
-                if movingPiece.definition.name.lowercased() == "king",
+                if movingPiece.definition.isRoyalTarget && movingPiece.definition.canCastle,
                    abs((index % boardWidth) - (origin % boardWidth)) == 2,
                    boardWidth == 8, boardHeight == 8 {
                     let rank = origin / boardWidth
                     let kingSide = index % boardWidth > origin % boardWidth
                     let rookOrigin = rank * boardWidth + (kingSide ? 7 : 0)
                     let rookDestination = rank * boardWidth + (kingSide ? 5 : 3)
-                    if var rook = squares[rookOrigin] {
+                    if var rook = squares[rookOrigin], rook.definition.canCastle {
                         rook.hasMoved = true
                         squares[rookDestination] = rook
                         squares[rookOrigin] = nil
@@ -734,7 +734,7 @@ final class BoardModel: ObservableObject {
         guard boardWidth == 8, boardHeight == 8,
               origin / boardWidth == destination / boardWidth,
               let king = squares[origin],
-              king.definition.name.lowercased() == "king" else { return false }
+              king.definition.isRoyalTarget, king.definition.canCastle else { return false }
         return abs((destination % boardWidth) - (origin % boardWidth)) == 2
     }
 
@@ -742,7 +742,7 @@ final class BoardModel: ObservableObject {
         guard boardWidth == 8, boardHeight == 8,
               squares.indices.contains(index),
               let king = squares[index],
-              king.definition.name.lowercased() == "king",
+              king.definition.isRoyalTarget, king.definition.canCastle,
               !king.hasMoved,
               index % boardWidth == 4,
               index / boardWidth == (king.side == .white ? 7 : 0),
@@ -756,7 +756,7 @@ final class BoardModel: ObservableObject {
             let rookIndex = rank * boardWidth + rookFile
             guard let rook = squares[rookIndex],
                   rook.side == king.side,
-                  rook.definition.name.lowercased() == "rook",
+                  rook.definition.canCastle,
                   !rook.hasMoved else { continue }
 
             let requiredEmptyFiles = kingSide ? [5, 6] : [1, 2, 3]
