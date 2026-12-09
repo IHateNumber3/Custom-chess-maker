@@ -30,6 +30,8 @@ final class BoardModel: ObservableObject {
     @Published var spawnMode = false
     @Published var pendingPromotion: PromotionRequest?
     @Published var chainCaptureSquare: Int?
+    @Published var specialAbilitySource: Int?
+    @Published var specialAbilityTargets: Set<Int> = []
     private var chainOrigin: Int?
     private var chainMovingName: String?
     private var chainCaptureNote = ""
@@ -256,7 +258,28 @@ final class BoardModel: ObservableObject {
         }
         if gameStatus == "Stalemate" || gameStatus.hasPrefix("Checkmate") { return }
 
+        if let source = specialAbilitySource {
+            if specialAbilityTargets.contains(index) {
+                performSpecialAbility(from: source, to: index)
+                return
+            }
+            if index == source {
+                specialAbilitySource = nil
+                specialAbilityTargets = []
+                if let piece = squares[source] { selectSquare(source) }
+                return
+            }
+            specialAbilitySource = nil
+            specialAbilityTargets = []
+        }
+
         if let origin = selectedSquare, let movingPiece = squares[origin] {
+            if index == origin,
+               !movingPiece.definition.specialAttackBlocks.isEmpty,
+               movingPiece.definition.specialAttackBlocks.contains(where: { $0.kind == .effect }) {
+                activateSpecialAbility(at: origin)
+                return
+            }
             if chainCaptureSquare != nil && !legalTargets.contains(index) { return }
             if legalTargets.contains(index) {
                 let jumpedIndex = checkerCaptureVictimIndex(from: origin, to: index, piece: movingPiece)
@@ -389,6 +412,87 @@ final class BoardModel: ObservableObject {
             PieceDefinition(name: "Bishop", symbol: "♝", movementKind: .slide, vectors: diagonal)
         ]
     }
+    private func activateSpecialAbility(at source: Int) {
+        guard squares.indices.contains(source), let piece = squares[source] else { return }
+        let blocks = piece.definition.specialAttackBlocks
+        guard let effectBlock = blocks.first(where: { $0.kind == .effect }) else { return }
+        let configuredRange = blocks.first(where: { $0.kind == .condition || $0.kind == .target })?.range ?? 3
+        let effect = effectBlock.effect
+        var targets = Set<Int>()
+        let sourceFile = source % boardWidth
+        let sourceRank = source / boardWidth
+        for index in squares.indices where index != source {
+            let file = index % boardWidth
+            let rank = index / boardWidth
+            let distance = max(abs(file - sourceFile), abs(rank - sourceRank))
+            guard distance > 0, distance <= configuredRange else { continue }
+            switch effect {
+            case .capture, .push, .swap:
+                guard let target = squares[index], target.side != piece.side,
+                      target.definition.name.lowercased() != "king" else { continue }
+                if effect == .push {
+                    let dx = file == sourceFile ? 0 : (file > sourceFile ? 1 : -1)
+                    let dy = rank == sourceRank ? 0 : (rank > sourceRank ? 1 : -1)
+                    let landingFile = file + dx
+                    let landingRank = rank + dy
+                    guard (0..<boardWidth).contains(landingFile), (0..<boardHeight).contains(landingRank),
+                          squares[landingRank * boardWidth + landingFile] == nil else { continue }
+                }
+                targets.insert(index)
+            case .teleport:
+                if squares[index] == nil { targets.insert(index) }
+            }
+        }
+        guard !targets.isEmpty else {
+            gameStatus = "No valid ability targets"
+            return
+        }
+        specialAbilitySource = source
+        specialAbilityTargets = targets
+        selectedSquare = source
+        legalTargets = []
+        gameStatus = "Ability ready · choose a highlighted target"
+    }
+
+    private func performSpecialAbility(from source: Int, to targetIndex: Int) {
+        guard squares.indices.contains(source), squares.indices.contains(targetIndex),
+              let piece = squares[source],
+              let effect = piece.definition.specialAttackBlocks.first(where: { $0.kind == .effect })?.effect,
+              specialAbilityTargets.contains(targetIndex) else { return }
+        saveSnapshot()
+        let targetName = squares[targetIndex]?.definition.name ?? "square"
+        switch effect {
+        case .capture:
+            guard let captured = squares[targetIndex], captured.side != piece.side else { return }
+            squares[targetIndex] = nil
+            if piece.side == .white { capturedByWhite.append(captured) }
+            else { capturedByBlack.append(captured) }
+        case .push:
+            guard let targetPiece = squares[targetIndex] else { return }
+            let sx = source % boardWidth, sy = source / boardWidth
+            let tx = targetIndex % boardWidth, ty = targetIndex / boardWidth
+            let dx = tx == sx ? 0 : (tx > sx ? 1 : -1)
+            let dy = ty == sy ? 0 : (ty > sy ? 1 : -1)
+            let landing = (ty + dy) * boardWidth + (tx + dx)
+            guard (0..<boardWidth).contains(tx + dx), (0..<boardHeight).contains(ty + dy),
+                  squares[landing] == nil else { history.removeLast(); canUndo = !history.isEmpty; return }
+            squares[targetIndex] = nil
+            squares[landing] = targetPiece
+        case .swap:
+            guard let targetPiece = squares[targetIndex], targetPiece.side != piece.side else { return }
+            squares[targetIndex] = piece
+            squares[source] = targetPiece
+        case .teleport:
+            guard squares[targetIndex] == nil else { return }
+            squares[targetIndex] = piece
+            squares[source] = nil
+        }
+        moveLog.append("\(moveLog.count + 1). \(piece.side.rawValue) \(piece.definition.name) · Ability: \(effect.rawValue) → \(targetName)")
+        currentTurn = piece.side == .white ? .black : .white
+        clearSelection()
+        refreshGameStatus()
+    }
+
     private func selectSquare(_ index: Int) {
         selectedSquare = index
         legalTargets = Set(legalMoves(from: index))
@@ -397,6 +501,8 @@ final class BoardModel: ObservableObject {
     private func clearSelection() {
         selectedSquare = nil
         legalTargets = []
+        specialAbilitySource = nil
+        specialAbilityTargets = []
     }
 
     private func squareName(_ index: Int) -> String {
