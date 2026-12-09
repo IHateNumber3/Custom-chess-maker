@@ -380,14 +380,16 @@ struct BoardPiece: Identifiable, Codable, Hashable {
     var definition: PieceDefinition
     var side: PieceSide
     var hasMoved: Bool = false
+    var usedFirstSpecialMoveIDs: Set<UUID> = []
 
-    private enum CodingKeys: String, CodingKey { case id, definition, side, hasMoved }
+    private enum CodingKeys: String, CodingKey { case id, definition, side, hasMoved, usedFirstSpecialMoveIDs }
 
-    init(id: UUID = UUID(), definition: PieceDefinition, side: PieceSide, hasMoved: Bool = false) {
+    init(id: UUID = UUID(), definition: PieceDefinition, side: PieceSide, hasMoved: Bool = false, usedFirstSpecialMoveIDs: Set<UUID> = []) {
         self.id = id
         self.definition = definition
         self.side = side
         self.hasMoved = hasMoved
+        self.usedFirstSpecialMoveIDs = usedFirstSpecialMoveIDs
     }
 
     init(from decoder: Decoder) throws {
@@ -396,6 +398,7 @@ struct BoardPiece: Identifiable, Codable, Hashable {
         definition = try values.decode(PieceDefinition.self, forKey: .definition)
         side = try values.decode(PieceSide.self, forKey: .side)
         hasMoved = try values.decodeIfPresent(Bool.self, forKey: .hasMoved) ?? false
+        usedFirstSpecialMoveIDs = try values.decodeIfPresent(Set<UUID>.self, forKey: .usedFirstSpecialMoveIDs) ?? []
     }
 
     func encode(to encoder: Encoder) throws {
@@ -404,6 +407,7 @@ struct BoardPiece: Identifiable, Codable, Hashable {
         try values.encode(definition, forKey: .definition)
         try values.encode(side, forKey: .side)
         try values.encode(hasMoved, forKey: .hasMoved)
+        try values.encode(usedFirstSpecialMoveIDs, forKey: .usedFirstSpecialMoveIDs)
     }
 }
 
