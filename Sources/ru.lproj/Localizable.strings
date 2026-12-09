@@ -273,3 +273,7 @@
 "Range: %lld" = "Радиус: %lld";
 "Add block" = "Добавить блок";
 "No ability yet. Add blocks to build one." = "Способность ещё не создана. Добавь блоки.";
+
+"No valid ability targets" = "Нет доступных целей для способности";
+"Ability ready · choose a highlighted target" = "Способность готова · выбери подсвеченную цель";
+"Ability would leave your king in check" = "После способности твой король окажется под шахом";
