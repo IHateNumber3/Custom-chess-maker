@@ -1045,74 +1045,11 @@ struct PieceWorkshopScreen: View {
                     .disabled(customVectors.allSatisfy { $0.file == 0 && $0.rank == 0 })
                 }
             }
-            .fileImporter(
-                isPresented: $isImportingArtwork,
-                allowedContentTypes: [.item],
-                allowsMultipleSelection: false
-            ) { result in
-                switch result {
-                case .failure(let error):
-                    artworkImportError = error.localizedDescription
-                case .success(let urls):
-                    guard let url = urls.first else {
-                        artworkImportError = "No file was selected."
-                        return
-                    }
-                    let accessed = url.startAccessingSecurityScopedResource()
-                    defer {
-                        if accessed { url.stopAccessingSecurityScopedResource() }
-                    }
-
-                    do {
-                        let coordinator = NSFileCoordinator(filePresenter: nil)
-                        var coordinationError: NSError?
-                        var readError: Error?
-                        var importedData: Data?
-                        coordinator.coordinate(readingItemAt: url, options: [], error: &coordinationError) { readableURL in
-                            do {
-                                importedData = try Data(contentsOf: readableURL, options: .mappedIfSafe)
-                            } catch {
-                                readError = error
-                            }
-                        }
-                        if let coordinationError { throw coordinationError }
-                        if let readError { throw readError }
-                        guard let data = importedData, !data.isEmpty else {
-                            throw NSError(domain: "CustomChess.ArtworkImport", code: 1,
-                                          userInfo: [NSLocalizedDescriptionKey: "The selected file is empty or could not be read."])
-                        }
-                        guard data.count <= 8 * 1024 * 1024 else {
-                            throw NSError(domain: "CustomChess.ArtworkImport", code: 2,
-                                          userInfo: [NSLocalizedDescriptionKey: "The image must be 8 MB or smaller."])
-                        }
-
-                        let fileExtension = url.pathExtension.lowercased()
-                        let mimeType: String
-                        if fileExtension == "svg" {
-                            guard let source = String(data: data, encoding: .utf8),
-                                  source.range(of: "<svg", options: .caseInsensitive) != nil else {
-                                throw NSError(domain: "CustomChess.ArtworkImport", code: 3,
-                                              userInfo: [NSLocalizedDescriptionKey: "This file does not contain valid SVG markup."])
-                            }
-                            mimeType = "image/svg+xml"
-                        } else if fileExtension == "png" || UIImage(data: data) != nil {
-                            guard UIImage(data: data) != nil else {
-                                throw NSError(domain: "CustomChess.ArtworkImport", code: 4,
-                                              userInfo: [NSLocalizedDescriptionKey: "The selected PNG image could not be decoded."])
-                            }
-                            mimeType = "image/png"
-                        } else {
-                            throw NSError(domain: "CustomChess.ArtworkImport", code: 5,
-                                          userInfo: [NSLocalizedDescriptionKey: "Choose a PNG or SVG file."])
-                        }
-
-                        artworkBase64 = data.base64EncodedString()
-                        artworkMimeType = mimeType
-                        artworkImportError = nil
-                    } catch {
-                        artworkImportError = error.localizedDescription
-                    }
+            .sheet(isPresented: $isImportingArtwork) {
+                ArtworkDocumentPicker { url in
+                    importArtwork(from: url)
                 }
+                .ignoresSafeArea()
             }
             .alert("Could not import image", isPresented: Binding(
                 get: { artworkImportError != nil },
@@ -1128,6 +1065,63 @@ struct PieceWorkshopScreen: View {
             .tint(Color(red: 0.506, green: 0.714, blue: 0.294))
             .navigationTitle("Piece workshop")
             .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    private func importArtwork(from url: URL) {
+        let accessed = url.startAccessingSecurityScopedResource()
+        defer {
+            if accessed { url.stopAccessingSecurityScopedResource() }
+        }
+
+        do {
+            let coordinator = NSFileCoordinator(filePresenter: nil)
+            var coordinationError: NSError?
+            var readError: Error?
+            var importedData: Data?
+            coordinator.coordinate(readingItemAt: url, options: [], error: &coordinationError) { readableURL in
+                do {
+                    importedData = try Data(contentsOf: readableURL, options: .mappedIfSafe)
+                } catch {
+                    readError = error
+                }
+            }
+            if let coordinationError { throw coordinationError }
+            if let readError { throw readError }
+            guard let data = importedData, !data.isEmpty else {
+                throw NSError(domain: "CustomChess.ArtworkImport", code: 1,
+                              userInfo: [NSLocalizedDescriptionKey: "The selected file is empty or could not be read."])
+            }
+            guard data.count <= 8 * 1024 * 1024 else {
+                throw NSError(domain: "CustomChess.ArtworkImport", code: 2,
+                              userInfo: [NSLocalizedDescriptionKey: "The image must be 8 MB or smaller."])
+            }
+
+            let fileExtension = url.pathExtension.lowercased()
+            let mimeType: String
+            if fileExtension == "svg" {
+                guard let source = String(data: data, encoding: .utf8),
+                      source.range(of: "<svg", options: .caseInsensitive) != nil else {
+                    throw NSError(domain: "CustomChess.ArtworkImport", code: 3,
+                                  userInfo: [NSLocalizedDescriptionKey: "This file does not contain valid SVG markup."])
+                }
+                mimeType = "image/svg+xml"
+            } else if fileExtension == "png" || UIImage(data: data) != nil {
+                guard UIImage(data: data) != nil else {
+                    throw NSError(domain: "CustomChess.ArtworkImport", code: 4,
+                                  userInfo: [NSLocalizedDescriptionKey: "The selected PNG image could not be decoded."])
+                }
+                mimeType = "image/png"
+            } else {
+                throw NSError(domain: "CustomChess.ArtworkImport", code: 5,
+                              userInfo: [NSLocalizedDescriptionKey: "Choose a PNG or SVG file."])
+            }
+
+            artworkBase64 = data.base64EncodedString()
+            artworkMimeType = mimeType
+            artworkImportError = nil
+        } catch {
+            artworkImportError = error.localizedDescription
         }
     }
 
@@ -1657,5 +1651,38 @@ private struct ChessPieceSilhouette: Shape {
             p.addEllipse(in: rect.insetBy(dx: rect.width * 0.2, dy: rect.height * 0.2))
         }
         return p
+    }
+}
+
+
+private struct ArtworkDocumentPicker: UIViewControllerRepresentable {
+    let onPick: (URL) -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onPick: onPick)
+    }
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let svgType = UTType(filenameExtension: "svg") ?? .data
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.png, svgType, .image, .data],
+                                                    asCopy: true)
+        picker.allowsMultipleSelection = false
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ controller: UIDocumentPickerViewController, context: Context) {}
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let onPick: (URL) -> Void
+
+        init(onPick: @escaping (URL) -> Void) {
+            self.onPick = onPick
+        }
+
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            guard let url = urls.first else { return }
+            onPick(url)
+        }
     }
 }
