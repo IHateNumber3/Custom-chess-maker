@@ -93,6 +93,39 @@ enum PieceColor: String, CaseIterable, Identifiable, Codable {
     var foreground: Color { self == .gold ? Color.black.opacity(0.78) : .white }
 }
 
+
+enum SpecialAttackBlockKind: String, CaseIterable, Identifiable, Codable {
+    case event = "When activated"
+    case condition = "If an enemy is in range"
+    case target = "Choose nearest enemy"
+    case effect = "Apply effect"
+    case finish = "Finish ability"
+    var id: String { rawValue }
+    var symbol: String {
+        switch self {
+        case .event: return "hand.tap.fill"
+        case .condition: return "line.3.horizontal.decrease.circle"
+        case .target: return "scope"
+        case .effect: return "sparkles"
+        case .finish: return "flag.checkered"
+        }
+    }
+}
+enum SpecialAttackEffect: String, CaseIterable, Identifiable, Codable {
+    case capture = "Capture target"
+    case push = "Push target away"
+    case swap = "Swap places with target"
+    case teleport = "Move to target square"
+    case shield = "Protect this piece for one turn"
+    var id: String { rawValue }
+}
+struct SpecialAttackBlock: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var kind: SpecialAttackBlockKind
+    var effect: SpecialAttackEffect = .capture
+    var range: Int = 3
+}
+
 struct MovementVector: Identifiable, Codable, Hashable {
     var id = UUID()
     var file: Int
@@ -137,9 +170,10 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
     /// Independent custom team colors for each side.
     var customTeamWhiteColorHex: String? = nil
     var customTeamBlackColorHex: String? = nil
+    var specialAttackBlocks: [SpecialAttackBlock] = []
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType, showsOutline, usesTeamColor, usesCustomTeamColor, customTeamColorHex, promotionTargets, isStandardPawn, usesCheckersCapture, allowsChainCapture, customTeamWhiteColorHex, customTeamBlackColorHex
+        case id, name, symbol, movementKind, vectors, captureVectors, canCapture, canMoveToEmpty, shape, color, mirrorsForBlack, mirrorsXForBlack, maxDistance, customColorHex, artworkBase64, artworkMimeType, showsOutline, usesTeamColor, usesCustomTeamColor, customTeamColorHex, promotionTargets, isStandardPawn, usesCheckersCapture, allowsChainCapture, customTeamWhiteColorHex, customTeamBlackColorHex, specialAttackBlocks
     }
 
     init(id: UUID = UUID(), name: String, symbol: String, movementKind: MovementKind,
@@ -148,7 +182,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
          shape: PieceShape = .glyph, color: PieceColor = .blue,
          mirrorsForBlack: Bool = false, mirrorsXForBlack: Bool = false,
          maxDistance: Int = 0, customColorHex: String? = nil, artworkBase64: String? = nil, artworkMimeType: String? = nil,
-         showsOutline: Bool = false, usesTeamColor: Bool = false, usesCustomTeamColor: Bool = false, customTeamColorHex: String? = nil, promotionTargets: [String] = [], isStandardPawn: Bool = false, usesCheckersCapture: Bool = false, allowsChainCapture: Bool = false, customTeamWhiteColorHex: String? = nil, customTeamBlackColorHex: String? = nil) {
+         showsOutline: Bool = false, usesTeamColor: Bool = false, usesCustomTeamColor: Bool = false, customTeamColorHex: String? = nil, promotionTargets: [String] = [], isStandardPawn: Bool = false, usesCheckersCapture: Bool = false, allowsChainCapture: Bool = false, customTeamWhiteColorHex: String? = nil, customTeamBlackColorHex: String? = nil, specialAttackBlocks: [SpecialAttackBlock] = []) {
         self.id = id
         self.name = name
         self.symbol = symbol
@@ -175,6 +209,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         self.allowsChainCapture = allowsChainCapture
         self.customTeamWhiteColorHex = customTeamWhiteColorHex
         self.customTeamBlackColorHex = customTeamBlackColorHex
+        self.specialAttackBlocks = specialAttackBlocks
     }
 
     init(from decoder: Decoder) throws {
@@ -205,6 +240,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         allowsChainCapture = try values.decodeIfPresent(Bool.self, forKey: .allowsChainCapture) ?? false
         customTeamWhiteColorHex = try values.decodeIfPresent(String.self, forKey: .customTeamWhiteColorHex)
         customTeamBlackColorHex = try values.decodeIfPresent(String.self, forKey: .customTeamBlackColorHex)
+        specialAttackBlocks = try values.decodeIfPresent([SpecialAttackBlock].self, forKey: .specialAttackBlocks) ?? []
     }
 
     func encode(to encoder: Encoder) throws {
@@ -235,6 +271,7 @@ struct PieceDefinition: Identifiable, Codable, Hashable {
         try values.encode(allowsChainCapture, forKey: .allowsChainCapture)
         try values.encodeIfPresent(customTeamWhiteColorHex, forKey: .customTeamWhiteColorHex)
         try values.encodeIfPresent(customTeamBlackColorHex, forKey: .customTeamBlackColorHex)
+        try values.encode(specialAttackBlocks, forKey: .specialAttackBlocks)
     }
 
     static let examples: [PieceDefinition] = [
