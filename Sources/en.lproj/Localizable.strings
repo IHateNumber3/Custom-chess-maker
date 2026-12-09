@@ -250,3 +250,26 @@
 "Selected piece" = "Selected piece";
 "Castling" = "Castling";
 "King and rook can castle when the path is clear and safe." = "King and rook can castle when the path is clear and safe.";
+
+"Visual movement editor" = "Visual movement editor";
+"Visual capture editor" = "Visual capture editor";
+"Tap a direction around the center. The vector list below remains unlimited; use its settings for long ranges and per-vector rules." = "Tap a direction around the center. The vector list below remains unlimited; use its settings for long ranges and per-vector rules.";
+"Capture directions are independent from ordinary movement." = "Capture directions are independent from ordinary movement.";
+"Vector distance: %lld" = "Vector distance: %lld";
+"Capture vector distance: %lld" = "Capture vector distance: %lld";
+"Special ability · block builder" = "Special ability · block builder";
+"Activated by tapping your already-selected custom piece a second time during a match." = "Activated by tapping your already-selected custom piece a second time during a match.";
+"When activated" = "When activated";
+"If an enemy is in range" = "If an enemy is in range";
+"Choose nearest enemy" = "Choose nearest enemy";
+"Apply effect" = "Apply effect";
+"Finish ability" = "Finish ability";
+"Capture target" = "Capture target";
+"Push target away" = "Push target away";
+"Swap places with target" = "Swap places with target";
+"Move to target square" = "Move to target square";
+"Protect this piece for one turn" = "Protect this piece for one turn";
+"Effect" = "Effect";
+"Range: %lld" = "Range: %lld";
+"Add block" = "Add block";
+"No ability yet. Add blocks to build one." = "No ability yet. Add blocks to build one.";
