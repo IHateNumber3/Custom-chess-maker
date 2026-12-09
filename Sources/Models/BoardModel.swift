@@ -441,7 +441,8 @@ final class BoardModel: ObservableObject {
                 if let other = squares[index], other.side != piece.side,
                    !isRoyalPiece(other) { targets.append(index) }
             case .allAllies:
-                if index != source, let other = squares[index], other.side == piece.side { targets.append(index) }
+                if index != source, let other = squares[index], other.side == piece.side,
+                   !isRoyalPiece(other) { targets.append(index) }
             case .nearestEmptySquare:
                 if squares[index] == nil { targets.append(index) }
             case .selfPiece:
