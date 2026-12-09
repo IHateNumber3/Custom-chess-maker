@@ -250,3 +250,26 @@
 "Selected piece" = "Вибрана фігура";
 "Castling" = "Рокірування";
 "King and rook can castle when the path is clear and safe." = "Король і тура можуть рокіруватися, якщо шлях вільний і король не проходить через атаковані поля.";
+
+"Visual movement editor" = "Візуальний редактор руху";
+"Visual capture editor" = "Візуальний редактор взяттів";
+"Tap a direction around the center. The vector list below remains unlimited; use its settings for long ranges and per-vector rules." = "Натискай напрямки навколо центру. Список векторів нижче не обмежений; дальність і тип кожного вектора налаштовуються окремо.";
+"Capture directions are independent from ordinary movement." = "Напрямки взяттів налаштовуються незалежно від звичайного руху.";
+"Vector distance: %lld" = "Дальність вектора: %lld";
+"Capture vector distance: %lld" = "Дальність вектора взяття: %lld";
+"Special ability · block builder" = "Особлива здатність · конструктор блоків";
+"Activated by tapping your already-selected custom piece a second time during a match." = "Активується другим натисканням на вже вибрану власну фігуру під час партії.";
+"When activated" = "Під час активації";
+"If an enemy is in range" = "Якщо суперник у радіусі";
+"Choose nearest enemy" = "Вибрати найближчого суперника";
+"Apply effect" = "Застосувати ефект";
+"Finish ability" = "Завершити здатність";
+"Capture target" = "Взяти ціль";
+"Push target away" = "Відштовхнути ціль";
+"Swap places with target" = "Помінятися місцями з ціллю";
+"Move to target square" = "Переміститися на клітинку цілі";
+"Protect this piece for one turn" = "Захистити фігуру на один хід";
+"Effect" = "Ефект";
+"Range: %lld" = "Радіус: %lld";
+"Add block" = "Додати блок";
+"No ability yet. Add blocks to build one." = "Здатність ще не створена. Додай блоки.";
