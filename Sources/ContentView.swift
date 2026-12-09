@@ -228,7 +228,12 @@ struct BoardScreen: View {
                             } label: {
                                 ZStack {
                                     (rank + file).isMultiple(of: 2) ? boardLight : boardDark
-                                    if board.legalTargets.contains(index) {
+                                    if board.specialAbilityTargets.contains(index) {
+                                        Circle()
+                                            .stroke(Color.orange, lineWidth: max(2, cellSize * 0.055))
+                                            .background(Circle().fill(Color.orange.opacity(0.20)))
+                                            .frame(width: cellSize * 0.62, height: cellSize * 0.62)
+                                    } else if board.legalTargets.contains(index) {
                                         Circle()
                                             .fill(Color.black.opacity(0.23))
                                             .frame(width: cellSize * 0.23, height: cellSize * 0.23)
