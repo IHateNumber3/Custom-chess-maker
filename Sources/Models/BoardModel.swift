@@ -423,15 +423,6 @@ final class BoardModel: ObservableObject {
         let mode = targetBlock?.targetMode ?? .nearestEnemy
         let sourceFile = source % boardWidth
         let sourceRank = source / boardWidth
-        let nearbyEnemies = squares.indices.contains { index in
-            guard index != source, let other = squares[index], other.side != piece.side else { return false }
-            return max(abs(index % boardWidth - sourceFile), abs(index / boardWidth - sourceRank)) <= range
-        }
-        let nearbyAllies = squares.indices.contains { index in
-            guard index != source, let other = squares[index], other.side == piece.side else { return false }
-            return max(abs(index % boardWidth - sourceFile), abs(index / boardWidth - sourceRank)) <= range
-        }
-
         var targets: [Int] = []
         for index in squares.indices {
             let distance = max(abs(index % boardWidth - sourceFile), abs(index / boardWidth - sourceRank))
@@ -461,9 +452,17 @@ final class BoardModel: ObservableObject {
             switch block.condition {
             case .always: break
             case .enemyInRange:
-                if !nearbyEnemies { targets = [] }
+                let found = squares.indices.contains(where: { index in
+                    guard index != source, let other = squares[index], other.side != piece.side else { return false }
+                    return max(abs(index % boardWidth - sourceFile), abs(index / boardWidth - sourceRank)) <= block.range
+                })
+                if !found { targets = [] }
             case .allyInRange:
-                if !nearbyAllies { targets = [] }
+                let found = squares.indices.contains(where: { index in
+                    guard index != source, let other = squares[index], other.side == piece.side else { return false }
+                    return max(abs(index % boardWidth - sourceFile), abs(index / boardWidth - sourceRank)) <= block.range
+                })
+                if !found { targets = [] }
             case .targetIsEnemy:
                 targets = targets.filter { index in squares[index].map { $0.side != piece.side } ?? false }
             case .targetIsAlly:
