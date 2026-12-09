@@ -292,8 +292,13 @@ final class BoardModel: ObservableObject {
                     else { capturedByBlack.append(captured) }
                 }
                 var movedPiece = movingPiece
-                if let usedID = firstSpecialMoveID(from: origin, to: index, piece: movingPiece) {
-                    movedPiece.usedFirstSpecialMoveIDs.insert(usedID)
+                // The special-move window exists only before this piece's first move.
+                // Any first move consumes every configured opening option, including
+                // when the player chooses an ordinary move instead.
+                if !movingPiece.hasMoved && movingPiece.definition.firstSpecialMovesEnabled {
+                    movedPiece.usedFirstSpecialMoveIDs.formUnion(
+                        movingPiece.definition.firstSpecialMoves.map(\.id)
+                    )
                 }
                 movedPiece.hasMoved = true
                 squares[index] = movedPiece
@@ -865,7 +870,7 @@ final class BoardModel: ObservableObject {
         var result: [Int] = []
 
         let definition = piece.definition
-        let availableFirstMoves = definition.firstSpecialMovesEnabled
+        let availableFirstMoves = definition.firstSpecialMovesEnabled && !piece.hasMoved
             ? definition.firstSpecialMoves.filter { !piece.usedFirstSpecialMoveIDs.contains($0.id) }
             : []
         let movementVectors = definition.vectors + availableFirstMoves
