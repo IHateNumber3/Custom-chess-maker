@@ -837,6 +837,7 @@ struct PieceWorkshopScreen: View {
                             Button { specialAttackBlocks.append(SpecialAttackBlock(kind: kind)) } label: {
                                 Label(LocalizedStringKey(kind.rawValue), systemImage: kind.symbol)
                             }
+                            .disabled(kind == .effect && specialAttackBlocks.contains(where: { $0.kind == .effect }))
                         }
                     } label: { Label("Add block", systemImage: "plus.circle.fill") }
                     if specialAttackBlocks.isEmpty {
