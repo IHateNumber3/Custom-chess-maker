@@ -292,6 +292,9 @@ final class BoardModel: ObservableObject {
                     else { capturedByBlack.append(captured) }
                 }
                 var movedPiece = movingPiece
+                if let usedID = firstSpecialMoveID(from: origin, to: index, piece: movingPiece) {
+                    movedPiece.usedFirstSpecialMoveIDs.insert(usedID)
+                }
                 movedPiece.hasMoved = true
                 squares[index] = movedPiece
                 squares[origin] = nil
@@ -826,6 +829,35 @@ final class BoardModel: ObservableObject {
         }
     }
 
+
+    private func firstSpecialMoveID(from origin: Int, to destination: Int, piece: BoardPiece) -> UUID? {
+        let definition = piece.definition
+        guard definition.firstSpecialMovesEnabled else { return nil }
+        let dx = destination % boardWidth - origin % boardWidth
+        let dy = destination / boardWidth - origin / boardWidth
+        for vector in definition.firstSpecialMoves where !piece.usedFirstSpecialMoveIDs.contains(vector.id) {
+            let vx = definition.mirrorsXForBlack && piece.side == .black ? -vector.file : vector.file
+            let vy = definition.mirrorsForBlack && piece.side == .black ? -vector.rank : vector.rank
+            guard vx != 0 || vy != 0 else { continue }
+            let kind = vector.movementKind ?? definition.movementKind
+            if kind == .slide {
+                var a = abs(vx), b = abs(vy)
+                while b != 0 { let r = a % b; a = b; b = r }
+                let divisor = max(1, a)
+                let sx = vx / divisor, sy = vy / divisor
+                guard dx * sy == dy * sx,
+                      (dx == 0 || dx.signum() == sx.signum()),
+                      (dy == 0 || dy.signum() == sy.signum()) else { continue }
+                let distance = sx != 0 ? dx / sx : dy / sy
+                let limit = vector.maxDistance ?? definition.maxDistance
+                if distance > 0 && (limit == 0 || distance <= limit) { return vector.id }
+            } else if dx == vx && dy == vy {
+                return vector.id
+            }
+        }
+        return nil
+    }
+
     private func pseudoLegalMoves(from index: Int) -> [Int] {
         guard let piece = squares[index] else { return [] }
         let startFile = index % boardWidth
@@ -833,6 +865,10 @@ final class BoardModel: ObservableObject {
         var result: [Int] = []
 
         let definition = piece.definition
+        let availableFirstMoves = definition.firstSpecialMovesEnabled
+            ? definition.firstSpecialMoves.filter { !piece.usedFirstSpecialMoveIDs.contains($0.id) }
+            : []
+        let movementVectors = definition.vectors + availableFirstMoves
         if definition.name.lowercased() == "pawn" {
             let direction = piece.side == .white ? -1 : 1
             let oneRank = startRank + direction
@@ -933,7 +969,7 @@ final class BoardModel: ObservableObject {
             }
             // Ordinary movement remains available independently of the checkers capture rule.
             if definition.canMoveToEmpty {
-                for vector in definition.vectors where vector.file != 0 || vector.rank != 0 {
+                for vector in movementVectors where vector.file != 0 || vector.rank != 0 {
                     let kind = vector.movementKind ?? definition.movementKind
                     let limit = distanceLimit(for: vector)
                     for distance in 1...limit {
