@@ -699,19 +699,22 @@ final class BoardModel: ObservableObject {
         if chainCaptureSquare == index {
             candidates = candidates.filter { checkerCaptureVictimIndex(from: index, to: $0, piece: piece) != nil }
         }
-        guard squares.contains(where: {
+
+        let sideHasRoyalPiece = squares.contains(where: {
             $0?.side == piece.side && ($0?.definition.isRoyalTarget ?? false)
-        }) else { return candidates }
+        })
 
         return candidates.filter { target in
+            // Royal pieces are never captured, even if the attacking side has no royal piece.
             if let targetPiece = squares[target], isRoyalPiece(targetPiece) { return false }
-            if isCastlingMove(from: index, to: target) {
-                return castlingDestinations(from: index).contains(target)
-            }
             let victim = checkerCaptureVictimIndex(from: index, to: target, piece: piece)
             let captured = squares[target]
             let jumped = victim.flatMap { squares[$0] }
             if let jumped, isRoyalPiece(jumped) { return false }
+            guard sideHasRoyalPiece else { return true }
+            if isCastlingMove(from: index, to: target) {
+                return castlingDestinations(from: index).contains(target)
+            }
             if let victim { squares[victim] = nil }
             squares[target] = piece
             squares[index] = nil
