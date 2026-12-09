@@ -274,7 +274,8 @@ struct BoardScreen: View {
                 Section("Standard pieces") {
                     ForEach(BoardModel.standardSpawnPieces) { piece in
                         Button {
-                            board.selectedPiece = piece
+                            specialAttackBlocks = piece.specialAttackBlocks
+        board.selectedPiece = piece
                         } label: {
                             HStack {
                                 Text(piece.symbol)
@@ -472,6 +473,9 @@ struct PieceWorkshopScreen: View {
     @State private var editingID: UUID?
     @State private var selectedMovementVectorIndex: Int? = 0
     @State private var selectedCaptureVectorIndex: Int? = 0
+    @State private var specialAttackBlocks: [SpecialAttackBlock] = []
+    @State private var movementGridRange = 3
+    @State private var captureGridRange = 3
 
     private var previewDefinition: PieceDefinition {
         PieceDefinition(id: editingID ?? UUID(),
@@ -498,7 +502,8 @@ struct PieceWorkshopScreen: View {
                         usesCheckersCapture: usesCheckersCapture,
                         allowsChainCapture: allowsChainCapture,
                         customTeamWhiteColorHex: usesCustomTeamColor ? colorHex(teamWhiteColor) : nil,
-                        customTeamBlackColorHex: usesCustomTeamColor ? colorHex(teamBlackColor) : nil)
+                        customTeamBlackColorHex: usesCustomTeamColor ? colorHex(teamBlackColor) : nil,
+                        specialAttackBlocks: specialAttackBlocks)
     }
 
     var body: some View {
@@ -601,6 +606,13 @@ struct PieceWorkshopScreen: View {
                     Text("Movement rules")
                 }
 
+                Section("Visual movement editor") {
+                    Text("Tap a direction around the center. The vector list below remains unlimited; use its settings for long ranges and per-vector rules.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    VectorDirectionGrid(vectors: $customVectors, range: movementGridRange)
+                    Stepper("Vector distance: \(movementGridRange)", value: $movementGridRange, in: 1...20)
+                }
+
                 Section {
                     if customVectors.isEmpty {
                         Text("Add at least one vector. (0, 0) is not a valid move.")
@@ -685,6 +697,13 @@ struct PieceWorkshopScreen: View {
                 }
 
                 if usesSeparateCaptureVectors {
+                    Section("Visual capture editor") {
+                        Text("Capture directions are independent from ordinary movement.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        VectorDirectionGrid(vectors: $customCaptureVectors, range: captureGridRange)
+                        Stepper("Capture vector distance: \(captureGridRange)", value: $captureGridRange, in: 1...20)
+                    }
+
                     Section {
                         if customCaptureVectors.isEmpty {
                             Text("Add at least one capture vector.")
@@ -779,6 +798,46 @@ struct PieceWorkshopScreen: View {
                     Text("Promotion options")
                 } footer: {
                     Text("When this custom piece reaches the last rank, the player can choose one of the enabled forms.")
+                }
+
+                Section("Special ability · block builder") {
+                    Text("Activated by tapping your already-selected custom piece a second time during a match.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    ForEach(specialAttackBlocks.indices, id: \.self) { index in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Image(systemName: specialAttackBlocks[index].kind.symbol).frame(width: 26)
+                                Text(LocalizedStringKey(specialAttackBlocks[index].kind.rawValue)).font(.subheadline.weight(.semibold))
+                                Spacer()
+                                Button(role: .destructive) { specialAttackBlocks.remove(at: index) } label: { Image(systemName: "trash") }
+                                    .buttonStyle(.borderless)
+                            }
+                            if specialAttackBlocks[index].kind == .effect {
+                                Picker("Effect", selection: $specialAttackBlocks[index].effect) {
+                                    ForEach(SpecialAttackEffect.allCases) { effect in Text(LocalizedStringKey(effect.rawValue)).tag(effect) }
+                                }
+                            }
+                            if specialAttackBlocks[index].kind == .condition || specialAttackBlocks[index].kind == .target {
+                                Stepper("Range: \(specialAttackBlocks[index].range)", value: $specialAttackBlocks[index].range, in: 1...20)
+                            }
+                            HStack {
+                                Button { if index > 0 { specialAttackBlocks.swapAt(index, index - 1) } } label: { Image(systemName: "arrow.up") }.disabled(index == 0)
+                                Button { if index + 1 < specialAttackBlocks.count { specialAttackBlocks.swapAt(index, index + 1) } } label: { Image(systemName: "arrow.down") }.disabled(index + 1 >= specialAttackBlocks.count)
+                            }.buttonStyle(.borderless).font(.caption)
+                        }
+                        .padding(10)
+                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+                    }
+                    Menu {
+                        ForEach(SpecialAttackBlockKind.allCases) { kind in
+                            Button { specialAttackBlocks.append(SpecialAttackBlock(kind: kind)) } label: {
+                                Label(LocalizedStringKey(kind.rawValue), systemImage: kind.symbol)
+                            }
+                        }
+                    } label: { Label("Add block", systemImage: "plus.circle.fill") }
+                    if specialAttackBlocks.isEmpty {
+                        Text("No ability yet. Add blocks to build one.").font(.caption).foregroundStyle(.secondary)
+                    }
                 }
 
                 Section("Quick presets") {
@@ -1010,6 +1069,58 @@ struct PieceWorkshopScreen: View {
     }
 }
 
+
+
+private struct VectorDirectionGrid: View {
+    @Binding var vectors: [MovementVector]
+    let range: Int
+    private let cells = Array((-3...3).reversed()).flatMap { y in (-3...3).map { x in (x, y) } }.filter { $0.0 != 0 || $0.1 != 0 }
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
+            ForEach(cells, id: \.self) { point in
+                let active = vectors.contains { normalized($0.file, $0.rank) == point }
+                Button {
+                    if let index = vectors.firstIndex(where: { normalized($0.file, $0.rank) == point }) {
+                        vectors.remove(at: index)
+                    } else {
+                        vectors.append(MovementVector(file: point.0 * range, rank: point.1 * range))
+                    }
+                } label: {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 7)
+                            .fill(active ? Color.accentColor.opacity(0.22) : Color(.tertiarySystemGroupedBackground))
+                        Image(systemName: arrowName(point.0, point.1))
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(active ? Color.accentColor : Color.secondary)
+                    }.frame(height: 39)
+                }.buttonStyle(.plain)
+                    .accessibilityLabel("X \(point.0), Y \(point.1)")
+            }
+        }.padding(.vertical, 4)
+    }
+
+    private func normalized(_ x: Int, _ y: Int) -> (Int, Int) {
+        var a = abs(x), b = abs(y)
+        while b != 0 { let r = a % b; a = b; b = r }
+        let d = max(1, a)
+        return (x / d, y / d)
+    }
+
+    private func arrowName(_ x: Int, _ y: Int) -> String {
+        switch (x, y) {
+        case (0, 1): return "arrow.up"
+        case (0, -1): return "arrow.down"
+        case (1, 0): return "arrow.right"
+        case (-1, 0): return "arrow.left"
+        case (1, 1): return "arrow.up.right"
+        case (-1, 1): return "arrow.up.left"
+        case (1, -1): return "arrow.down.right"
+        case (-1, -1): return "arrow.down.left"
+        default: return "plus"
+        }
+    }
+}
 
 struct PieceToken: View {
     let definition: PieceDefinition
