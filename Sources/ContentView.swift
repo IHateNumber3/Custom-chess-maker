@@ -1047,7 +1047,7 @@ struct PieceWorkshopScreen: View {
             }
             .fileImporter(
                 isPresented: $isImportingArtwork,
-                allowedContentTypes: [.png, UTType(filenameExtension: "svg", conformingTo: .image) ?? .image],
+                allowedContentTypes: [.item],
                 allowsMultipleSelection: false
             ) { result in
                 switch result {
