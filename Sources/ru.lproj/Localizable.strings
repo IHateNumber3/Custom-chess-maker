@@ -312,3 +312,5 @@
 "Ability had no effect" = "Способность не сработала";
 "Empty square" = "Пустая клетка";
 "targets" = "целей";
+"Important piece (must be checkmated)" = "Важная фигура (её нужно поставить под мат)";
+"This piece cannot be captured. The opponent must checkmate it, just like a king." = "Эту фигуру нельзя просто взять. Противник должен поставить её под мат, как короля.";
