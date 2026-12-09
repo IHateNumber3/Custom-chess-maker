@@ -1011,7 +1011,7 @@ struct PieceWorkshopScreen: View {
 }
 
 
-private struct PieceToken: View {
+struct PieceToken: View {
     let definition: PieceDefinition
     var size: CGFloat
     var side: PieceSide? = nil
