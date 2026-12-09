@@ -534,8 +534,10 @@ final class BoardModel: ObservableObject {
                     guard (0..<boardWidth).contains(landingFile), (0..<boardHeight).contains(landingRank) else { continue }
                     let landing = landingRank * boardWidth + landingFile
                     if squares[landing] == nil {
+                        var movedTarget = target
+                        movedTarget.hasMoved = true
                         squares[currentTarget] = nil
-                        squares[landing] = target
+                        squares[landing] = movedTarget
                         currentTarget = landing
                         didAnything = true
                     }
@@ -543,14 +545,20 @@ final class BoardModel: ObservableObject {
                     guard currentTarget != currentSource, let target = squares[currentTarget],
                           target.definition.name.lowercased() != "king" else { continue }
                     let oldSource = currentSource
-                    squares[currentSource] = target
-                    squares[currentTarget] = actingPiece
+                    var movedTarget = target
+                    var movedActor = actingPiece
+                    movedTarget.hasMoved = true
+                    movedActor.hasMoved = true
+                    squares[currentSource] = movedTarget
+                    squares[currentTarget] = movedActor
                     currentSource = currentTarget
                     currentTarget = oldSource
                     didAnything = true
                 case .teleport:
                     guard currentTarget != currentSource, squares[currentTarget] == nil else { continue }
-                    squares[currentTarget] = actingPiece
+                    var movedActor = actingPiece
+                    movedActor.hasMoved = true
+                    squares[currentTarget] = movedActor
                     squares[currentSource] = nil
                     currentSource = currentTarget
                     didAnything = true
@@ -573,7 +581,7 @@ final class BoardModel: ObservableObject {
                     let cloneSquare = squares[originalTargetSquare] == nil ? originalTargetSquare : currentTarget
                     guard cloneSquare != currentSource, squares.indices.contains(cloneSquare),
                           squares[cloneSquare] == nil else { continue }
-                    squares[cloneSquare] = BoardPiece(definition: actingPiece.definition, side: actingPiece.side)
+                    squares[cloneSquare] = BoardPiece(definition: actingPiece.definition, side: actingPiece.side, hasMoved: true)
                     didAnything = true
                 case .leapBehind:
                     guard let target = squares[currentTarget], target.side != actingPiece.side,
@@ -585,7 +593,9 @@ final class BoardModel: ObservableObject {
                     guard (0..<boardWidth).contains(landingFile), (0..<boardHeight).contains(landingRank) else { continue }
                     let landing = landingRank * boardWidth + landingFile
                     if squares[landing] == nil {
-                        squares[landing] = actingPiece
+                        var movedActor = actingPiece
+                        movedActor.hasMoved = true
+                        squares[landing] = movedActor
                         squares[currentSource] = nil
                         currentSource = landing
                         didAnything = true
@@ -610,7 +620,7 @@ final class BoardModel: ObservableObject {
 
         let actionNames = actionBlocks.map { NSLocalizedString($0.effect.rawValue, comment: "") }.joined(separator: " + ")
         let targetSummary = executionTargets.count > 1
-            ? String(format: NSLocalizedString("%lld targets", comment: ""), executionTargets.count)
+            ? "\(executionTargets.count) " + NSLocalizedString("targets", comment: "")
             : (squares[targetIndex]?.definition.name ?? NSLocalizedString("Empty square", comment: ""))
         moveLog.append("\(moveLog.count + 1). \(originalPiece.side.rawValue) \(originalPiece.definition.name) · \(actionNames) → \(targetSummary)")
         currentTurn = originalPiece.side == .white ? .black : .white
